@@ -33,12 +33,9 @@ class Bpgpb_Templates
         add_action('wp_ajax_bpgpb_template_favorites', [$this, 'template_favorites']);
     }
 
+    // Capability only; each handler checks the nonce itself so PHPCS can see it.
     private static function guard()
     {
-        if (!check_ajax_referer(self::NONCE, '_wpnonce', false)) {
-            wp_send_json_error('Invalid Request');
-        }
-
         if (!current_user_can('edit_posts')) {
             wp_send_json_error('Insufficient Permissions');
         }
@@ -76,6 +73,10 @@ class Bpgpb_Templates
     // Category list, limited to the categories this plugin's templates use.
     public function templates_main()
     {
+        if (!check_ajax_referer(self::NONCE, '_wpnonce', false)) {
+            wp_send_json_error('Invalid Request');
+        }
+
         self::guard();
 
         $type = self::type(sanitize_text_field(wp_unslash($_POST['type'] ?? 'patterns')));
@@ -119,6 +120,10 @@ class Bpgpb_Templates
 
     public function templates()
     {
+        if (!check_ajax_referer(self::NONCE, '_wpnonce', false)) {
+            wp_send_json_error('Invalid Request');
+        }
+
         self::guard();
 
         $type = self::type(sanitize_text_field(wp_unslash($_POST['type'] ?? 'patterns')));
@@ -168,6 +173,10 @@ class Bpgpb_Templates
     // Photos in the templates load from Google albums, so there is nothing to download.
     public function template_import()
     {
+        if (!check_ajax_referer(self::NONCE, '_wpnonce', false)) {
+            wp_send_json_error('Invalid Request');
+        }
+
         self::guard();
 
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- serialized block markup; kses would strip the block-delimiter comments. Nonce + capability checked above.
@@ -178,6 +187,10 @@ class Bpgpb_Templates
 
     public function template_counts()
     {
+        if (!check_ajax_referer(self::NONCE, '_wpnonce', false)) {
+            wp_send_json_error('Invalid Request');
+        }
+
         self::guard();
 
         $type = self::type(sanitize_text_field(wp_unslash($_POST['type'] ?? 'patterns')));
@@ -220,6 +233,10 @@ class Bpgpb_Templates
     // The option name is fixed here, never built from the request's prefix.
     public function template_favorites()
     {
+        if (!check_ajax_referer(self::NONCE, '_wpnonce', false)) {
+            wp_send_json_error('Invalid Request');
+        }
+
         self::guard();
 
         if (isset($_POST['favorites'])) {

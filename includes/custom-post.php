@@ -206,13 +206,17 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
 
         public function manageCustomColumns($column_name, $post_id) {
             if ('shortcode' === $column_name) {
-                $post_id = absint($post_id);
+                $post_id   = absint($post_id);
+                $shortcode = '[google_photos id=' . $post_id . ']';
+                // size= fits the box to the shortcode so long IDs aren't cut off.
                 printf(
                     '<div class="bpgpbFrontShortcode" id="bpgpbFrontShortcode-%1$s">
-                        <input value="[google_photos id=%1$s]" onclick="bpgpbHandleShortcode( %2$s )" readonly>
-                        <span class="tooltip">%3$s</span>
+                        <input value="%2$s" size="%3$d" onclick="bpgpbHandleShortcode( %4$s )" readonly>
+                        <span class="tooltip">%5$s</span>
                     </div>',
                     esc_attr($post_id),
+                    esc_attr($shortcode),
+                    strlen($shortcode),
                     esc_js($post_id),
                     esc_html__('Copy To Clipboard', 'embed-google-photos')
                 );

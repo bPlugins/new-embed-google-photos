@@ -310,7 +310,7 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 == Changelog ==
 
-= 1.3.1 - 7 October, 2026 =
+= 1.3.1 - 18 October, 2026 =
 * New: Gallery Templates – 30 ready-made gallery templates (13 Free, 17 Pro) in the editor toolbar. Pro templates are locked in the free version.
 * New: Add a shared Google Photos album to a gallery. Paste the album link and click Save & Sync — no Google Client ID or Client Secret needed.
 * New: "Keep photos on Google Photos" — album photos load straight from Google and use no space on your server. Turn it off to copy them to your Media Library instead.
@@ -386,17 +386,17 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 == Upgrade Notice ==
 
-= 1.3.1 =
+= 1.3.1 - 18 October, 2026 =
 * Add a shared Google Photos album without a Client ID or Client Secret, and keep its photos on Google to save server space.
 
 = 1.3.0 - 18 July, 2026 =
-* Adds live search with voice input and year filters, visual filter presets, focal-point cropping, Ken Burns motion, the Memories layout, lightbox sharing and downloads, and JSON import/export. Also includes a security hardening pass (per-image link sanitization and SSRF-hardened album fetching) and uninstall cleanup for stored credentials.
+* Adds live search, visual filter presets, focal-point cropping, Ken Burns motion, the Memories layout, lightbox sharing and downloads, and JSON import/export. Includes security hardening (link sanitization, safer album fetching).
 
 = 1.2.2 - 16 July, 2026 =
 * Minor bug fix.
 
 = 1.2.1 - 14 July, 2026 =
-Important: Google shut down the old Google Photos API this plugin used, so galleries built the old way may no longer show your images. This version adds Google's new Photos Picker system — after updating, open the block, reconnect your Google account, and re-select your photos (they are now saved to your own Media Library and keep working). Also a recommended security fix (stored XSS + write-only credentials).
+Important: Google shut down its old Photos API, so older galleries may stop showing images. After updating, open the block, reconnect your Google account and re-select your photos (now saved to your Media Library). Also includes a security fix.
 
 = 1.0.9 - 28 Dec, 2024 =
 * Frontend useAjax use.

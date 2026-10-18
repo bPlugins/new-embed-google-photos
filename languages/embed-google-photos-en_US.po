@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-18T06:26:57+00:00\n"
+"POT-Creation-Date: 2026-10-18T09:27:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: embed-google-photos\n"
@@ -42,8 +42,8 @@ msgstr ""
 msgid "Docs"
 msgstr ""
 
-#: includes/admin-menu.php:66
 #: includes/admin-menu.php:68
+#: includes/admin-menu.php:70
 msgid "Help & Demos"
 msgstr ""
 
@@ -217,7 +217,7 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: includes/custom-post.php:217
+#: includes/custom-post.php:221
 #: assets/js/admin.js:9
 msgid "Copy To Clipboard"
 msgstr ""
