@@ -64,8 +64,8 @@ class Bpgpb_Album_Link
             }
         }
 
-        // "google" keeps photos on Google's servers (no Media Library copy).
-        $storage = isset($_POST['storage']) ? sanitize_key(wp_unslash($_POST['storage'])) : 'google';
+        // Album photos always stay on Google's servers (no Media Library copy).
+        $storage = 'google';
 
         $more   = false;
         $photos = $this->sync_album($url, $existing, $storage, microtime(true) + self::EDITOR_BUDGET, $more);

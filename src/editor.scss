@@ -11,7 +11,8 @@ $primaryColor: #4527a4;
 
 	&.is-compact {
 		display: flex;
-		align-items: center;
+		// Bottom-aligned so the buttons line up with the album input, not its label.
+		align-items: flex-end;
 		justify-content: center;
 		gap: 14px;
 		flex-wrap: wrap;
@@ -19,6 +20,17 @@ $primaryColor: #4527a4;
 		background: #f6f7f7;
 		border: 1px solid #e0e0e0;
 		border-radius: 10px;
+
+		// Same space above and below the sync row as the buttons beside it.
+		.bpgpb-album-sync {
+			margin-top: 0;
+		}
+
+		// Status text on its own line right under the buttons and album field.
+		> .bpgpb-picker-note {
+			flex-basis: 100%;
+			margin-top: -4px;
+		}
 	}
 }
 

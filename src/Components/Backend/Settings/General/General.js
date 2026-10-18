@@ -107,13 +107,6 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
             </ProNotice>
         </PanelBody>
 
-        <PanelBody className='bPlPanelBody' title={__('Client Delivery (Pro)', 'embed-google-photos')} initialOpen={false}>
-            <ProNotice status='premium' isIcon={true}>
-                {__('Turn any gallery into a client-delivery tool with the Pro version: password-protect the gallery, Client Proofing (visitors heart/select photos and submit them to you by email, with per-photo comments — a Pixieset-style workflow), Media Cleanup Manager, and a Gallery Expiry date that auto-hides the gallery after a set time.', 'embed-google-photos')}
-            </ProNotice>
-            <VideoRow topic="delivery" />
-        </PanelBody>
-
         <PanelBody className='bPlPanelBody' title={__('Lightbox', 'embed-google-photos')} initialOpen={false}>
             <Notice status='info' isDismissible={false} className='mb10'>
                 {__('To see how the lightbox actually looks, view it on the frontend.', 'embed-google-photos')}

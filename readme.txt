@@ -294,16 +294,18 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 == Screenshots ==
 
-1. Settings
-2. Default
-3. Favorite
-4. Only Photos
-5. Only Videos
-6. Specific Album
-7. Ratio Square
-8. Ratio Landscape
-9. Ratio Horizontal
-10. Ratio Potrait
+1. Gallery block settings in the editor sidebar.
+2. Connect Google Photos in the Authorization sidebar, then pick photos or sync a shared album.
+3. Gallery Templates: import one of 30 ready-made designs in one click (13 free, 17 Pro).
+4. Layout panel: Grid, Masonry, Carousel and Stories (Justified, Mosaic and Timeline in Pro).
+5. Search Bar settings: voice search, autocomplete, highlighted matches and year chips.
+6. Lightbox settings: captions, thumbnails, download, share buttons and slideshow (EXIF in Pro).
+7. Design Presets: a finished look in one click (2 presets free, 8 in Pro).
+8. Album Auto-Sync: keep a gallery in sync with a shared Google Photos album (Pro).
+9. Client Picks: see the photos your clients selected (Pro).
+10. Gallery Analytics: views and lightbox opens for every gallery (Pro).
+11. Media Cleanup: storage per gallery and cleanup of orphaned photos (Pro).
+12. Protection: right-click lock, gallery password and expiry date (Pro).
 
 
 == Changelog ==

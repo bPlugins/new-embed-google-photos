@@ -13,6 +13,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
 import BlurImage from './BlurImage';
+import { guardFancybox, releaseFancybox } from '../../utils/fancyboxGuard';
 import { searchIcons, micIcon } from '../../utils/icons';
 
 // Browser Speech Recognition constructor (Chrome/Edge/Safari ship it prefixed).
@@ -486,6 +487,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 				destroy: () => {
 					destroyPlayers();
 					clearPhotoParam();
+					releaseFancybox();
 				},
 			},
 		};
@@ -561,6 +563,8 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 				};
 			}
 
+			// Another plugin's Fancybox CSS (e.g. v6) would hide or break ours; set it aside while open.
+			guardFancybox();
 			Fancybox.show(items, { startIndex: index < 0 ? 0 : index, ...activeOptions });
 		};
 
@@ -568,6 +572,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		return () => {
 			root.removeEventListener('click', onClick, true);
 			destroyPlayers();
+			releaseFancybox();
 		};
 	}, [
 		selectedPhotos,

@@ -162,3 +162,9 @@ export const getSingleAlbumDetails = async (token, albumId) => {
         return false;
     }
 }
+/** The plugin dashboard's pricing page, where the Premium cards send people. */
+export const pricingUrl = () => {
+    return window.location.origin + '/wp-admin/edit.php?post_type=bpgpb_gallery&page=wp-google-photos#/pricing';
+}
+
+export const DEMO_URL = 'https://bplugins.com/products/embed-google-photos/#demos';

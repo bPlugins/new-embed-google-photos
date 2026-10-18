@@ -41,3 +41,20 @@ export const syncAlbum = async (data, existing = [], onBatch = () => {}, stopped
 	}
 	return added;
 };
+
+/**
+ * Photos for a gallery that shows exactly one album. Album photos not in it
+ * (an older link, a template's demo) go; ones still in it keep their edits
+ * (alt, link, order); new ones are appended. Picked photos (no syncKey) stay.
+ *
+ * @param {Array} current     selectedPhotos.
+ * @param {Array} albumPhotos Every photo of the album (synced with no existing keys).
+ * @return {Object} { photos, added, removed }.
+ */
+export const mirrorAlbum = (current, albumPhotos) => {
+	const inAlbum = new Set(albumPhotos.map((p) => p.syncKey));
+	const kept = current.filter((p) => p && (!p.syncKey || inAlbum.has(p.syncKey)));
+	const have = new Set(kept.map((p) => p.syncKey).filter(Boolean));
+	const added = albumPhotos.filter((p) => !have.has(p.syncKey));
+	return { photos: [...kept, ...added], added: added.length, removed: current.length - kept.length };
+};

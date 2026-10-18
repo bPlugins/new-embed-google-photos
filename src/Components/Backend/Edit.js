@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useBlockProps } from '@wordpress/block-editor';
 import { useSelect } from '@wordpress/data';
-import { Button, Spinner, TextControl, ToggleControl } from '@wordpress/components';
+import { Button, Spinner, TextControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 
 import { Notice as ProNotice } from '../../../../bpl-tools/Components';
@@ -13,8 +13,7 @@ import Gallery from '../Frontend/Gallery';
 import Style from '../Common/Style';
 import ClipBoard from './ShortcodeCopy';
 import { googleIcon } from '../../utils/icons';
-import { albumStorageMode } from '../../utils/albumStorage';
-import { syncAlbum } from '../../utils/syncAlbum';
+import { syncAlbum, mirrorAlbum } from '../../utils/syncAlbum';
 import { authDocsUrl, videos } from '../../admin/utils/data';
 import { VideoTip } from './VideoLink';
 
@@ -122,21 +121,23 @@ const Edit = (props) => {
 		stopSyncRef.current = false;
 		try {
 			const photos = await syncAlbum(
-				{ url, storage: albumStorageMode(attributes.keepOnGoogle, selectedPhotos) },
-				selectedPhotos.map((p) => p.syncKey).filter(Boolean),
+				// The gallery shows this album: an older link's (or a template's demo) photos go.
+				{ url, storage: 'google' },
+				[],
 				(added) => {
-					setAttributes({ selectedPhotos: [...selectedPhotos, ...added] });
+					setAttributes({ selectedPhotos: mirrorAlbum(selectedPhotos, added).photos });
 					setStatus(sprintf(/* translators: %d: number of photos */ __('Adding… %d photos so far', 'embed-google-photos'), added.length));
 				},
 				() => stopSyncRef.current
 			);
-			if (photos.length) {
-				setAttributes({ selectedPhotos: [...selectedPhotos, ...photos] });
-			}
+			const { photos: next, added, removed } = mirrorAlbum(selectedPhotos, photos);
+			setAttributes({ selectedPhotos: next });
 			setIsError(false);
 			setStatus(
-				photos.length
-					? sprintf(/* translators: %d: number of photos */ __('%d photo(s) added from the album.', 'embed-google-photos'), photos.length)
+				removed
+					? sprintf(/* translators: 1: photos added, 2: photos removed */ __('%1$d new photo(s) added, %2$d old photo(s) removed.', 'embed-google-photos'), added, removed)
+					: added
+					? sprintf(/* translators: %d: number of photos */ __('%d photo(s) added from the album.', 'embed-google-photos'), added)
 					: __('No new photos in this album.', 'embed-google-photos')
 			);
 		} catch (err) {
@@ -245,13 +246,6 @@ const Edit = (props) => {
 										{__('Save & Sync', 'embed-google-photos')}
 									</Button>
 								</div>
-								<ToggleControl
-									className="bpgpb-album-sync__storage"
-									label={__('Keep photos on Google Photos', 'embed-google-photos')}
-									checked={'google' === albumStorageMode(attributes.keepOnGoogle, selectedPhotos)}
-									onChange={(val) => setAttributes({ keepOnGoogle: val })}
-									__nextHasNoMarginBottom
-								/>
 							</div>
 
 							{status && <p className={`bpgpb-picker-note${isError ? ' is-error' : ''}`}>{status}</p>}

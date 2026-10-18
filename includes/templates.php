@@ -126,12 +126,12 @@ class Bpgpb_Templates
         $pageNumber = max(1, absint(wp_unslash($_POST['pageNumber'] ?? 1)));
         $perPage = min(100, max(1, absint(wp_unslash($_POST['perPage'] ?? 9))));
         $search = sanitize_text_field(wp_unslash($_POST['search'] ?? ''));
-
+        // Fetch every match and page it here, free templates first: the modal's Free filter works on each page, so mixed pages came out half empty.
         $body = self::get_json(add_query_arg([
             'type'     => $type,
-            'start'    => $pageNumber - 1,
-            'end'      => $pageNumber,
-            'limit'    => $perPage,
+            'start'    => 0,
+            'end'      => 10000,
+            'limit'    => 10000,
             'plugin'   => self::PLUGIN_SLUG,
             'category' => $category,
             'keywords' => $search,
@@ -140,6 +140,26 @@ class Bpgpb_Templates
 
         if (is_wp_error($body)) {
             wp_send_json_error($body->get_error_message());
+        }
+
+        if ($body && isset($body->patterns) && is_array($body->patterns)) {
+            $free = [];
+            $pro = [];
+            foreach ($body->patterns as $item) {
+                // Titles arrive HTML-encoded ("&amp;"); the modal prints them as text.
+                if (isset($item->title)) {
+                    $item->title = html_entity_decode($item->title, ENT_QUOTES, 'UTF-8');
+                }
+
+                if (isset($item->category) && is_array($item->category) && in_array('pro', $item->category, true)) {
+                    $pro[] = $item;
+                } else {
+                    $free[] = $item;
+                }
+            }
+
+            $body->count = count($body->patterns);
+            $body->patterns = array_slice(array_merge($free, $pro), ($pageNumber - 1) * $perPage, $perPage);
         }
 
         wp_send_json_success($body);
