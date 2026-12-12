@@ -7,13 +7,13 @@
 		"lint": "eslint src",
 		"start": "wp-scripts start --webpack-copy-php",
 		"build": "wp-scripts build --webpack-copy-php",
-		"postbuild": "node scripts/guard-asset-php.js",
-		"i18n-pot": "wp i18n make-pot . languages/embed-google-photos.pot --exclude=\"src,embed-google-photos,node_modules,scripts\" && cp ./languages/embed-google-photos.pot ./languages/embed-google-photos-en_US.po",
+		"clean:cache": "rm -rf node_modules/.cache/babel-loader languages/embed-google-photos-js.pot",
+		"i18n-pot": "node ../bpl-tools/i18n/normalize-js-pot.js embed-google-photos build/index.js build/view.js build/admin-dashboard.js build/template-library.js && wp i18n make-pot . languages/embed-google-photos.pot --exclude=\"src,embed-google-photos,node_modules,tools\" --merge=languages/embed-google-photos-js.pot && node tools/prune-pot.js languages/embed-google-photos.pot build/index.js build/view.js build/admin-dashboard.js build/template-library.js",
 		"i18n-json": "wp i18n make-json languages/ --no-purge",
 		"i18n-mo": "wp i18n make-mo languages/",
 		"i18n": "npm run i18n-pot && npm run i18n-json && npm run i18n-mo",
 		"find-ds": "find . -name '.DS_Store' -delete",
-		"zip": "npm run build && npm run i18n && npm run find-ds && rm -f embed-google-photos.zip && zip -r embed-google-photos.zip embed-google-photos.php uninstall.php includes assets build src languages readme.txt -x '*.DS_Store'"
+		"zip": "npm run clean:cache && npm run build && npm run i18n && npm run find-ds && rm -f embed-google-photos.zip && cd .. && zip -r embed-google-photos/embed-google-photos.zip embed-google-photos/embed-google-photos.php embed-google-photos/uninstall.php embed-google-photos/includes embed-google-photos/assets embed-google-photos/build embed-google-photos/src embed-google-photos/languages embed-google-photos/readme.txt -x '*/.DS_Store' '*.map' '*-js.pot'"
 	},
 	"author": "bPlugins",
 	"license": "GPL-3.0-or-later",
@@ -21,11 +21,14 @@
 		"immer": "^10.0.3",
 		"peekbox": "github:bPlugins/peekbox#v1.1.1",
 		"plyr": "^3.8.5",
-		"react-router-dom": "^7.18.1",
+		"react-router-dom": "^7.18.7",
 		"swiper": "^11.2.10"
 	},
 	"devDependencies": {
+		"@wordpress/babel-plugin-makepot": "^7.3.0",
 		"@wordpress/scripts": "^27.9.0",
-		"eslint-webpack-plugin": "^4.2.0"
+		"eslint-webpack-plugin": "^4.2.0",
+		"postcss": "^8.5.35",
+		"string-replace-loader": "^3.3.0"
 	}
 }

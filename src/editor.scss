@@ -1,10 +1,6 @@
 $primaryColor: #4527a4;
 
 // Custom
-.bdbNowEditing {
-	outline: 2px solid $primaryColor;
-}
-
 // Modern select / connect area
 .bpgpbSelectArea {
 	margin-top: 16px;
@@ -144,17 +140,8 @@ $primaryColor: #4527a4;
 	}
 }
 
-.pbgpbPhotoType {
-	display: flex;
-	flex-direction: column;
-
-	label {
-		margin-right: 5px;
-	}
-}
-
 .bpgpbPanelBody {
-	.gpAuthorization {
+	.bpgpbAuthorization {
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
@@ -282,14 +269,6 @@ $primaryColor: #4527a4;
 			font-style: italic;
 		}
 	}
-}
-
-.loadingIcon {
-	text-align: center;
-}
-
-.loadingIcon {
-	text-align: center;
 }
 
 // Picker MVP editor UI
@@ -455,12 +434,12 @@ $primaryColor: #4527a4;
 }
 
 // Shortcode copy box shown when editing a Gallery (bpgpb_gallery) post.
-.clipBtnWrapper {
+.bpgpbClipBtnWrapper {
 	max-width: 620px;
 	margin: 0 auto 30px;
 	text-align: center;
 
-	.clipBoard__label {
+	.bpgpbClipBoard__label {
 		margin: 0 0 12px;
 		font-size: 15px;
 		font-weight: 500;
@@ -468,7 +447,7 @@ $primaryColor: #4527a4;
 		color: #6b6880;
 	}
 
-	.clipBoard__btn {
+	.bpgpbClipBoard__btn {
 		display: flex;
 		align-items: stretch;
 		justify-content: space-between;
@@ -486,7 +465,7 @@ $primaryColor: #4527a4;
 			box-shadow: 0 8px 22px -10px rgba(69, 39, 164, 0.4);
 		}
 
-		.clipBoard__code {
+		.bpgpbClipBoard__code {
 			flex: 1;
 			display: flex;
 			align-items: center;
@@ -500,7 +479,7 @@ $primaryColor: #4527a4;
 			background: transparent;
 		}
 
-		.clipBoard__action {
+		.bpgpbClipBoard__action {
 			display: inline-flex;
 			align-items: center;
 			gap: 7px;
@@ -520,11 +499,11 @@ $primaryColor: #4527a4;
 			border-color: #b6e6c5;
 			background: #f2fcf5;
 
-			.clipBoard__code {
+			.bpgpbClipBoard__code {
 				color: #1f8f4e;
 			}
 
-			.clipBoard__action {
+			.bpgpbClipBoard__action {
 				background: linear-gradient(135deg, #27ae60 0%, #1f8f4e 100%);
 			}
 		}

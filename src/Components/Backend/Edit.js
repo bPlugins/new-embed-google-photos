@@ -165,6 +165,8 @@ const Edit = (props) => {
 	// Shared albums need no Google credentials; only "Select from Google Photos"
 	// (the Picker API) does.
 	const connected = !!token?.connected;
+	// Adding photos and the Google connection save site settings, so they are for administrators only.
+	const canConnect = !!window.bpgpbCanConnect;
 
 	return (
 		<>
@@ -200,6 +202,10 @@ const Edit = (props) => {
 								{__('Cancel', 'embed-google-photos')}
 							</Button>
 						</div>
+					) : !canConnect ? (
+						<p className="bpgpb-picker-note">
+							{__('Only a site administrator can add photos to this gallery.', 'embed-google-photos')}
+						</p>
 					) : (
 						<>
 							{selectedPhotos.length === 0 && (

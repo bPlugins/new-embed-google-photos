@@ -807,7 +807,11 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		}
 
 		const labelText = caption.show
-			? (captionText(photo) || sprintf(__('Memory %d', 'embed-google-photos'), index + 1))
+			? (captionText(photo) || sprintf(
+				/* translators: %d: Position of the photo in the Memories layout. */
+				__('Memory %d', 'embed-google-photos'),
+				index + 1
+			))
 			: '';
 
 		const lbCaption = false === lightbox.caption ? undefined : (captionText(photo) || undefined);

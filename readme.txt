@@ -185,7 +185,9 @@ Please report security bugs found in the source code of the Gallery for Google P
 * Changed: Uninstalling keeps your settings and Google credentials unless you turn on "Delete data on uninstall" (Google Photos > Settings), and never deletes anything while the Pro plugin is installed.
 * Changed: The block sidebar names the Pro plugin's features in one plain line instead of Pro panels.
 * Fixed: Activating the Pro plugin while this plugin is active now hands over cleanly.
-* Updated: Plyr 3.8.5. Removed unused code and the Axios library.
+* Fixed: The block's styles no longer change the rest of the page, and the shared editor styles stay inside the plugin's own controls.
+* Changed: The Google connection and adding photos are shown only to administrators, who are the only users allowed to use them.
+* Updated: Plyr 3.8.5 and React Router 7.18.7. Removed unused code and the Axios library.
 * Updated: Requires PHP 7.4. External services are documented in the readme.
 
 = 1.3.3 - 2 December, 2026 =
@@ -202,17 +204,7 @@ Please report security bugs found in the source code of the Gallery for Google P
 * Improved: Short video tutorials — a "▶" link at the bottom of the main settings panels opens that feature's 25-second video on YouTube.
 
 = 1.3.0 - 18 July, 2026 =
-* New (Pro): Timeline layout — group photos by day / month / year with sticky date headers.
-* New (Pro): Live Event / Wedding Mode — the gallery refreshes on its own and shows newly synced photos with no reload; choose a sync interval of 15 minutes, hourly, or daily.
-* New (Pro): Multi-album per gallery — pull from several shared albums with an optional frontend album-tab switcher.
-* New (Pro): Client Picks (Proofing) — visitors select photos and submit them; the selection is emailed to you and saved under Google Photos → Client Picks, with optional per-photo comments.
-* New (Pro): Download as ZIP — visitors download the whole gallery as one ZIP of the local originals.
-* New (Pro): Gallery expiry — auto-hide a gallery after a chosen date with a custom message.
-* New (Pro): Design Presets — one-click looks (Clean Grid, Dark Portfolio, Polaroid, Magazine, and more) plus save your own.
-* New (Pro): Advanced Search — fuzzy / typo-tolerant matching, "/" focus shortcut, recent searches, "Did you mean…", and a sticky search bar.
-* New (Pro): EXIF display in the lightbox — camera, lens, aperture, shutter, and ISO.
-* New (Pro): Gallery Analytics — views and lightbox opens with a "most viewed" dashboard.
-* New (Pro): Media Cleanup Manager — per-gallery storage, orphaned-photo cleanup, and "delete photos with gallery".
+* Update: Compatibility with the Pro plugin.
 * Security: sanitized the per-image link (blocks javascript: URIs) and hardened album-URL fetching against SSRF.
 * Improved: added uninstall cleanup for stored credentials/tokens; removed retired Library-API dead code.
 * New: Live search bar with voice search, autocomplete (titles + dates), highlighted matches, live result count, and year filter chips — each toggleable.
@@ -275,17 +267,22 @@ New PeekBox lightbox, an opt-in Template Library, and a dashboard that sends no 
 
 == Source Code ==
 
-The readable source ships in the plugin's `src/` folder. The repository is https://github.com/bPlugins/new-embed-google-photos (this release: tag v1.5.0).
+You can find the source code, report bugs, and contribute to the development of this plugin on our GitHub repository:
+[**Gallery for Google Photos on GitHub**](https://github.com/bPlugins/new-embed-google-photos)
 
-To build it (Node 22 or newer):
+The JavaScript and CSS in `build/` are compiled from the `src/` folder, which ships with the plugin. It is also on GitHub: [the source of this version](https://github.com/bPlugins/new-embed-google-photos/tree/v1.5.0/src). To build them yourself (Node.js 22 or newer):
 
-1. Clone the repository into a folder named `embed-google-photos`, and clone https://github.com/bPlugins/bpl-tools next to it (as `../bpl-tools`), at tag BPLTOOLS_TAG.
-2. In the plugin folder run `npm install`, then `npm run build`. The compiled files are written to `build/`.
+1. In an empty folder, clone [new-embed-google-photos](https://github.com/bPlugins/new-embed-google-photos) at tag `v1.5.0` into a folder named `embed-google-photos`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) at tag `v2.3.0` into a folder named `bpl-tools` next to it.
+2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
+3. In the `embed-google-photos` folder, run `npm install --legacy-peer-deps`, then `npm run build`.
 
+The build uses [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) (webpack). The release contains every file the build writes.
+
+* **Shared components that `src` imports:** [bpl-tools v2.3.0](https://github.com/bPlugins/bpl-tools/tree/v2.3.0)
 
 == External Services ==
 
-This plugin connects to the following external services. Understanding what is sent, and when, helps clarify how your data is handled.
+This plugin connects to the following external services. Each one is contacted only for the reason described, and never just because the plugin is active. Requests made by your server carry the User-Agent `GalleryForGooglePhotos/<version>`, so your site's address is not sent in it.
 
 = Google Photos (Google OAuth 2.0 + Google Photos Picker API) =
 
@@ -382,13 +379,13 @@ This plugin bundles the following third-party JavaScript libraries.
 * **License:** MIT – https://github.com/immerjs/immer/blob/main/LICENSE
 * **Purpose:** Enables safe, immutable updates of block settings inside the Gutenberg editor.
 
-= React Router (react-router-dom) 7.18.1 =
+= React Router (react-router-dom) 7.18.7 =
 * **Source:** https://reactrouter.com/
 * **GitHub:** https://github.com/remix-run/react-router
 * **License:** MIT – https://github.com/remix-run/react-router/blob/main/LICENSE.md
 * **Purpose:** Client-side routing for the plugin's admin "Help & Demos" dashboard.
 
-= bpl-tools =
+= bpl-tools v2.3.0 =
 * **Source / GitHub:** https://github.com/bPlugins/bpl-tools
 * **License:** GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
 * **Purpose:** Shared utility library providing admin dashboard components and common Gutenberg editor controls.

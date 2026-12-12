@@ -19,9 +19,6 @@ class Bpgpb_Album_Link
     // Ids for Google-hosted photos start here (1e9..2e9, inside 32-bit range).
     const REMOTE_ID_BASE = 1000000000;
 
-    // Browser UA for the share page and its paging call.
-    const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
-
     // 300 photos per page, so this allows albums of up to 15,000 photos.
     const MAX_ALBUM_PAGES = 50;
 
@@ -140,7 +137,7 @@ class Bpgpb_Album_Link
         $response = wp_safe_remote_get($url, [
             'timeout'     => 30,
             'redirection' => 5,
-            'user-agent'  => self::USER_AGENT,
+            'user-agent'  => Bpgpb_Google_Photos_API::user_agent(),
             'headers'     => ['Accept-Language' => 'en-US,en;q=0.9'],
         ]);
 
@@ -234,7 +231,7 @@ class Bpgpb_Album_Link
         $request  = wp_json_encode([[['snAcKc', wp_json_encode([$album_id, $token, null, $auth_key]), null, 'generic']]]);
         $response = wp_safe_remote_post('https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=snAcKc&rt=c', [
             'timeout'    => 30,
-            'user-agent' => self::USER_AGENT,
+            'user-agent' => Bpgpb_Google_Photos_API::user_agent(),
             'body'       => ['f.req' => $request],
         ]);
         if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {

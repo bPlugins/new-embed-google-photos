@@ -144,7 +144,7 @@ const RenderPlugin = () => {
 
 			<PluginSidebar className="bPlPluginSidebar" name="bpgpb-google-photos" title={__('Google Photos', 'embed-google-photos')}>
 				<PanelBody className="bPlPanelBody bpgpbPanelBody" title={__('Authorization', 'embed-google-photos')} initialOpen={true}>
-					<div className="gpAuthorization">
+					<div className="bpgpbAuthorization">
 						<div className="bpgpb-auth-head">
 							<span className="bpgpb-auth-head__icon">{googleIcon}</span>
 							<p className="bpgpb-auth-head__text">
@@ -227,7 +227,8 @@ const RenderPlugin = () => {
 	);
 };
 
-registerPlugin('bpgpb-google-photos', {
+// The Google connection saves site settings, so the sidebar is for administrators only.
+window.bpgpbCanConnect && registerPlugin('bpgpb-google-photos', {
 	icon: blockIcon,
 	render: RenderPlugin,
 });

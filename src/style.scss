@@ -1,15 +1,5 @@
 $primaryColor: #4527a4;
 
-// Common CSS
-html {
-	scroll-behavior: smooth;
-}
-
-// Dashicon
-.dashicons {
-	font-family: dashicons !important;
-}
-
 // Google photos
 .wp-block-bpgpb-google-photos {
 
@@ -147,32 +137,6 @@ html {
 	}
 }
 
-
-/*
-*
-*column set
-*/
-@for $i from 1 through 12 {
-	.columns-#{$i} {
-		grid-template-columns: repeat(#{$i}, 1fr);
-	}
-}
-
-@media (max-width: 768px) {
-	@for $i from 1 through 12 {
-		.columns-tablet-#{$i} {
-			grid-template-columns: repeat(#{$i}, 1fr);
-		}
-	}
-}
-
-@media (max-width: 576px) {
-	@for $i from 1 through 12 {
-		.columns-mobile-#{$i} {
-			grid-template-columns: repeat(#{$i}, 1fr);
-		}
-	}
-}
 
 // Picker API gallery (local Media Library images).
 // Columns and gaps are driven by CSS variables set inline from block settings.

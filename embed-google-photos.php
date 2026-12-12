@@ -134,7 +134,8 @@ class bpgpb_Embed_Google_Photos {
         // Plyr's icon sprite and blank video ship in assets/plyr/, so nothing loads from cdn.plyr.io.
         $assetsUrl = 'window.bpgpbAssetsUrl = ' . wp_json_encode(BPGPB_ASSETS_DIR) . ';';
         wp_add_inline_script('bpgpb-google-photos-view-script', $assetsUrl, 'before');
-        wp_add_inline_script('bpgpb-google-photos-editor-script', $assetsUrl, 'before');
+        // The Google connection and adding photos save site settings, so the editor offers them to administrators only.
+        wp_add_inline_script('bpgpb-google-photos-editor-script', $assetsUrl . ' window.bpgpbCanConnect = ' . wp_json_encode(current_user_can('manage_options')) . ';', 'before');
 
         wp_set_script_translations('bpgpb-google-photos-editor-script', 'embed-google-photos', plugin_dir_path(__FILE__) . 'languages'); // Translate
     }

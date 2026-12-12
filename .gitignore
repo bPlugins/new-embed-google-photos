@@ -36,3 +36,6 @@ Thumbs.db
 # Cache
 .cache/
 .eslintcache
+
+# Built translation template (made by npm run i18n), like business-review
+/languages
