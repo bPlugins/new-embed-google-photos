@@ -11,7 +11,22 @@ import { getBorderCSS, getTypoCSS } from '../../../../bpl-tools/utils/getCSS';
  * @param {Object} props.attributes Block attributes.
  * @param {string} props.cId        Stable client id shared with the Gallery.
  */
-const Style = ({ attributes, cId }) => {
+// Block attributes are untrusted: no value may end a declaration or rule, or pull in other CSS.
+const cleanCSSValue = (val) => String(val).replace(/@import|expression\s*\(/gi, '').replace(/[;{}<>\\]/g, '');
+const cleanCSSValues = (val) => {
+	if ('string' === typeof val) return cleanCSSValue(val);
+	if (Array.isArray(val)) return val.map(cleanCSSValues);
+	if (val && 'object' === typeof val) {
+		return Object.fromEntries(Object.entries(val).map(([k, v]) => [k, cleanCSSValues(v)]));
+	}
+	return val;
+};
+
+const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
+	// The photo list is not used here, so it isn't copied on every render.
+	const { selectedPhotos, ...styleAttributes } = rawAttributes || {}; // eslint-disable-line no-unused-vars
+	const attributes = cleanCSSValues(styleAttributes);
+	const cId = String(rawCId ?? '').replace(/[^A-Za-z0-9_-]/g, '');
 	const {
 		imgBorder,
 		imageFilter = 'none',
@@ -83,15 +98,10 @@ const Style = ({ attributes, cId }) => {
 		<style
 			dangerouslySetInnerHTML={{
 				__html: hardenCSS(`
-					${typo.googleFontLink || ''}
 					${typo.styles || ''}
-					${capTypo.googleFontLink || ''}
 					${capTypo.styles || ''}
-					${searchTypoCSS.googleFontLink || ''}
 					${searchTypoCSS.styles || ''}
-					${sortTypoCSS.googleFontLink || ''}
 					${sortTypoCSS.styles || ''}
-					${countTypoCSS.googleFontLink || ''}
 					${countTypoCSS.styles || ''}
 
 					${sl} .bpgpb-sort {

@@ -1,32 +1,45 @@
 <?php
 /**
- * Gallery For Google Photos – uninstall cleanup.
+ * Gallery For Google Photos – uninstall.
  *
- * Removes the stored Google credentials / access token when the plugin is
- * deleted from the WordPress admin, so no secrets linger in the database.
+ * Deletes nothing unless an administrator turned on "Delete data on uninstall"
+ * (Google Photos > Settings). Galleries and Media Library files are never
+ * deleted. While Gallery for Google Photos Pro (same text domain) is installed,
+ * nothing is deleted at all, because Pro uses the same settings.
  *
  * @package embed-google-photos
  */
 
-// Only run when WordPress is uninstalling this plugin.
 if (!defined('WP_UNINSTALL_PLUGIN')) {
     exit;
 }
 
+if (!function_exists('get_plugins')) {
+    require_once ABSPATH . 'wp-admin/includes/plugin.php';
+}
+
+foreach (get_plugins() as $bpgpb_file => $bpgpb_data) {
+    if (WP_UNINSTALL_PLUGIN !== $bpgpb_file && isset($bpgpb_data['TextDomain']) && 'embed-google-photos' === $bpgpb_data['TextDomain']) {
+        return;
+    }
+}
+
 /**
- * Delete all plugin data for the current site.
+ * Delete this plugin's own data on the current site, if the site opted in.
  */
 function bpgpb_uninstall_cleanup() {
-    // Stored Google OAuth access/refresh token blob.
+    if (!get_option('bpgpb_delete_data', false)) {
+        return;
+    }
+
     delete_option('bpgpb-google-photos');
-    // Long-lived Google credentials: client_id, client_secret, refresh_token.
     delete_option('bpgpb_auth_info');
-    // Housekeeping flags/transients created by the plugin.
-    delete_option('bpgpb_activation_redirect');
-    // Template Library connection and favorites.
     delete_option('bpgpb_options');
     delete_option('bpgpbFavoritesTemplates');
+    delete_option('bpgpb_activation_redirect');
+    delete_option('bpgpb_delete_data');
     delete_transient('bpgpb_expireTime');
+    delete_metadata('user', 0, 'bpgpb_whats_new_seen', '', true);
 }
 
 if (is_multisite()) {

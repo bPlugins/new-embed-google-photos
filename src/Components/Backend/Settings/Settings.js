@@ -18,9 +18,6 @@ import AltText from './AltText';
 import FocalPoint from './FocalPoint';
 import ReorderPhotos from './ReorderPhotos';
 import ImportExport from './ImportExport';
-import ProPanel from '../../Panel/ProPanel';
-import { PRO_FEATURES } from '../../../utils/pro-features';
-import { videos } from '../../../admin/utils/data';
 
 
 const Settings = ({ attributes, setAttributes }) => {
@@ -37,19 +34,13 @@ const Settings = ({ attributes, setAttributes }) => {
 			<TabPanel className='bPlTabPanel' activeClass='activeTab' tabs={generalStyleTabs} onSelect={tabController}>{tab => <>
 				{'general' === tab.name && <>
 					<General {...generalProps} />
-					{/* Premium panels, in the Pro plugin's order. */}
-					<ProPanel title={__('Import', 'embed-google-photos')} features={PRO_FEATURES.import} />
 					<ReorderPhotos selectedPhotos={selectedPhotos} setAttributes={setAttributes} />
 					<FocalPoint selectedPhotos={selectedPhotos} focalPoint={focalPoint} coverImage={coverImage} setAttributes={setAttributes} />
 					<AltText selectedPhotos={selectedPhotos} setAttributes={setAttributes} />
-					<ProPanel title={__('Per-Image Links', 'embed-google-photos')} features={PRO_FEATURES.photoLinks} />
-					<ProPanel title={__('Album Auto-Sync', 'embed-google-photos')} features={PRO_FEATURES.albumSync} demoUrl={videos.keepOnGoogle} />
-					{'memories' !== layout && <ProPanel title={__('Watermark', 'embed-google-photos')} features={PRO_FEATURES.watermark} />}
-					<ProPanel title={__('Client Proofing', 'embed-google-photos')} features={PRO_FEATURES.proofing} demoUrl={videos.delivery} />
+					<p className='bpgpb-pro-note'>{__('More layouts, album auto-sync, watermarks, client proofing and other features are available in Gallery for Google Photos Pro, a separate plugin.', 'embed-google-photos')}</p>
 				</>}
 
 				{'style' === tab.name && <>
-					<ProPanel title={__('Design Presets', 'embed-google-photos')} features={PRO_FEATURES.designPresets} />
 					<Style {...styleProps} />
 					<ImportExport attributes={attributes} setAttributes={setAttributes} />
 				</>}

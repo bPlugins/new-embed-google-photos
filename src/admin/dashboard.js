@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom';
+import { createRoot } from '@wordpress/element';
 
 import './dashboard.scss';
 import App from './Components/App';

@@ -17,6 +17,12 @@ export const productInfo = {
 					"title": "Imported media saved to the Media Library"
 				},
 				{
+					"title": "Embed Shared Album URL Without Full OAuth"
+				},
+				{
+					"title": "Bulk Import Complete Albums in Single Sync"
+				},
+				{
 					"title": "Self-hosted OAuth, your keys stay private"
 				},
 				{
@@ -231,13 +237,13 @@ export const productInfo = {
 					"title": "Works with any theme, wide & full width align"
 				},
 				{
-					"title": "Justified/Mosaic Layout & Advanced Carousel"
+					"title": "Justified/Mosaic Layout"
 				},
 				{
 					"title": "Frontend Filtering by Media Type & Tags"
 				},
 				{
-					"title": "Premium Lightbox Skins with Video Autoplay"
+					"title": "EXIF Display in the Lightbox"
 				},
 				{
 					"title": "Per-Image Custom Link & Advanced Hover Style"

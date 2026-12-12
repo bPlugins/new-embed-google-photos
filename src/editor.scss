@@ -975,17 +975,10 @@ $primaryColor: #4527a4;
 	}
 }
 
-// Promo video links inside a Pro notice (open YouTube in a new tab).
-.bpgpb-promo-links {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	margin-top: 8px;
-
-	a {
-		font-size: 12px;
-		font-weight: 600;
-		color: inherit;
-		text-decoration: underline;
-	}
+// One plain line naming what the separate Pro plugin adds.
+.bpgpb-pro-note {
+	margin: 0;
+	padding: 16px;
+	font-size: 12px;
+	color: #757575;
 }

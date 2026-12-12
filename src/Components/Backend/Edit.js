@@ -4,7 +4,6 @@ import { useSelect } from '@wordpress/data';
 import { Button, Spinner, TextControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 
-import { Notice as ProNotice } from '../../../../bpl-tools/Components';
 import useIframeAssetSync from '../../../../bpl-tools/hooks/useIframeAssetSync';
 import useWPAjax from '../../hooks/useWPAjax';
 import { runPicker } from './picker';
@@ -264,13 +263,6 @@ const Edit = (props) => {
 								</div>
 							)}
 
-							<ProNotice status="premium" isIcon={true} className="mt10">
-								{__('New album photos appear automatically with Auto-Sync in the Pro version.', 'embed-google-photos')}
-								<span className="bpgpb-promo-links">
-									<a href={videos.keepOnGoogle} target="_blank" rel="noopener noreferrer">{__('▶ Auto-Sync in action · 35 sec', 'embed-google-photos')}</a>
-									<a href={videos.reusePromo} target="_blank" rel="noopener noreferrer">{__('▶ One gallery design for every album · 35 sec', 'embed-google-photos')}</a>
-								</span>
-							</ProNotice>
 						</>
 					)}
 				</div>

@@ -13,10 +13,53 @@ if (!class_exists('bpgpb_Admin_Menu')) {
 
         private $page_hook = '';
 
+        // Off unless an administrator turns it on: uninstalling then removes the plugin's settings and Google credentials.
+        const DELETE_DATA_OPTION = 'bpgpb_delete_data';
+
         public function __construct() {
             add_action('admin_enqueue_scripts', [$this, 'adminEnqueueScripts']);
             add_action('admin_menu', [$this, 'adminMenu']);
             add_action('admin_init', [$this, 'redirectOldMenuSlugs']);
+            add_action('admin_init', [$this, 'registerSettings']);
+        }
+
+        public function registerSettings() {
+            register_setting('bpgpb_settings', self::DELETE_DATA_OPTION, [
+                'type'              => 'boolean',
+                'default'           => false,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ]);
+
+            add_settings_section('bpgpb_uninstall', __('Uninstall', 'embed-google-photos'), '__return_false', 'bpgpb-settings');
+
+            add_settings_field(
+                self::DELETE_DATA_OPTION,
+                __('Delete data on uninstall', 'embed-google-photos'),
+                [$this, 'deleteDataField'],
+                'bpgpb-settings',
+                'bpgpb_uninstall'
+            );
+        }
+
+        public function deleteDataField() {
+            printf(
+                '<label><input type="checkbox" name="%1$s" value="1" %2$s /> %3$s</label><p class="description">%4$s</p>',
+                esc_attr(self::DELETE_DATA_OPTION),
+                checked((bool) get_option(self::DELETE_DATA_OPTION, false), true, false),
+                esc_html__('Remove this plugin\'s settings and saved Google credentials when the plugin is deleted.', 'embed-google-photos'),
+                esc_html__('Off by default. Your galleries and the photos in your Media Library are never deleted. Nothing is deleted while Gallery for Google Photos Pro is installed, because it uses the same settings.', 'embed-google-photos')
+            );
+        }
+
+        public function settingsPage() {
+            if (!current_user_can('manage_options')) {
+                return;
+            }
+            echo '<div class="wrap"><h1>' . esc_html__('Gallery for Google Photos Settings', 'embed-google-photos') . '</h1><form method="post" action="options.php">';
+            settings_fields('bpgpb_settings');
+            do_settings_sections('bpgpb-settings');
+            submit_button();
+            echo '</form></div>';
         }
 
         public function redirectOldMenuSlugs() {
@@ -70,6 +113,15 @@ if (!class_exists('bpgpb_Admin_Menu')) {
                 'manage_options',
                 'wp-google-photos',
                 [$this, 'dashboardPage']
+            );
+
+            add_submenu_page(
+                'edit.php?post_type=bpgpb_gallery',
+                __('Settings', 'embed-google-photos'),
+                __('Settings', 'embed-google-photos'),
+                'manage_options',
+                'bpgpb-settings',
+                [$this, 'settingsPage']
             );
         }
 

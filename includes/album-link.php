@@ -144,10 +144,8 @@ class Bpgpb_Album_Link
             'headers'     => ['Accept-Language' => 'en-US,en;q=0.9'],
         ]);
 
-        if (is_wp_error($response)) {
-            return $response;
-        }
-        if (200 !== (int) wp_remote_retrieve_response_code($response)) {
+        // The HTTP error's own text stays on the server; the editor gets the plain message below.
+        if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {
             return new WP_Error('http', __('Could not open the album link.', 'embed-google-photos'));
         }
 

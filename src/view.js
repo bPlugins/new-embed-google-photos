@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client';
+import { createRoot } from '@wordpress/element';
 
 import Gallery from './Components/Frontend/Gallery';
 import Style from './Components/Common/Style';

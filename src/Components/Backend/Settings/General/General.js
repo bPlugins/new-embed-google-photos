@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { __ } from '@wordpress/i18n';
 import { Notice, PanelBody, PanelRow, SelectControl, RangeControl, TextControl, ToggleControl, __experimentalUnitControl as UnitControl } from '@wordpress/components';
 
-import { Label, Notice as ProNotice } from '../../../../../../bpl-tools/Components';
+import { Label } from '../../../../../../bpl-tools/Components';
 import { BDevice } from '../../../../../../bpl-tools/Components/Deprecated';
 import { emUnit, perUnit, pxUnit } from '../../../../../../bpl-tools/utils/options';
 import { captionPositionOpt, captionSourceOpt, layoutOpt, mediaTypeOpt, paginationOpt, ratioOpt } from '../../../../utils/options';
 import IconPicker from './IconPicker';
 import { VideoRow } from '../../VideoLink';
-import { videos } from '../../../../admin/utils/data';
 
 const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}, lightbox = {}, video = {}, paginationType, perPage, loadMoreText, columns, columnGap, rowGap, coverImage, showSearch, searchPlaceholder, searchAlign, searchWidth, searchIcon, searchStyle, showVoiceSearch, searchAutocomplete, searchHighlight, searchResultCount, searchChips, showSort, previewLimit, showCountBadge, deepLink, lightboxShare }) => {
 
@@ -37,10 +36,6 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
         <PanelBody className='bPlPanelBody' title={__('Media Type', 'embed-google-photos')} initialOpen={true}>
             <SelectControl label={__('Media Type', 'embed-google-photos')} labelPosition='side' value={mediaType} options={mediaTypeOpt} onChange={val => setAttributes({ mediaType: val })} />
 
-            <ProNotice status='premium' isIcon={true} className='mt10'>
-                {__('Pro features: Add More Photos (unlimited galleries), Album Auto-Sync (every 15 min / hourly / daily), Live Event / Wedding Mode (the gallery updates itself with no reload), Multi-album galleries with tabs, WebP conversion, and Watermark stamping.', 'embed-google-photos')}
-                <span className='bpgpb-promo-links'><a href={videos.keepOnGoogle} target='_blank' rel='noopener noreferrer'>{__('▶ Auto-Sync in action · 35 sec', 'embed-google-photos')}</a></span>
-            </ProNotice>
             <VideoRow topic="photosVideos" />
         </PanelBody>
 
@@ -89,9 +84,6 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
                 <IconPicker label={__('Search Icon', 'embed-google-photos')} value={searchIcon} onChange={val => setAttributes({ searchIcon: val })} />
             </>}
 
-            <ProNotice status='premium' isIcon={true} className='mt10'>
-                {__('Advanced Search (Pro): fuzzy / typo-tolerant matching ("beech" finds "beach"), a "/" focus shortcut, recent searches, "Did you mean…" suggestions, and a sticky search bar.', 'embed-google-photos')}
-            </ProNotice>
             <VideoRow topic="search" />
         </PanelBody>
 
@@ -102,9 +94,6 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
 
             {('carousel' !== layout && 'memories' !== layout) && <RangeControl className='mt10' label={__('Preview Limit', 'embed-google-photos')} help={__('Show only the first N photos with a "View all" button. 0 = show all.', 'embed-google-photos')} value={previewLimit || 0} onChange={val => setAttributes({ previewLimit: val })} min={0} max={60} step={1} />}
 
-            <ProNotice status='premium' isIcon={true} className='mt10'>
-                {__('Pro adds Download-all-as-ZIP (visitors save the whole gallery) and Gallery Analytics (views + lightbox opens with a "most viewed" dashboard).', 'embed-google-photos')}
-            </ProNotice>
         </PanelBody>
 
         <PanelBody className='bPlPanelBody' title={__('Lightbox', 'embed-google-photos')} initialOpen={false}>
@@ -126,9 +115,6 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
 
             {lightbox.slideshow && <RangeControl className='mt10' label={__('Slideshow Speed (ms)', 'embed-google-photos')} value={lightbox.slideshowSpeed || 3000} onChange={val => setLightbox('slideshowSpeed', val)} min={1000} max={10000} step={500} />}
 
-            <ProNotice status='premium' isIcon={true} className='mt10'>
-                {__('Pro adds premium lightbox skins (Dark, Light, Glass, Minimal) and EXIF display — camera, lens, aperture, shutter and ISO under each photo.', 'embed-google-photos')}
-            </ProNotice>
             <VideoRow topic="lightbox" />
         </PanelBody>
 
@@ -143,15 +129,6 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
 
             <ToggleControl className='mt10' label={__('Fit To Window Height', 'embed-google-photos')} help={__('Fit the video player to the window height (keeping aspect ratio). Turn off to use the default width-based height.', 'embed-google-photos')} checked={false !== video.fitToWindow} onChange={val => setVideo('fitToWindow', val)} />
 
-            <ProNotice status='premium' isIcon={true} className='mt10'>
-                {__('Autoplay videos right in the gallery grid as live previews with the Pro version.', 'embed-google-photos')}
-            </ProNotice>
-        </PanelBody>}
-
-        {('carousel' !== layout && 'memories' !== layout) && <PanelBody className='bPlPanelBody' title={__('Frontend Filter', 'embed-google-photos')} initialOpen={false}>
-            <ProNotice status='premium' isIcon={true}>
-                {__('Let visitors filter the gallery by Photos / Videos on the frontend (isotope-style) with the Pro version.', 'embed-google-photos')}
-            </ProNotice>
         </PanelBody>}
 
         {('masonry' !== layout && 'memories' !== layout) && <PanelBody className='bPlPanelBody' title={__('Image Aspect Ratio', 'embed-google-photos')} initialOpen={false}>
@@ -163,9 +140,6 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
         <PanelBody className='bPlPanelBody' title={__('Layout', 'embed-google-photos')} initialOpen={false}>
             <SelectControl label={__('Layout', 'embed-google-photos')} labelPosition='side' value={layout} options={layoutOpt} onChange={val => setAttributes({ layout: val })} />
 
-            <ProNotice status='premium' isIcon={true} className='mt10'>
-                {__('Justified, Mosaic and Timeline (date-grouped) layouts — plus one-click Design Presets — are available in the Premium version.', 'embed-google-photos')}
-            </ProNotice>
 
             {layout !== 'memories' && <>
                 <PanelRow className='mt15'>
@@ -202,9 +176,6 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
 
             <ToggleControl className='mt10' label={__('Pagination Dots', 'embed-google-photos')} checked={!!carousel.dots} onChange={val => setCarousel('dots', val)} />
 
-            <ProNotice status='premium' isIcon={true} className='mt10'>
-                {__('Advanced carousel options (effects, transition speed, centered slides, free mode…) are available in the Pro version.', 'embed-google-photos')}
-            </ProNotice>
             <VideoRow topic="carousel" />
         </PanelBody>}
     </>

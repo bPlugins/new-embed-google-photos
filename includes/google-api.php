@@ -33,6 +33,21 @@ class Bpgpb_Google_Photos_API
      * Guard: every handler requires an authenticated admin + a valid nonce.
      * Sends a JSON error and stops when the request is not allowed.
      */
+    // Our own User-Agent: WordPress's default one would send the site's address to Google.
+    public static function user_agent()
+    {
+        return 'GalleryForGooglePhotos/' . (defined('BPGPB_PLUGIN_VERSION') ? BPGPB_PLUGIN_VERSION : '1');
+    }
+
+    // One message for every failed request to Google; the details are logged only with WP_DEBUG.
+    private static function fail_request($context, $detail = null)
+    {
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('bpgpb ' . $context . ': ' . wp_json_encode($detail)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+        }
+        wp_send_json_error(__('Could not reach Google Photos. Please try again in a moment.', 'embed-google-photos'));
+    }
+
     private function verify_admin_request()
     {
         if (!current_user_can('manage_options')) {
@@ -108,6 +123,7 @@ class Bpgpb_Google_Photos_API
         $data = compact('client_id', 'client_secret', 'refresh_token');
 
         $response = wp_remote_post('https://oauth2.googleapis.com/token', [
+            'user-agent' => self::user_agent(),
             'body' => [
                 'client_id'     => $client_id,
                 'client_secret' => $client_secret,
@@ -117,7 +133,7 @@ class Bpgpb_Google_Photos_API
         ]);
 
         if (is_wp_error($response)) {
-            wp_send_json_error($response->get_error_message());
+            self::fail_request('token', $response->get_error_message());
         }
 
         $token = json_decode(wp_remote_retrieve_body($response), true);
@@ -125,17 +141,10 @@ class Bpgpb_Google_Photos_API
         // Verify the credentials actually work before saving them, so the editor
         // can show a clear message instead of silently storing bad values.
         if (empty($token['access_token'])) {
-            $reason = '';
-            if (isset($token['error_description'])) {
-                $reason = $token['error_description'];
-            } elseif (isset($token['error'])) {
-                $reason = $token['error'];
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                error_log('bpgpb token rejected: ' . wp_json_encode(isset($token['error']) ? $token['error'] : '')); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
             }
-            $message = __('Invalid credentials. Please re-check your Client ID, Client Secret and Refresh Token.', 'embed-google-photos');
-            if ($reason) {
-                $message .= ' (' . $reason . ')';
-            }
-            wp_send_json_error($message);
+            wp_send_json_error(__('Invalid credentials. Please re-check your Client ID, Client Secret and Refresh Token.', 'embed-google-photos'));
         }
 
         $token['refresh_token'] = $refresh_token;
@@ -176,6 +185,7 @@ class Bpgpb_Google_Photos_API
         }
 
         $response = wp_remote_post(self::PICKER_BASE . '/sessions', [
+            'user-agent' => self::user_agent(),
             'timeout' => 30,
             'headers' => [
                 'Authorization' => 'Bearer ' . $access_token,
@@ -185,7 +195,7 @@ class Bpgpb_Google_Photos_API
         ]);
 
         if (is_wp_error($response)) {
-            wp_send_json_error($response->get_error_message());
+            self::fail_request('create_picker_session', $response->get_error_message());
         }
 
         $code = wp_remote_retrieve_response_code($response);
@@ -225,12 +235,13 @@ class Bpgpb_Google_Photos_API
 
         $access_token = $this->get_access_token();
         $response = wp_remote_get(self::PICKER_BASE . '/sessions/' . rawurlencode($session_id), [
+            'user-agent' => self::user_agent(),
             'timeout' => 30,
             'headers' => ['Authorization' => 'Bearer ' . $access_token],
         ]);
 
         if (is_wp_error($response)) {
-            wp_send_json_error($response->get_error_message());
+            self::fail_request('poll_picker_session', $response->get_error_message());
         }
 
         $body = json_decode(wp_remote_retrieve_body($response), true);
@@ -270,6 +281,7 @@ class Bpgpb_Google_Photos_API
             );
 
             $response = wp_remote_get($url, [
+                'user-agent' => self::user_agent(),
                 'timeout' => 30,
                 'headers' => ['Authorization' => 'Bearer ' . $access_token],
             ]);
@@ -370,6 +382,7 @@ class Bpgpb_Google_Photos_API
 
         // Best-effort session cleanup.
         wp_remote_request(self::PICKER_BASE . '/sessions/' . rawurlencode($session_id), [
+            'user-agent' => self::user_agent(),
             'method'  => 'DELETE',
             'timeout' => 15,
             'headers' => ['Authorization' => 'Bearer ' . $access_token],
@@ -389,11 +402,14 @@ class Bpgpb_Google_Photos_API
      */
     private function sideload_media($download_url, $safe_name, $access_token, $timeout = 30)
     {
-        require_once ABSPATH . 'wp-admin/includes/file.php';
-        require_once ABSPATH . 'wp-admin/includes/media.php';
-        require_once ABSPATH . 'wp-admin/includes/image.php';
+        if (!function_exists('media_handle_sideload')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            require_once ABSPATH . 'wp-admin/includes/media.php';
+            require_once ABSPATH . 'wp-admin/includes/image.php';
+        }
 
         $response = wp_remote_get($download_url, [
+            'user-agent' => self::user_agent(),
             'timeout' => $timeout,
             'headers' => ['Authorization' => 'Bearer ' . $access_token],
         ]);

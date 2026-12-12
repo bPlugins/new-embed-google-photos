@@ -60,6 +60,9 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
 
         public function whatsNewSeen() {
             check_admin_referer('bpgpb_whats_new_seen');
+            if (!current_user_can('manage_options')) {
+                wp_die(esc_html__('Sorry, you are not allowed to do that.', 'embed-google-photos'), 403);
+            }
             update_user_meta(get_current_user_id(), 'bpgpb_whats_new_seen', self::WHATS_NEW);
             wp_safe_redirect(wp_get_referer() ? wp_get_referer() : admin_url());
             exit;
@@ -172,7 +175,7 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
                 case 'publish':
                     return $this->displayContent($post);
                 case 'private':
-                    return current_user_can('read_private_posts') ? $this->displayContent($post) : '';
+                    return current_user_can('read_post', $post_id) ? $this->displayContent($post) : '';
                 case 'draft':
                 case 'pending':
                 case 'future':
@@ -209,13 +212,12 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
                 // size= fits the box to the shortcode so long IDs aren't cut off.
                 printf(
                     '<div class="bpgpbFrontShortcode" id="bpgpbFrontShortcode-%1$s">
-                        <input value="%2$s" size="%3$d" onclick="bpgpbHandleShortcode( %4$s )" readonly>
-                        <span class="tooltip">%5$s</span>
+                        <input value="%2$s" size="%3$d" data-bpgpb-copy readonly>
+                        <span class="tooltip">%4$s</span>
                     </div>',
                     esc_attr($post_id),
                     esc_attr($shortcode),
                     absint(strlen($shortcode)),
-                    esc_js($post_id),
                     esc_html__('Copy To Clipboard', 'embed-google-photos')
                 );
             }
@@ -229,6 +231,7 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
             }
             wp_enqueue_style('bpgpb-admin', BPGPB_ASSETS_DIR . 'css/admin.css', [], BPGPB_PLUGIN_VERSION);
             wp_enqueue_script('bpgpb-admin', BPGPB_ASSETS_DIR . 'js/admin.js', ['wp-i18n'], BPGPB_PLUGIN_VERSION, true);
+            wp_set_script_translations('bpgpb-admin', 'embed-google-photos', BPGPB_DIR_PATH . 'languages');
         }
 
         public function useBlockEditorForPost($use, $post) {

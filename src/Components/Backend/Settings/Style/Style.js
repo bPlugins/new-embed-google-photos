@@ -1,15 +1,12 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, SelectControl, RangeControl, ToggleControl, Button, __experimentalBoxControl as BoxControl, } from '@wordpress/components';
 import { produce } from 'immer';
-import { Typography, ColorsControl, ColorControl, Notice as ProNotice } from '../../../../../../bpl-tools/Components';
+import { Typography, ColorsControl, ColorControl } from '../../../../../../bpl-tools/Components';
 import { BorderControl } from '../../../../../../bpl-tools/Components/Deprecated';
 
 import { emUnit, pxUnit } from '../../../../../../bpl-tools/utils/options';
 import { hoverEffectOpt, imageFilterOpt } from '../../../../utils/options';
 import { VideoRow } from '../../VideoLink';
-import ProPanel from '../../../Panel/ProPanel';
-import { PRO_FEATURES } from '../../../../utils/pro-features';
-import { videos } from '../../../../admin/utils/data';
 
 const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, imageFilter = 'none', imageFilterHover = false, kenBurns = false, kenBurnsSpeed = 12, metaOverlay = false, hover = {}, caption = {}, captionTypo, captionColor, loadMoreBtnTypo, loadMoreBtnColors, loadMoreBtnBorder, loadMoreBtnPadding, showSearch, searchBgColor, searchTextColor, searchBorderColor, searchBorderRadius, searchBorderWidth, searchTypo, searchIconColor, searchIconSize, searchHeight, showSort, showCountBadge, sortColors, sortBorderColor, sortTypo, countColors, countTypo }) => {
     const btnPanelTitle = 'pagination' === paginationType
@@ -45,13 +42,9 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
 
             <ToggleControl className='mt10' label={__('Meta Overlay on Hover', 'embed-google-photos')} help={__('Show each photo\'s date and dimensions on hover.', 'embed-google-photos')} checked={!!metaOverlay} onChange={(val) => setAttributes({ metaOverlay: val })} />
 
-            <ProNotice status='premium' isIcon={true} className='mt10'>
-                {__('The separate Pro plugin adds advanced image styling — box shadow, advanced (per-corner) radius, gradient overlays and a hover icon.', 'embed-google-photos')}
-            </ProNotice>
             <VideoRow topic="hover" />
         </PanelBody>
 
-        <ProPanel title={__('Protection', 'embed-google-photos')} features={PRO_FEATURES.protection} demoUrl={videos.delivery} />
 
         {caption.show && <PanelBody className='bPlPanelBody' title={__('Caption', 'embed-google-photos')} initialOpen={false}>
             <Typography className='mt10' label={__('Typography', 'embed-google-photos')} value={captionTypo} onChange={val => setAttributes({ captionTypo: val })} produce={produce} />

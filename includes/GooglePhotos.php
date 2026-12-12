@@ -18,6 +18,7 @@ class Bpgpb_Google_Photos {
 
              $response = wp_remote_post('https://oauth2.googleapis.com/token', [
                 'method' => 'POST',
+                'user-agent' => Bpgpb_Google_Photos_API::user_agent(),
                 'body' => array(
                     "client_id" => $info['client_id'],
                     "client_secret" => $info['client_secret'],

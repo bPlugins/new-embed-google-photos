@@ -211,9 +211,7 @@ export const welcomeInfo = (adminUrl) => ({
     proFeatures: [
         'Extra layouts: Justified / Mosaic',
         'Album auto-sync (new photos appear automatically)',
-        'Embed via shared album URL',
         'Password-protected galleries',
         'Download protection & watermark',
-        'Elementor and page-builder widgets',
     ],
 });

@@ -1,13 +1,14 @@
 {
 	"name": "embed-google-photos",
-	"version": "1.1.0",
+	"version": "1.5.0",
 	"description": "Embed stunning Google Photos galleries directly into your WordPress site with the Google Photos Block plugin.",
 	"main": "index.js",
 	"scripts": {
 		"lint": "eslint src",
 		"start": "wp-scripts start --webpack-copy-php",
 		"build": "wp-scripts build --webpack-copy-php",
-		"i18n-pot": "wp i18n make-pot . languages/embed-google-photos.pot --exclude=\"src\" && cp ./languages/embed-google-photos.pot ./languages/embed-google-photos-en_US.po",
+		"postbuild": "node scripts/guard-asset-php.js",
+		"i18n-pot": "wp i18n make-pot . languages/embed-google-photos.pot --exclude=\"src,embed-google-photos,node_modules,scripts\" && cp ./languages/embed-google-photos.pot ./languages/embed-google-photos-en_US.po",
 		"i18n-json": "wp i18n make-json languages/ --no-purge",
 		"i18n-mo": "wp i18n make-mo languages/",
 		"i18n": "npm run i18n-pot && npm run i18n-json && npm run i18n-mo",
@@ -17,10 +18,9 @@
 	"author": "bPlugins",
 	"license": "GPL-3.0-or-later",
 	"dependencies": {
-		"axios": "^1.6.0",
 		"immer": "^10.0.3",
 		"peekbox": "github:bPlugins/peekbox#v1.1.1",
-		"plyr": "^3.8.4",
+		"plyr": "^3.8.5",
 		"react-router-dom": "^7.18.1",
 		"swiper": "^11.2.10"
 	},

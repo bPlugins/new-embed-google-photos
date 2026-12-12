@@ -2,9 +2,10 @@
 /**
  * Plugin Name: Gallery for Google Photos – share your albums right on your site
  * Description: Embed stunning Google Photos galleries directly into your WordPress site with the Google Photos Block plugin.
- * Version: 1.4.0
+ * Version: 1.5.0
+ * Plugin URI: https://bplugins.com/products/embed-google-photos/
  * Author: bPlugins
- * Author URI: http://bplugins.com
+ * Author URI: https://bplugins.com/
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.txt
  * Text Domain: embed-google-photos
@@ -19,6 +20,45 @@ if (!defined('ABSPATH')) {exit;}
 // this one has. While Pro is loaded, this plugin stands aside, so the two never clash.
 if (function_exists('bpgpb_fs')) {
     return;
+}
+
+/**
+ * Pro calls bpgpb_fs()->set_basename() when it is activated while this plugin is
+ * active (and skips its own code in that request). This stand-in answers that call
+ * by deactivating this plugin, so the two never load together. It does nothing else.
+ */
+if (!class_exists('Bpgpb_Pro_Handover')) {
+    final class Bpgpb_Pro_Handover {
+        private $file;
+
+        public function __construct($file) {
+            $this->file = $file;
+        }
+
+        public function set_basename($is_premium, $file) {
+            if (!$is_premium || plugin_basename($file) === plugin_basename($this->file)) {
+                return;
+            }
+            if (!function_exists('deactivate_plugins')) {
+                require_once ABSPATH . 'wp-admin/includes/plugin.php';
+            }
+            deactivate_plugins(plugin_basename($this->file), true);
+        }
+
+        public function can_use_premium_code() {
+            return false;
+        }
+    }
+}
+
+if (!function_exists('bpgpb_fs')) {
+    function bpgpb_fs() {
+        static $handover = null;
+        if (null === $handover) {
+            $handover = new Bpgpb_Pro_Handover(__FILE__);
+        }
+        return $handover;
+    }
 }
 
 if (!class_exists('bpgpb_Embed_Google_Photos')) {
@@ -40,20 +80,15 @@ class bpgpb_Embed_Google_Photos {
      * Surface the documentation right where users look first — the Plugins screen.
      */
     public function pluginActionLinks($links) {
-        // Highlighted so both stand out from the default Deactivate link.
-        $highlight = esc_attr('color:#f18500;font-weight:bold');
-
         $dashboard = sprintf(
-            '<a href="%s" style="%s">%s</a>',
+            '<a href="%s">%s</a>',
             esc_url(admin_url('edit.php?post_type=bpgpb_gallery&page=wp-google-photos')),
-            $highlight,
-            esc_html__('Dashboard!', 'embed-google-photos')
+            esc_html__('Dashboard', 'embed-google-photos')
         );
 
         $docs = sprintf(
-            '<a href="%s" style="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+            '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
             esc_url(BPGPB_DOCS_URL),
-            $highlight,
             esc_html__('Docs', 'embed-google-photos')
         );
 
@@ -73,7 +108,7 @@ class bpgpb_Embed_Google_Photos {
 
     public function constants_defined() {
         // Constant
-        define( 'BPGPB_PLUGIN_VERSION', '1.4.0' );
+        define( 'BPGPB_PLUGIN_VERSION', '1.5.0' );
         define('BPGPB_ASSETS_DIR', plugin_dir_url(__FILE__) . 'assets/');
         define('BPGPB_DIR_URL', plugin_dir_url(__FILE__));
         define('BPGPB_DIR_PATH', plugin_dir_path(__FILE__));
