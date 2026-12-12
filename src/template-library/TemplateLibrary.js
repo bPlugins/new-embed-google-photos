@@ -5,7 +5,7 @@ import BPLTemplateLibrary from '../../../bpl-tools/TemplateLibrary';
 
 import { blockIcon } from '../utils/icons';
 
-// Endpoints live in includes/templates.php (proxy to templates.bplugins.com); globals come from enqueueTemplateLibrary().
+// Endpoints live in includes/templates.php (proxy to templates.bplugins.com); window.bpgpbTemplateLibrary comes from enqueueTemplateLibrary().
 
 // Placeholder button: the shared component fetches on mount, so nothing is requested until it's clicked.
 const TemplateLibrary = () => {
@@ -23,7 +23,7 @@ const TemplateLibrary = () => {
 
 // The shared modal starts closed and takes no "open" prop, so press its button once on mount.
 const Library = () => {
-	const nonce = typeof bpgpbTemplateNonce !== 'undefined' ? bpgpbTemplateNonce : '';
+	const { nonce = '', consent = {} } = window.bpgpbTemplateLibrary || {};
 	const ref = useRef();
 
 	useLayoutEffect(() => {
@@ -48,8 +48,16 @@ const Library = () => {
 		ajaxActionCounts='bpgpb_template_counts'
 
 		nonce={nonce}
-		// Free build: cards in the "pro" category show as locked.
-		isPremium={false}
+
+		// Connect screen: nothing is requested from the template server until an administrator connects.
+		consent={{
+			granted: !!consent.granted,
+			canGrant: !!consent.canGrant,
+			ajaxAction: 'bpgpb_template_consent',
+			host: 'templates.bplugins.com',
+			termsUrl: 'https://bplugins.com/terms-of-service/',
+			privacyUrl: 'https://bplugins.com/privacy-policy/'
+		}}
 	/></div>;
 };
 

@@ -66,8 +66,7 @@ if (!class_exists('bpgpb_Admin_Menu')) {
             $this->page_hook = add_submenu_page(
                 'edit.php?post_type=bpgpb_gallery',
                 __('Help & Demos', 'embed-google-photos'),
-                // Highlighted in the submenu so it stands out from the CPT items.
-                '<span style="color: #f18500; font-weight: 600;">' . __('Help & Demos', 'embed-google-photos') . '</span>',
+                __('Help & Demos', 'embed-google-photos'),
                 'manage_options',
                 'wp-google-photos',
                 [$this, 'dashboardPage']
@@ -80,6 +79,8 @@ if (!class_exists('bpgpb_Admin_Menu')) {
                 esc_attr(wp_json_encode([
                     'version'  => BPGPB_PLUGIN_VERSION,
                     'adminUrl' => admin_url(),
+                    // The dashboard's pictures ship with the plugin, so the page loads nothing from other sites.
+                    'imagesUrl' => BPGPB_ASSETS_DIR . 'images/',
                 ]))
             );
         }

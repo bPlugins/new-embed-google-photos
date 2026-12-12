@@ -1,12 +1,11 @@
 /**
  * Sync one shared album, calling the server again while it reports "more".
  *
- * In Media Library mode each request downloads for a limited time, so a big
- * album arrives over several requests instead of timing out in one. onBatch
- * gets every photo added so far, so callers can save progress as it comes.
+ * The server may answer "more" to split a big album over several requests.
+ * onBatch gets every photo added so far, so callers can save progress as it comes.
  * Rejects only if nothing was added; a later failure returns what arrived.
  *
- * @param {Object}   data     bpgpb_sync_album fields (url, storage).
+ * @param {Object}   data     bpgpb_sync_album fields (url).
  * @param {string[]} existing syncKeys already in the gallery.
  * @param {Function} onBatch  Called with all photos added so far.
  * @param {Function} stopped  Returns true to stop after the current request.

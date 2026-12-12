@@ -3,9 +3,9 @@ Contributors: bplugins, abuhayat, btechnologies
 Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, photos, google photos, gallery, album
 Requires at least: 6.5
-Tested up to: 7.1
-Stable tag: 1.3.1
-Requires PHP: 7.1
+Tested up to: 7.2
+Stable tag: 1.4.0
+Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -19,7 +19,7 @@ Import Google Photos or paste a shared album link, and show them as responsive g
 
 https://www.youtube.com/watch?v=3-hGZiDSo1g
 
-[Gallery for Google Photos](https://bplugins.com/products/embed-google-photos/) publishes your Google Photos library without coding. Choose a layout, set responsive columns, add captions and hover effects, and open photos in a full-screen lightbox with video playback. Because the photos you pick are copied into your own Media Library, your galleries keep working even after your Google session expires. You can also add a whole shared album by pasting its link, with no Google keys needed, and keep its photos on Google Photos so they use no space on your server.
+[Gallery for Google Photos](https://bplugins.com/products/embed-google-photos/) publishes your Google Photos library without coding. Choose a layout, set responsive columns, add captions and hover effects, and open photos in a full-screen lightbox with video playback. Because the photos you pick are copied into your own Media Library, your galleries keep working even after your Google session expires. You can also add a whole shared album by pasting its link, with no Google keys needed, and its photos load straight from Google Photos, so they use no space on your server.
 
 Use it for photography portfolios, travel blogs, event recaps, real-estate listings, or client galleries. It works with any WordPress theme.
 
@@ -29,8 +29,8 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 
 - **Photo & Video Import**: Import from Google Photos with the official Photos Picker.
 - **Shared Album Link**: Paste a shared album link and click Save & Sync. No Client ID or Client Secret needed.
-- **Keep Photos on Google Photos**: Album photos load straight from Google and use no space on your server, or copy them to your Media Library instead.
-- **Saved to Media Library**: Media is stored in your own Media Library, so galleries keep working.
+- **Shared Album Photos Stay on Google Photos**: Album photos load straight from Google and use no space on your server.
+- **Picked Media Saved to Media Library**: Photos and videos you pick with "Select from Google Photos" are stored in your own Media Library, so galleries keep working.
 - **Self-Hosted OAuth**: Your Google credentials stay on your server, never sent to us.
 - **Authorization Sidebar**: Field validation, loading state, one-click connect/disconnect.
 - **Media Type Filter**: Show All Media, Photos only, or Videos only.
@@ -72,7 +72,7 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 
 **Lightbox**
 
-- **Fancybox Lightbox**: Full-screen viewer with photo and video playback.
+- **PeekBox Lightbox**: Full-screen viewer with photo and video playback.
 - **Lightbox Navigation**: Caption, keyboard navigation, slideshow autoplay, thumbnails bar.
 - **Download Button**: Optional toolbar button to save the original image.
 - **Social Share Buttons**: Facebook, X, Pinterest, and Copy-link in the toolbar.
@@ -95,7 +95,7 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 
 **Usability**
 
-- **Gallery Templates**: 30 ready-made gallery templates by niche (13 Free, 17 Pro), one click from the editor toolbar. Pro templates are locked in the free version.
+- **Gallery Templates**: Ready-made gallery templates by niche, one click from the editor toolbar (the library connects to the bPlugins template server only after an administrator clicks Connect; see External Services).
 - **Drag-to-Reorder**: Rearrange selected photos in the editor.
 - **Frontend Sort Dropdown**: Visitors reorder by Newest, Oldest, or Random.
 - **Photo Count Badge**: Show a "125 photos" badge above the gallery.
@@ -106,7 +106,7 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 - **Modern React Dashboard**: Demos and help built into wp-admin.
 - **Theme Compatible**: Works with any theme; supports wide / full alignment.
 
-=== Gallery for Google Photos Pro – Unlock Premium Features ===
+=== Gallery for Google Photos Pro – a Separate Premium Plugin ===
 [Gallery for Google Photos Pro](https://bplugins.com/products/embed-google-photos/pricing/) adds advanced layouts, album automation, client-delivery tools, and gallery protection, so you can run a professional photo workflow from WordPress.
 
 ==What's New in the Pro Version?==
@@ -115,17 +115,16 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 
 - **Justified / Mosaic Layout**: Images fill every row edge-to-edge at varying widths.
 - **Timeline Layout**: Group photos by day, month, or year with sticky date headers.
-- **Advanced Carousel Options**: Slide effect, speed, slides-per-group, centered slides, grab cursor, pause-on-hover, free-mode.
+- **Advanced Carousel Options**: Slide effect, speed, slides-per-group, centered slides, pause-on-hover, free-mode.
 - **Frontend Media Filter Bar**: Visitors filter by Photos, Videos, or All, with custom labels.
 - **Design Presets**: One-click looks (Clean Grid, Dark Portfolio, Polaroid, Magazine, and more) plus save your own.
 
 **Premium Lightbox & Hover**
 
 - **Premium Lightbox Skins**: Multiple visual themes for the viewer.
-- **Video Autoplay in Lightbox**: Videos start playing when opened.
 - **EXIF Display**: Camera, lens, aperture, shutter speed, and ISO from the image data.
 - **Per-Image Custom Link**: Link any image to an external URL in a new tab.
-- **Advanced Hover Styling**: Grayscale effect, hover icon, and gradient overlay.
+- **Advanced Hover Styling**: Hover icon and gradient overlay.
 
 **Advanced Search**
 
@@ -170,7 +169,7 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 
 - **Auto WebP Conversion**: Convert imported images to WebP for faster loads and smaller files.
 
-[Upgrade to Pro](https://bplugins.com/products/embed-google-photos/pricing/) to unlock all premium features.
+[Upgrade to Pro](https://bplugins.com/products/embed-google-photos/pricing/) to get all premium features.
 
 === How to Use Gallery for Google Photos – Quick Start Guide ===
 
@@ -229,7 +228,7 @@ It is a one-time setup in the Google Cloud Console: create a project, enable the
 
 = Is Gallery for Google Photos free? =
 
-Yes, Gallery for Google Photos is a free Gutenberg block plugin. The free version includes Grid, Masonry, Carousel, and Memories layouts, the Fancybox lightbox, pagination, captions, hover effects, live search, visual filters, focal-point cropping, lazy loading, and more.
+Yes, Gallery for Google Photos is a free Gutenberg block plugin. The free version includes Grid, Masonry, Carousel, and Memories layouts, the PeekBox lightbox, pagination, captions, hover effects, live search, visual filters, focal-point cropping, lazy loading, and more.
 
 = What extra features does the Pro version add? =
 
@@ -241,11 +240,11 @@ Yes. Your Google Client ID, Client Secret, and Refresh Token are stored only in 
 
 = How does Album Auto-Sync work? =
 
-Paste a public shared Google Photos album URL into the block. The plugin uses WP-Cron to check the album on your chosen interval and automatically imports any new photos into your Media Library and gallery. No manual re-importing needed.
+Album Auto-Sync is part of the separate Pro plugin. It uses WP-Cron to check a shared album on your chosen interval and adds any new photos to the gallery; the photos load straight from Google. In the free version, click Save & Sync in the block to add new album photos.
 
 = Can I show a shared Google Photos album without OAuth? =
 
-Yes, in the free version. Paste the album's share link into the block and click Save & Sync. No Client ID or Client Secret is needed, and with "Keep photos on Google Photos" the photos load straight from Google. Pro adds auto-sync, several albums with tabs, and Live Event Mode.
+Yes, in the free version. Paste the album's share link into the block and click Save & Sync. No Client ID or Client Secret is needed, and the photos load straight from Google. Pro adds auto-sync, several albums with tabs, and Live Event Mode.
 
 = Can I password-protect a gallery? =
 
@@ -296,11 +295,11 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 1. Gallery block settings in the editor sidebar.
 2. Connect Google Photos in the Authorization sidebar, then pick photos or sync a shared album.
-3. Gallery Templates: import one of 30 ready-made designs in one click (13 free, 17 Pro).
+3. Gallery Templates: import a ready-made design in one click.
 4. Layout panel: Grid, Masonry, Carousel and Stories (Justified, Mosaic and Timeline in Pro).
 5. Search Bar settings: voice search, autocomplete, highlighted matches and year chips.
 6. Lightbox settings: captions, thumbnails, download, share buttons and slideshow (EXIF in Pro).
-7. Design Presets: a finished look in one click (2 presets free, 8 in Pro).
+7. Design Presets: a finished look in one click (Pro).
 8. Album Auto-Sync: keep a gallery in sync with a shared Google Photos album (Pro).
 9. Client Picks: see the photos your clients selected (Pro).
 10. Gallery Analytics: views and lightbox opens for every gallery (Pro).
@@ -310,10 +309,26 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 == Changelog ==
 
+= 1.4.0 - 12 December, 2026 =
+* Changed: The lightbox is now PeekBox (MIT license), replacing Fancybox.
+* Changed: Shared album photos always load from Google; the unused Media Library copy code was removed.
+* Changed: The Template Library contacts the bPlugins template server only after an administrator clicks Connect, and lists only templates that work in this plugin.
+* Changed: The Pricing and Feature Comparison pages, and the dashboard's pictures, now ship with the plugin, so the dashboard sends no requests on its own.
+* Changed: Plyr's icons and blank video ship with the plugin instead of loading from cdn.plyr.io.
+* Removed: The Freemius Lite SDK, the seasonal sale page and notices, and the unused Font Awesome files.
+* Fixed: Gallery posts are no longer locked to a single block in the editor.
+* Updated: Requires PHP 7.4. External services are documented in the readme.
+
+= 1.3.3 - 2 December, 2026 =
+* Seasonal sale page (removed in 1.4.0).
+
+= 1.3.2 - 17 November, 2026 =
+* Seasonal sale notices (removed in 1.4.0).
+
 = 1.3.1 - 18 October, 2026 =
-* New: Gallery Templates – 30 ready-made gallery templates (13 Free, 17 Pro) in the editor toolbar. Pro templates are locked in the free version.
+* New: Gallery Templates – ready-made gallery templates in the editor toolbar.
 * New: Add a shared Google Photos album to a gallery. Paste the album link and click Save & Sync — no Google Client ID or Client Secret needed.
-* New: "Keep photos on Google Photos" — album photos load straight from Google and use no space on your server. Turn it off to copy them to your Media Library instead.
+* New: Shared album photos load straight from Google and use no space on your server.
 * Improved: Without a Client ID and Client Secret the block now shows the album link first, with a short note that "Select from Google Photos" needs them.
 * Improved: Short video tutorials — a "▶" link at the bottom of the main settings panels opens that feature's 25-second video on YouTube.
 
@@ -385,6 +400,9 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+New PeekBox lightbox, an opt-in Template Library, and a dashboard that sends no requests on its own.
 
 = 1.3.1 - 18 October, 2026 =
 * Add a shared Google Photos album without a Client ID or Client Secret, and keep its photos on Google to save server space.
@@ -459,6 +477,41 @@ Google's terms and privacy policy:
 * Privacy Policy: https://policies.google.com/privacy
 * Google APIs Terms of Service: https://developers.google.com/terms
 
+= Google Photos shared albums (photos.google.com) =
+
+What it is and why it is used: The "Shared album link" option adds the photos of a public, link-shared Google Photos album to a gallery without any Google credentials. Album photos are not copied to your site; they are shown straight from Google's image servers.
+
+* When: only when someone who can manage the site pastes an album link in the block editor and clicks "Save & Sync". Nothing is sent before that.
+* What is sent: your server requests the album link you entered (`https://photos.app.goo.gl/…` or `https://photos.google.com/share/…`) to read the list of photos, and, for albums with more than 300 photos, sends the album's ID and key to Google's own paging endpoint (`https://photos.google.com/_/PhotosUi/data/batchexecute`). No Google account data, credentials or information about your users is sent.
+* On the front end: galleries made from a shared album (and the demo galleries in the Template Library) load their images from `https://lh3.googleusercontent.com`. Like any image on another site, this tells Google the visitor's IP address and browser. Photos picked with "Select from Google Photos" are downloaded to your Media Library and load from your own site instead.
+* Terms of Service: https://policies.google.com/terms — Privacy Policy: https://policies.google.com/privacy
+
+= bPlugins Template Library (templates.bplugins.com) =
+
+What it is and why it is used: The "Gallery Templates" button in the block editor shows ready-made gallery designs you can insert. The designs are stored on the bPlugins template server, so the list is fetched from there.
+
+* When: the library is off until a site administrator clicks "Connect" on the library's first screen. After that, it is contacted only while someone browses the library in the editor or clicks Import. "Disconnect" turns it off again, and deleting the plugin removes the choice.
+* What is sent: the plugin's name and version, the template type, category, page number, any search words you type, and the ID of a template you import. Requests are made by your server with the plugin's own User-Agent, so your site's address is not sent, and nothing about your posts, your users or your visitors is sent. The template thumbnails load in your browser from the bPlugins server.
+* Endpoint: https://templates.bplugins.com/wp-json/gutenberg-templates/v1/
+* Terms of Service: https://bplugins.com/terms-of-service/ — Privacy Policy: https://bplugins.com/privacy-policy/
+
+= Plugin dashboard links (bPlugins, YouTube, Freemius checkout) =
+
+Used only on the plugin's own dashboard page (Google Photos > Help & Demos) and the editor's help links, while an administrator has them open. Nothing is loaded on your site's front end.
+
+* No request is sent on its own: the dashboard's pictures, the plans and prices on the Pricing and Feature Comparison pages, and the "Our Plugins" list all ship with the plugin.
+* A site is contacted only when you click a link to it: the documentation on bplugins.com, tutorial videos on youtube.com, and the plugin's page on wordpress.org, each opening in a new tab. Like any web page you open, this tells that site your IP address and browser. Nothing about your posts, your users or your visitors is sent.
+* Checkout: each Buy button on the Pricing page is a plain link that opens the Freemius checkout at `https://checkout.freemius.com` in a new tab, carrying only the plan, the number of sites and the billing cycle. What you type there goes to Freemius and the payment provider you choose.
+* Terms: https://bplugins.com/terms-of-service/, https://www.youtube.com/t/terms and https://freemius.com/terms/ — Privacy: https://bplugins.com/privacy-policy/, https://policies.google.com/privacy and https://freemius.com/privacy/
+
+= Lightbox share buttons (Facebook, X, Pinterest) =
+
+If you turn on "Social Share Buttons" for the lightbox, visitors see share buttons in it. Nothing is loaded from these sites until a visitor clicks a button; the click opens the site's share page in a new tab with the address of the page (and photo) being shared.
+
+* Facebook — Terms: https://www.facebook.com/terms.php — Privacy: https://www.facebook.com/privacy/policy/
+* X (Twitter) — Terms: https://x.com/en/tos — Privacy: https://x.com/en/privacy
+* Pinterest — Terms: https://policy.pinterest.com/en/terms-of-service — Privacy: https://policy.pinterest.com/en/privacy-policy
+
 = Schema.org vocabulary (https://schema.org) =
 
 What it is and why it is used: On the frontend the plugin outputs Schema.org "ImageObject" structured data (JSON-LD) for each gallery image so search engines such as Google can better understand and index your images (Google Images / rich results, improving SEO).
@@ -469,7 +522,7 @@ Terms & privacy: https://schema.org/docs/terms.html
 
 == Third-Party Libraries ==
 
-This plugin bundles the following third-party JavaScript/PHP libraries.
+This plugin bundles the following third-party JavaScript libraries.
 
 = Swiper =
 * **Source:** https://swiperjs.com/
@@ -481,13 +534,12 @@ This plugin bundles the following third-party JavaScript/PHP libraries.
 * **Source:** https://plyr.io/
 * **GitHub:** https://github.com/sampotts/plyr
 * **License:** MIT – https://github.com/sampotts/plyr/blob/master/LICENSE.md
-* **Purpose:** A simple, accessible HTML5 media player used to play gallery videos inside the lightbox.
+* **Purpose:** A simple, accessible HTML5 media player used to play gallery videos inside the lightbox. Its icon sprite and blank video ship in `assets/plyr/`, so nothing loads from cdn.plyr.io. The plugin only plays video files from your gallery with it; the YouTube, Vimeo and ads support inside Plyr's code (and the addresses that come with it) is never used.
 
-= Fancybox (@fancyapps/ui) =
-* **Source:** https://fancyapps.com/fancybox/
-* **GitHub:** https://github.com/fancyapps/ui
-* **License:** Fancyapps UI License – https://fancyapps.com/pricing/ (note: this is a proprietary license, not MIT/GPL).
-* **Purpose:** The lightbox that opens photos and videos in a full-screen viewer.
+= PeekBox =
+* **Source / GitHub:** https://github.com/bPlugins/peekbox (docs: https://bplugins.github.io/peekbox/)
+* **License:** MIT – https://github.com/bPlugins/peekbox/blob/main/LICENSE
+* **Purpose:** The lightbox that opens photos and videos in a full-screen viewer. It loads nothing from other sites; the plugin gives it only gallery photos and video players, so its YouTube and Vimeo support is never used.
 
 = Immer =
 * **Source:** https://immerjs.github.io/immer/
@@ -507,21 +559,8 @@ This plugin bundles the following third-party JavaScript/PHP libraries.
 * **License:** MIT – https://github.com/remix-run/react-router/blob/main/LICENSE.md
 * **Purpose:** Client-side routing for the plugin's admin "Help & Demos" dashboard.
 
-= Font Awesome =
-* **Source:** https://fontawesome.com/
-* **GitHub:** https://github.com/FortAwesome/Font-Awesome
-* **License:** SIL OFL 1.1 (Fonts), MIT (CSS), CC BY 4.0 (Icons) – https://fontawesome.com/license/free
-* **Purpose:** Provides scalable vector icons used in the block and editor interface.
-
 = bpl-tools =
 * **Source / GitHub:** https://github.com/bPlugins/bpl-tools
 * **License:** GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
 * **Purpose:** Shared utility library providing admin dashboard components and common Gutenberg editor controls.
-* **External Services:** The library may connect to bPlugins, WordPress.org, and Freemius services for product data and checkout functionality. See full details: https://github.com/bPlugins/bpl-tools#external-requests--why-they-are-made
-
-= Freemius Lite SDK =
-* **Source:** https://bplugins.com/
-* **GitHub:** https://github.com/bPlugins/freemius-lite-sdk
-* **License:** GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
-* **Purpose:** Provides an opt-in consent form for usage tracking and analytics to help improve the plugin. No data is sent before explicit user consent.
-* **External Services:** Communicates with `api.bplugins.com` (activation events) and `wp.freemius.com` (opt-in processing) only after user opt-in. See [bPlugins Privacy Policy](https://bplugins.com/privacy-policy) and [Freemius Privacy Policy](https://freemius.com/privacy/).
+* **External Services:** None on its own. The dashboard pages built with it show data and pictures that ship with this plugin; see "Plugin dashboard links" under External Services.

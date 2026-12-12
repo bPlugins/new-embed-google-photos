@@ -48,7 +48,7 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
                 '<div class="notice notice-info"><p><strong>%1$s</strong> %2$s</p><p><a href="%3$s">%4$s</a> &nbsp;|&nbsp; <a href="%5$s" target="_blank" rel="noopener noreferrer">%6$s</a> &nbsp;|&nbsp; <a href="%7$s">%8$s</a></p></div>',
                 /* translators: %s: plugin version */
                 esc_html(sprintf(__('New in Gallery for Google Photos %s:', 'embed-google-photos'), self::WHATS_NEW)),
-                esc_html__('add a shared Google Photos album, no Client ID or Client Secret needed. Paste the album link in the gallery and click Save & Sync. Photos can stay on Google Photos, so they use no space on your server.', 'embed-google-photos'),
+                esc_html__('add a shared Google Photos album, no Client ID or Client Secret needed. Paste the album link in the gallery and click Save & Sync. Album photos stay on Google Photos, so they use no space on your server.', 'embed-google-photos'),
                 esc_url(admin_url('post-new.php?post_type=' . $this->post_type)),
                 esc_html__('Add an album', 'embed-google-photos'),
                 esc_url('https://www.youtube.com/watch?v=bCVATx0aCN4'),
@@ -138,7 +138,6 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
                 'show_in_rest'        => true,
                 'publicly_queryable'  => false,
                 'exclude_from_search' => true,
-                'menu_position'       => 20,
                 'menu_icon'           => 'data:image/svg+xml;base64,' . base64_encode($menuIcon),
                 'has_archive'         => false,
                 'hierarchical'        => false,
@@ -146,7 +145,6 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
                 'rewrite'             => false,
                 'supports'            => ['title', 'editor'],
                 'template'            => [['bpgpb/google-photos']],
-                'template_lock'       => 'all',
             ]);
         }
 
@@ -216,7 +214,7 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
                     </div>',
                     esc_attr($post_id),
                     esc_attr($shortcode),
-                    strlen($shortcode),
+                    absint(strlen($shortcode)),
                     esc_js($post_id),
                     esc_html__('Copy To Clipboard', 'embed-google-photos')
                 );

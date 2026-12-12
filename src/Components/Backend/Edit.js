@@ -30,7 +30,7 @@ const Edit = (props) => {
 	const isGalleryCPT = 'bpgpb_gallery' === postType;
 	const shortcode = `[google_photos id=${postId}]`;
 
-	// Persist a stable id so the frontend wrapper + Fancybox grouping work.
+	// Persist a stable id so the frontend wrapper + lightbox grouping work.
 	useEffect(() => {
 		if (clientId) {
 			setAttributes({ cId: clientId.substring(0, 10) });
@@ -122,7 +122,7 @@ const Edit = (props) => {
 		try {
 			const photos = await syncAlbum(
 				// The gallery shows this album: an older link's (or a template's demo) photos go.
-				{ url, storage: 'google' },
+				{ url },
 				[],
 				(added) => {
 					setAttributes({ selectedPhotos: mirrorAlbum(selectedPhotos, added).photos });

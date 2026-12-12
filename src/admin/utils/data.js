@@ -25,7 +25,7 @@ export const videos = {
 
 
 export const dashboardInfo = (info) => {
-    const { version, adminUrl } = info;
+    const { version, adminUrl, imagesUrl = '' } = info;
 
     return {
         name: 'Gallery For Google Photos',
@@ -37,9 +37,8 @@ export const dashboardInfo = (info) => {
         hasPro: false,
         displayOurPlugins: true,
         media: {
-            logo: `https://ps.w.org/${slug}/assets/icon-128x128.png`,
-            banner: `https://ps.w.org/${slug}/assets/banner-772x250.png`,
-            thumbnail: `https://bplugins.com/wp-content/themes/b-technologies/assets/images/products/${slug}.png`,
+            logo: `${imagesUrl}icon-128x128.png`,
+            thumbnail: `${imagesUrl}thumbnail.png`,
             video: 'https://www.youtube.com/watch?v=ufKMktJm1ho',
             isYoutube: true
         },
@@ -74,7 +73,6 @@ export const demoInfo = {
 export const settingsInfo = {};
 
 export const pricingInfo = {
-    logo: `https://ps.w.org/${slug}/assets/icon-256x256.png`, // Optional
     pluginId: 34444,
     planId: 56638, // Freemius "pro" plan ID for product 34444.
     licenses: [

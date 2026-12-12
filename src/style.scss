@@ -592,7 +592,7 @@ html {
 	}
 }
 
-// Video slide inside the Fancybox lightbox, powered by Plyr.
+// Video slide inside the PeekBox lightbox, powered by Plyr.
 // Default: width drives the player size (Plyr's normal behaviour).
 .bpgpb-plyr-wrap {
 	display: flex;
@@ -610,8 +610,8 @@ html {
 	// derives the height from the width via a padding-based aspect-ratio
 	// wrapper, which lets tall/portrait videos overflow — so we disable that
 	// and let the intrinsic video dimensions drive sizing, capped to the
-	// height of the carousel area (which Fancybox already sizes to exclude
-	// the thumbnails bar and toolbar).
+	// height of the lightbox's content area (which PeekBox already sizes to
+	// exclude the thumbnails bar and toolbar).
 	&--fit {
 		width: 100%;
 		height: 100%;
@@ -641,38 +641,22 @@ html {
 	}
 }
 
-// The video slide is injected as Fancybox `type: 'html'` content, which
-// defaults to a white, padded content box. Make it transparent, unpadded,
-// and full-height so the "fit" player has the whole carousel area to size
-// against (no white background showing below the video).
-.fancybox__content:has(.bpgpb-plyr-wrap) {
+// The video slide is injected as PeekBox `type: 'html'` content, which
+// defaults to a white, padded panel. Make it transparent, unpadded and as
+// large as the content area, so the "fit" player has the whole area to size
+// against (no white background showing around the video).
+.bpgpb-lightbox .peekbox-media--html:has(.bpgpb-plyr-wrap) {
+	width: auto;
+	max-width: 100cqw;
 	padding: 0;
+	overflow: visible;
+	border-radius: 0;
 	background: transparent;
 }
 
-.fancybox__content:has(.bpgpb-plyr-wrap--fit) {
-	height: 100%;
-}
-
-// Fancybox inserts the thumbnails bar inside the carousel, after the
-// viewport, while the viewport itself is `height: 100%` — so a fit-to-window
-// video fills the whole carousel and the thumbnails end up overlapping it.
-// When the lightbox contains a fit video, lay the carousel out as a flex
-// column: the viewport takes the remaining space and the thumbnails bar sits
-// below it at its natural height (works whether or not thumbnails are shown).
-.fancybox__carousel:has(.bpgpb-plyr-wrap--fit) {
-	display: flex;
-	flex-direction: column;
-
-	.f-carousel__viewport {
-		flex: 1 1 auto;
-		min-height: 0;
-		height: auto;
-	}
-
-	.fancybox__thumbs {
-		flex: 0 0 auto;
-	}
+.bpgpb-lightbox .peekbox-media--html:has(.bpgpb-plyr-wrap--fit) {
+	width: 100cqw;
+	height: 100cqh;
 }
 
 // Memories (Stories) Layout
@@ -778,11 +762,10 @@ html {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
-// Custom styling for Fancybox slideshow progress bar in memories mode
-.fancybox__progress {
-	background: #2f5aae !important; // Primary brand color
-	height: 4px !important;
-	z-index: 99999 !important;
+// Slideshow progress bar in the lightbox
+.bpgpb-lightbox .peekbox-progress {
+	background: #2f5aae; // Primary brand color
+	height: 4px;
 }
 
 // Search bar & live filter styles

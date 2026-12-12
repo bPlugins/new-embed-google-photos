@@ -33,7 +33,7 @@ if ( ! empty( $attributes['selectedPhotos'] ) && is_array( $attributes['selected
 
 		// SECURITY: block attributes are author-controlled and are re-emitted to
 		// the frontend (as JSON in data-attributes, then rehydrated by view.js).
-		// A crafted title/url would otherwise reach the Fancybox lightbox caption
+		// A crafted title/url would otherwise reach the lightbox caption
 		// and video markup — both rendered via innerHTML — as stored XSS. Treat
 		// every field as untrusted and normalise it here, before it is output.
 		if ( isset( $bpgpb_photo['id'] ) ) {

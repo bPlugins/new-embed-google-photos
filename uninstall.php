@@ -23,6 +23,9 @@ function bpgpb_uninstall_cleanup() {
     delete_option('bpgpb_auth_info');
     // Housekeeping flags/transients created by the plugin.
     delete_option('bpgpb_activation_redirect');
+    // Template Library connection and favorites.
+    delete_option('bpgpb_options');
+    delete_option('bpgpbFavoritesTemplates');
     delete_transient('bpgpb_expireTime');
 }
 

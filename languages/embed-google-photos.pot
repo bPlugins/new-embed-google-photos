@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Gallery for Google Photos – share your albums right on your site 1.3.1\n"
+"Project-Id-Version: Gallery for Google Photos – share your albums right on your site 1.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/embed-google-photos\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-18T09:27:04+00:00\n"
+"POT-Creation-Date: 2026-12-02T05:40:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: embed-google-photos\n"
@@ -35,319 +35,540 @@ msgid "http://bplugins.com"
 msgstr ""
 
 #: embed-google-photos.php:77
+#: embed-google-photos/embed-google-photos.php:77
 msgid "Dashboard!"
 msgstr ""
 
 #: embed-google-photos.php:84
+#: embed-google-photos/embed-google-photos.php:84
 msgid "Docs"
 msgstr ""
 
+#. translators: %s: The discount, e.g. "45%" or "up to 60%".
+#: embed-google-photos.php:96
+#, php-format
+msgid "Get Pro Now and Save %s in this BFCM!"
+msgstr ""
+
+#: embed-google-photos/embed-google-photos.php:96
+msgid "Black Friday: Save 45%!"
+msgstr ""
+
+#: embed-google-photos/includes/admin-menu.php:68
+#: embed-google-photos/includes/admin-menu.php:70
 #: includes/admin-menu.php:68
 #: includes/admin-menu.php:70
 msgid "Help & Demos"
 msgstr ""
 
+#: embed-google-photos/includes/album-link.php:55
 #: includes/album-link.php:55
 msgid "Please enter a valid Google Photos shared album link."
 msgstr ""
 
+#: embed-google-photos/includes/album-link.php:87
 #: includes/album-link.php:87
 msgid "No photos were found at that link. Make sure the album is shared via link."
 msgstr ""
 
+#: embed-google-photos/includes/album-link.php:210
 #: includes/album-link.php:210
 msgid "Could not open the album link."
 msgstr ""
 
+#: embed-google-photos/includes/BFCMNotice.php:271
+msgid "Gallery for Google Photos' Biggest Black Friday Sale is Live – Up to 45% OFF!"
+msgstr ""
+
+#: embed-google-photos/includes/BFCMNotice.php:274
+#: includes/BFCMNotice.php:267
+msgid "The biggest deal of the year just arrived early! This is your once-a-year opportunity to upgrade to Google Photos Gallery Pro at an exclusive price. Unlock unlimited shared albums, masonry & slider layouts, automated syncing, and everything you need to showcase your Google Photos galleries!"
+msgstr ""
+
+#: embed-google-photos/includes/BFCMNotice.php:277
+#: includes/BFCMNotice.php:270
+msgid "Unlimited Shared Albums"
+msgstr ""
+
+#: embed-google-photos/includes/BFCMNotice.php:278
+#: includes/BFCMNotice.php:271
+msgid "Masonry & Slider Layouts"
+msgstr ""
+
+#: embed-google-photos/includes/BFCMNotice.php:279
+#: includes/BFCMNotice.php:272
+msgid "Auto-Sync New Photos"
+msgstr ""
+
+#: embed-google-photos/includes/BFCMNotice.php:280
+#: includes/BFCMNotice.php:273
+msgid "Full Lightbox & Download"
+msgstr ""
+
+#: embed-google-photos/includes/BFCMNotice.php:287
+#: includes/BFCMNotice.php:280
+msgid "Unlock PRO Features →"
+msgstr ""
+
 #. translators: %s: plugin version
+#: embed-google-photos/includes/custom-post.php:50
 #: includes/custom-post.php:50
 #, php-format
 msgid "New in Gallery for Google Photos %s:"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:51
 #: includes/custom-post.php:51
 msgid "add a shared Google Photos album, no Client ID or Client Secret needed. Paste the album link in the gallery and click Save & Sync. Photos can stay on Google Photos, so they use no space on your server."
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:53
 #: includes/custom-post.php:53
 msgid "Add an album"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:55
 #: includes/custom-post.php:55
 msgid "▶ Watch (35 sec)"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:57
 #: includes/custom-post.php:57
 msgid "Dismiss"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:79
 #: includes/custom-post.php:79
 msgid "Gallery for Google Photos"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:81
 #: includes/custom-post.php:81
 msgid "Create a gallery, pick your photos from Google Photos, then copy the shortcode from the ShortCode column and paste it anywhere."
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:82
 #: includes/custom-post.php:82
 msgid "Connecting your Google account"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:83
 #: includes/custom-post.php:83
 msgid "The plugin uses your own Google API credentials. The guide below walks through creating a Google Cloud project, enabling the Photos Picker API and generating a Client ID, Client Secret and Refresh Token."
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:84
 #: includes/custom-post.php:84
 msgid "Google Authorization Guide"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:89
 #: includes/custom-post.php:89
 msgid "Connect Google Photos (quick start)"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:90
 #: includes/custom-post.php:90
 msgid "Show a shared album, kept on Google Photos"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:91
 #: includes/custom-post.php:91
 msgid "Gallery layouts"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:92
 #: includes/custom-post.php:92
 msgid "Lightbox"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:93
 #: includes/custom-post.php:93
 msgid "Live search & filters"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:94
 #: includes/custom-post.php:94
 msgid "Photos & videos"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:95
 #: includes/custom-post.php:95
 msgid "Hover effects, filters & motion"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:96
 #: includes/custom-post.php:96
 msgid "Pagination & sorting"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:97
 #: includes/custom-post.php:97
 msgid "Carousels & sliders"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:98
 #: includes/custom-post.php:98
 msgid "Responsive & SEO"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:106
 #: includes/custom-post.php:106
 msgid "Video Tutorials"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:109
 #: includes/custom-post.php:109
 msgid "Tip: click the ▶ icon next to a settings panel to watch its video."
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:109
 #: includes/custom-post.php:109
 msgid "All videos on YouTube"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:113
 #: includes/custom-post.php:113
 msgid "For more information:"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:114
 #: includes/custom-post.php:114
 msgid "Documentation"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:115
 #: includes/custom-post.php:115
 msgid "Support Forum"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:124
 #: includes/custom-post.php:124
 msgid "Galleries"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:125
 #: includes/custom-post.php:125
 msgid "Gallery"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:126
 #: includes/custom-post.php:126
 msgid "Google Photos"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:127
 #: includes/custom-post.php:127
 msgid "All Galleries"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:128
 #: includes/custom-post.php:128
 msgid "Add New"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:129
 #: includes/custom-post.php:129
 msgid "Add New Gallery"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:130
 #: includes/custom-post.php:130
 msgid "Edit Gallery"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:131
 #: includes/custom-post.php:131
 msgid "New Gallery"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:132
 #: includes/custom-post.php:132
 msgid "View Gallery"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:133
 #: includes/custom-post.php:133
 msgid "Search Galleries"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:134
 #: includes/custom-post.php:134
 msgid "No galleries found."
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:202
 #: includes/custom-post.php:202
 msgid "ShortCode"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:203
 #: includes/custom-post.php:203
 msgid "Date"
 msgstr ""
 
+#: embed-google-photos/includes/custom-post.php:221
 #: includes/custom-post.php:221
 #: assets/js/admin.js:9
+#: embed-google-photos/assets/js/admin.js:9
 msgid "Copy To Clipboard"
 msgstr ""
 
+#: embed-google-photos/includes/google-api.php:105
 #: includes/google-api.php:105
 msgid "Please provide the Client ID, Client Secret and Refresh Token."
 msgstr ""
 
+#: embed-google-photos/includes/google-api.php:134
 #: includes/google-api.php:134
 msgid "Invalid credentials. Please re-check your Client ID, Client Secret and Refresh Token."
 msgstr ""
 
+#: embed-google-photos/includes/google-api.php:198
 #: includes/google-api.php:198
 msgid "Could not start a Google Photos picker session. Please reconnect your account and try again."
 msgstr ""
 
+#. translators: %s: The discount, e.g. "45%" or "up to 60%".
+#: includes/BFCMNotice.php:262
+#, php-format
+msgid "Gallery for Google Photos' Biggest Black Friday Sale is Live – Save %s!"
+msgstr ""
+
+#. translators: %d: Lifetime discount percentage.
+#: includes/Deal.php:45
+#, php-format
+msgid "up to %d%%"
+msgstr ""
+
+#. translators: %d: Discount percentage.
+#: includes/Deal.php:47
+#, php-format
+msgid "%d%%"
+msgstr ""
+
+#. translators: %d: Lifetime discount percentage.
+#: includes/Deal.php:63
+#, php-format
+msgid "UP TO %d%%"
+msgstr ""
+
+#. translators: %d: Discount percentage.
+#: includes/Deal.php:65
+#, php-format
+msgid "%d%% OFF"
+msgstr ""
+
+#: includes/Deal.php:69
+msgid "Black Friday Deal"
+msgstr ""
+
+#: includes/Deal.php:70
+msgid "Black Friday"
+msgstr ""
+
 #: assets/js/admin.js:7
+#: embed-google-photos/assets/js/admin.js:7
 msgid "Copied Successfully!"
 msgstr ""
 
+#: build/admin-dashboard.js:1
+msgid "Black Friday · Cyber Monday"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "You are on the free version. Upgrade at our lowest price of the year and unlock album auto-sync, password-protected galleries, watermarks and client proofing."
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Album auto-sync"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "New photos in a shared album appear on their own"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Justified, Mosaic and Timeline layouts"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Even rows, mixed sizes, or photos grouped by date"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Password-protected galleries"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Only people with the password can see them"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Watermark on imported photos"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Stamp your logo, with position, size and opacity"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Download protection"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Disable right-click and download on your photos"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Client proofing"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+msgid "Visitors pick their photos and the list is emailed to you"
+msgstr ""
+
+#: build/admin-dashboard.js:1
+#, js-format
+msgid "Sale ends %s. Prices are in USD."
+msgstr ""
+
 #: build/template-library.js:1
+#: embed-google-photos/build/template-library.js:1
 msgid "Gallery Templates"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "videos"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "photos"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 #, js-format
 msgid "No %s found in this gallery."
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Show all media"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Search photos..."
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Clear search"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Stop voice search"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Search by voice"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Filter by year"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "All"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 #, js-format
 msgid "%1$d of %2$d photos"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 #, js-format
 msgid "%d photos"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Sort photos"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Default order"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Newest first"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Oldest first"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "Random"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 msgid "No matching photos found."
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 #, js-format
 msgid "Memory %d"
 msgstr ""
 
 #: build/view.js:1
+#: embed-google-photos/build/view.js:1
 #, js-format
 msgid "View all %d photos"
 msgstr ""
 
 #: build/block.json
+#: embed-google-photos/build/block.json
 msgctxt "block title"
 msgid "Embed Google Photos"
 msgstr ""
 
 #: build/block.json
+#: embed-google-photos/build/block.json
 msgctxt "block description"
 msgid "Embed stunning Google Photos galleries directly into your WordPress site with the Google Photos Block plugin."
 msgstr ""
 
 #: build/block.json
+#: embed-google-photos/build/block.json
 msgctxt "block keyword"
 msgid "photos"
 msgstr ""
 
 #: build/block.json
+#: embed-google-photos/build/block.json
 msgctxt "block keyword"
 msgid "gallery"
 msgstr ""
 
 #: build/block.json
+#: embed-google-photos/build/block.json
 msgctxt "block keyword"
 msgid "block"
 msgstr ""

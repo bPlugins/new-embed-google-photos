@@ -2,53 +2,26 @@
 /**
  * Plugin Name: Gallery for Google Photos – share your albums right on your site
  * Description: Embed stunning Google Photos galleries directly into your WordPress site with the Google Photos Block plugin.
- * Version: 1.3.1
+ * Version: 1.4.0
  * Author: bPlugins
  * Author URI: http://bplugins.com
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.txt
  * Text Domain: embed-google-photos
  * Requires at least: 6.5
- * Requires PHP: 7.1
+ * Requires PHP: 7.4
  */
 
 // ABS PATH
 if (!defined('ABSPATH')) {exit;}
 
+// Gallery for Google Photos Pro is a separate plugin that loads before this one and has everything
+// this one has. While Pro is loaded, this plugin stands aside, so the two never clash.
 if (function_exists('bpgpb_fs')) {
-    bpgpb_fs()->set_basename( true, __FILE__ );
-} else {
+    return;
+}
 
-    if ( ! function_exists( 'bpgpb_fs' ) ) {
-        // Create a helper function for easy SDK access.
-        function bpgpb_fs() {
-            global $bpgpb_fs;
-
-            if ( ! isset( $bpgpb_fs ) ) {
-                // Include Freemius Lite SDK.
-                require_once dirname(__FILE__) . '/vendor/freemius-lite/start.php';
-
-                $bpgpbConfig = array(
-                    'id'         => '34444',
-                    'slug'       => 'wp-google-photos',
-                    'type'       => 'plugin',
-                    'public_key' => 'pk_cdef836737c97094c8ea2d152212b',
-                    'is_premium' => false,
-                    'menu'       => array(
-                        'slug'       => 'edit.php?post_type=bpgpb_gallery',
-                        'first-path' => 'edit.php?post_type=bpgpb_gallery&page=wp-google-photos#/pricing',
-                        'support'    => false,
-                    ),
-                );
-                $bpgpb_fs = fs_lite_dynamic_init( $bpgpbConfig );
-            }
-            return $bpgpb_fs;
-        }
-        // Init Freemius.
-        bpgpb_fs();
-        // Signal that SDK was initiated.
-        do_action( 'bpgpb_fs_loaded' );
-    }
+if (!class_exists('bpgpb_Embed_Google_Photos')) {
 
 class bpgpb_Embed_Google_Photos {
     public static $instance;
@@ -67,7 +40,7 @@ class bpgpb_Embed_Google_Photos {
      * Surface the documentation right where users look first — the Plugins screen.
      */
     public function pluginActionLinks($links) {
-        // Highlighted so both stand out from the default Deactivate/Opt Out links.
+        // Highlighted so both stand out from the default Deactivate link.
         $highlight = esc_attr('color:#f18500;font-weight:bold');
 
         $dashboard = sprintf(
@@ -100,7 +73,7 @@ class bpgpb_Embed_Google_Photos {
 
     public function constants_defined() {
         // Constant
-        define( 'BPGPB_PLUGIN_VERSION', '1.3.1' );
+        define( 'BPGPB_PLUGIN_VERSION', '1.4.0' );
         define('BPGPB_ASSETS_DIR', plugin_dir_url(__FILE__) . 'assets/');
         define('BPGPB_DIR_URL', plugin_dir_url(__FILE__));
         define('BPGPB_DIR_PATH', plugin_dir_path(__FILE__));
@@ -122,6 +95,11 @@ class bpgpb_Embed_Google_Photos {
     {
         // All scripts, styles and the render.php are declared in build/block.json.
         register_block_type(__DIR__ . '/build'); // Register Block
+
+        // Plyr's icon sprite and blank video ship in assets/plyr/, so nothing loads from cdn.plyr.io.
+        $assetsUrl = 'window.bpgpbAssetsUrl = ' . wp_json_encode(BPGPB_ASSETS_DIR) . ';';
+        wp_add_inline_script('bpgpb-google-photos-view-script', $assetsUrl, 'before');
+        wp_add_inline_script('bpgpb-google-photos-editor-script', $assetsUrl, 'before');
 
         wp_set_script_translations('bpgpb-google-photos-editor-script', 'embed-google-photos', plugin_dir_path(__FILE__) . 'languages'); // Translate
     }
@@ -161,9 +139,17 @@ class bpgpb_Embed_Google_Photos {
 
         wp_set_script_translations('bpgpb-template-library', 'embed-google-photos', plugin_dir_path(__FILE__) . 'languages');
 
+        // The AJAX nonce, and whether an administrator has connected the library
+        // (nothing is requested from templates.bplugins.com before that).
         wp_add_inline_script(
             'bpgpb-template-library',
-            'const bpgpbTemplateNonce = "' . esc_js(wp_create_nonce('bpgpb_template')) . '";',
+            'window.bpgpbTemplateLibrary = ' . wp_json_encode([
+                'nonce'   => wp_create_nonce('bpgpb_template'),
+                'consent' => [
+                    'granted'  => class_exists('Bpgpb_Templates') && Bpgpb_Templates::has_consent(),
+                    'canGrant' => current_user_can('manage_options'),
+                ],
+            ]) . ';',
             'before'
         );
     }

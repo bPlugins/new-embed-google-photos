@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
-import { Fancybox } from '@fancyapps/ui';
+import Peekbox from 'peekbox';
 import Plyr from 'plyr';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination, Autoplay } from 'swiper/modules';
 
-import '@fancyapps/ui/dist/fancybox/fancybox.css';
+import 'peekbox/style.css';
 import 'plyr/dist/plyr.css';
 import 'swiper/css';
 import 'swiper/css/autoplay';
@@ -13,7 +13,6 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
 import BlurImage from './BlurImage';
-import { guardFancybox, releaseFancybox } from '../../utils/fancyboxGuard';
 import { searchIcons, micIcon } from '../../utils/icons';
 
 // Browser Speech Recognition constructor (Chrome/Edge/Safari ship it prefixed).
@@ -151,7 +150,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 	const isCarousel = 'carousel' === layout;
 	const isMemories = 'memories' === layout;
 
-	// Fancybox grouping key — scopes the lightbox to this block instance so
+	// Lightbox grouping key — scopes the lightbox to this block instance so
 	// multiple galleries on a page don't merge into one gallery.
 	const group = `bpgpb-${cId || ''}`;
 
@@ -275,14 +274,12 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		};
 	}, []);
 
-	// Attach the Fancybox lightbox with a capture-phase click handler on the
-	// wrapper, opening the lightbox imperatively from an explicit item list
-	// (same approach as the lightbox-block plugin). This works identically in
-	// the frontend and inside the editor iframe (where Fancybox's own click
-	// delegation is unreliable), handles items added by Load More / page
-	// changes without re-binding, and lets us render videos through Plyr —
-	// Google Photos video URLs have no .mp4 extension, so Fancybox can't
-	// auto-detect them as video.
+	// Attach the PeekBox lightbox with a capture-phase click handler on the
+	// wrapper, opening the lightbox imperatively from an explicit item list.
+	// This works identically in the frontend and inside the editor iframe,
+	// handles items added by Load More / page changes without re-binding, and
+	// lets us render videos through Plyr — Google Photos video URLs have no .mp4
+	// extension, so the lightbox can't auto-detect them as video.
 	useEffect(() => {
 		if (!wrapRef.current) {
 			return undefined;
@@ -305,7 +302,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		};
 
 		// Escape a value before it is interpolated into a raw HTML attribute.
-		// buildItem() feeds this markup to Fancybox as `type: 'html'`, so an
+		// buildItem() feeds this markup to the lightbox as `type: 'html'`, so an
 		// unescaped src/poster (both derived from author-controlled block
 		// attributes) could break out of the attribute and inject markup —
 		// stored XSS. Encoding &, ", <, > closes that off.
@@ -332,23 +329,27 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		};
 
 		const buildItem = (a) => {
-			// Fancybox renders the caption via innerHTML, so escape it — the text
+			// The lightbox renders the caption as HTML, so escape it — the text
 			// originates from author-controlled block attributes (photo title/date).
 			const caption = false === lightbox.caption ? '' : escAttr(a.getAttribute('data-caption') || '');
 			const href = a.getAttribute('href');
-			// downloadSrc powers the toolbar download button (images are sideloaded
-			// into the Media Library, so they're same-origin and download cleanly).
+			const img = a.querySelector('img');
+			const thumb = a.getAttribute('data-poster') || img?.currentSrc || img?.getAttribute('src') || undefined;
+			// `download` powers the toolbar download button.
 			// data-poster is only set on videos (Memories items lack the is-video class).
 			if (a.classList.contains('is-video') || a.hasAttribute('data-poster')) {
-				// HTML slides get no auto thumbnail, so feed the poster to the Thumbs bar.
-				const thumbSrc = escAttr(a.getAttribute('data-poster') || '');
-				return { type: 'html', html: videoHtml(a), caption, downloadSrc: href, thumbSrc };
+				return { type: 'html', html: videoHtml(a), caption, download: href, thumb };
 			}
-			return { src: href, caption, downloadSrc: href };
+			return { type: 'image', src: href, caption, download: href, thumb, alt: img?.getAttribute('alt') || '' };
 		};
 
 		// Autoplay is driven by playCurrent(), so preloaded neighbour slides stay silent.
+		const assetsUrl = window.bpgpbAssetsUrl;
 		const plyrOptions = {
+			// Local icons and blank video: Plyr's defaults load them from cdn.plyr.io.
+			...(assetsUrl
+				? { iconUrl: `${assetsUrl}plyr/plyr.svg`, blankVideo: `${assetsUrl}plyr/blank.mp4` }
+				: { loadSprite: false, blankVideo: '' }),
 			autoplay: false,
 			muted: !!video.muted || !!video.autoplay,
 			loop: { active: !!video.loop },
@@ -424,8 +425,8 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 
 		// Play only the video on the open slide (when autoplay is on), pause the
 		// rest, and keep the deep-link / share index on that slide.
-		const syncCurrent = (fancybox) => {
-			const current = fancybox.getSlide();
+		const syncCurrent = (viewer) => {
+			const current = viewer.current;
 			players.forEach(({ el, player }) => {
 				try {
 					if (current?.el?.contains(el)) {
@@ -439,55 +440,58 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 					/* not ready */
 				}
 			});
-			currentSlideIndex = current?.index ?? 0;
+			currentSlideIndex = viewer.index ?? 0;
 			setPhotoParam(currentSlideIndex + 1);
 		};
 
 		const options = {
-			contentClick: 'toggleZoom',
+			// Scopes our CSS overrides to this plugin's lightbox only.
+			className: 'bpgpb-lightbox',
+			imageClick: 'zoom',
+			// Videos are started by syncCurrent() (only when the Autoplay option is on).
+			autoplay: false,
 			// Thumbnails bar along the bottom of the lightbox.
-			Thumbs: false === lightbox.thumbs ? false : { showOnStart: true },
-			// Slideshow autoplay (off by default; timeout in ms between slides).
-			Slideshow: lightbox.slideshow
-				? { playOnStart: true, timeout: lightbox.slideshowSpeed || 3000 }
-				: { playOnStart: false },
+			thumbnails: false === lightbox.thumbs ? false : { style: 'strip', open: true, minItems: 2 },
+			// Slideshow autoplay (off by default; interval in ms between slides).
+			slideshow: { interval: lightbox.slideshowSpeed || 3000, autostart: !!lightbox.slideshow },
 			on: {
-				// Enhance each video slide with Plyr once it's in the DOM, and keep
-				// the deep-link URL in sync with the revealed slide.
-				// reveal also fires for preloaded neighbours, so only the slide on screen
-				// plays or updates the index.
-				reveal: (fancybox, slide) => {
-					const el = slide?.el?.querySelector?.('video.bpgpb-plyr');
-					if (el) {
-						players.push({ el, player: new Plyr(el, plyrOptions) });
-						// Slideshow: hold while the video plays, move on once it ends
-						// (a looping video never ends, so the timer keeps running then).
-						if (!video.loop) {
-							const autoplay = () => fancybox.carousel?.plugins?.Autoplay;
-							el.addEventListener('timeupdate', () => {
-								if (!el.paused && 'play' === autoplay()?.state) {
-									autoplay().pause();
-								}
-							});
-							el.addEventListener('ended', () => {
-								if (autoplay()?.isActive) {
-									fancybox.next();
-								}
-							});
-						}
+				// Enhance each video slide with Plyr once its markup is in the lightbox.
+				// load also fires for preloaded neighbours, so only the current slide plays.
+				load: (viewer, item) => {
+					const el = item?.el?.querySelector?.('video.bpgpb-plyr');
+					if (!el || players.some((p) => p.el === el)) {
+						return;
 					}
-					if (fancybox.getSlide() === slide) {
-						syncCurrent(fancybox);
+					players.push({ el, player: new Plyr(el, plyrOptions) });
+					// Slideshow: hold while the video plays, move on once it ends
+					// (a looping video never ends, so the slideshow keeps running then).
+					if (!video.loop) {
+						let held = false;
+						el.addEventListener('timeupdate', () => {
+							if (!el.paused && viewer.isPlaying) {
+								held = true;
+								viewer.stopSlideshow();
+							}
+						});
+						el.addEventListener('ended', () => {
+							if (held) {
+								held = false;
+								viewer.startSlideshow();
+								viewer.next();
+							}
+						});
+					}
+					if (viewer.current === item) {
+						syncCurrent(viewer);
 					}
 				},
-				// Pause the other players when the user navigates to another slide.
-				'Carousel.change': (fancybox) => {
-					syncCurrent(fancybox);
+				// Pause the other players and update the deep link on every slide change.
+				change: (viewer) => {
+					syncCurrent(viewer);
 				},
 				destroy: () => {
 					destroyPlayers();
 					clearPhotoParam();
-					releaseFancybox();
 				},
 			},
 		};
@@ -496,43 +500,50 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		// the ?photo=N deep-link when that option is enabled).
 		const shareIcon = (path) =>
 			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${path}</svg>`;
-		const shareItems = {
+		const shareButtons = {
 			bpgpbFb: {
-				tpl: `<button class="f-button" title="Facebook">${shareIcon('<path d="M13 22v-8h2.7l.4-3H13V9c0-.9.2-1.5 1.5-1.5H16V4.9c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9V11H7.5v3H10v8h3z"/>')}</button>`,
-				click: () => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl())}`, '_blank', 'noopener,noreferrer'),
+				label: 'Facebook',
+				icon: shareIcon('<path d="M13 22v-8h2.7l.4-3H13V9c0-.9.2-1.5 1.5-1.5H16V4.9c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9V11H7.5v3H10v8h3z"/>'),
+				onClick: () => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl())}`, '_blank', 'noopener,noreferrer'),
 			},
 			bpgpbX: {
-				tpl: `<button class="f-button" title="X">${shareIcon('<path d="M17.5 3h2.9l-6.4 7.3L21.7 21h-5.9l-4.6-6-5.3 6H3l6.8-7.8L2.6 3h6l4.2 5.5L17.5 3zm-1 16h1.6L8.1 4.7H6.4L16.5 19z"/>')}</button>`,
-				click: () => window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl())}`, '_blank', 'noopener,noreferrer'),
+				label: 'X',
+				icon: shareIcon('<path d="M17.5 3h2.9l-6.4 7.3L21.7 21h-5.9l-4.6-6-5.3 6H3l6.8-7.8L2.6 3h6l4.2 5.5L17.5 3zm-1 16h1.6L8.1 4.7H6.4L16.5 19z"/>'),
+				onClick: () => window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl())}`, '_blank', 'noopener,noreferrer'),
 			},
 			bpgpbPin: {
-				tpl: `<button class="f-button" title="Pinterest">${shareIcon('<path d="M12 2C6.5 2 3 5.6 3 9.9c0 2.6 1 4.9 3.2 5.8.3.1.6 0 .7-.4l.3-1c.1-.3 0-.5-.2-.7-.5-.6-.8-1.4-.8-2.5 0-3 2.3-5.7 5.9-5.7 3.2 0 5 2 5 4.6 0 3.5-1.5 6.4-3.8 6.4-1.3 0-2.2-1-1.9-2.3.3-1.5 1-3 1-4.1 0-.9-.5-1.7-1.6-1.7-1.3 0-2.3 1.3-2.3 3.1 0 1.1.4 1.9.4 1.9l-1.5 6.3c-.4 1.8-.1 4.1 0 4.3 0 .1.2.2.3.1.1-.1 1.7-2.1 2.2-4.1l.8-3.2c.4.8 1.6 1.5 2.9 1.5 3.8 0 6.4-3.5 6.4-8.1C21 5.2 17.3 2 12 2z"/>')}</button>`,
-				click: () => window.open(`https://pinterest.com/pin/create/button/?url=${encodeURIComponent(shareUrl())}`, '_blank', 'noopener,noreferrer'),
+				label: 'Pinterest',
+				icon: shareIcon('<path d="M12 2C6.5 2 3 5.6 3 9.9c0 2.6 1 4.9 3.2 5.8.3.1.6 0 .7-.4l.3-1c.1-.3 0-.5-.2-.7-.5-.6-.8-1.4-.8-2.5 0-3 2.3-5.7 5.9-5.7 3.2 0 5 2 5 4.6 0 3.5-1.5 6.4-3.8 6.4-1.3 0-2.2-1-1.9-2.3.3-1.5 1-3 1-4.1 0-.9-.5-1.7-1.6-1.7-1.3 0-2.3 1.3-2.3 3.1 0 1.1.4 1.9.4 1.9l-1.5 6.3c-.4 1.8-.1 4.1 0 4.3 0 .1.2.2.3.1.1-.1 1.7-2.1 2.2-4.1l.8-3.2c.4.8 1.6 1.5 2.9 1.5 3.8 0 6.4-3.5 6.4-8.1C21 5.2 17.3 2 12 2z"/>'),
+				onClick: () => window.open(`https://pinterest.com/pin/create/button/?url=${encodeURIComponent(shareUrl())}`, '_blank', 'noopener,noreferrer'),
 			},
 			bpgpbCopy: {
-				tpl: `<button class="f-button" title="Copy link">${shareIcon('<path d="M10.6 13.4a1 1 0 0 0 1.4 0l4-4a2.8 2.8 0 0 0-4-4l-1 1a1 1 0 0 0 1.4 1.4l1-1a.8.8 0 1 1 1.2 1.2l-4 4a1 1 0 0 0 0 1.4zM13.4 10.6a1 1 0 0 0-1.4 0l-4 4a2.8 2.8 0 0 0 4 4l1-1a1 1 0 1 0-1.4-1.4l-1 1a.8.8 0 0 1-1.2-1.2l4-4a1 1 0 0 0 0-1.4z"/>')}</button>`,
-				click: () => copyLink(shareUrl()),
+				label: __('Copy link', 'embed-google-photos'),
+				icon: shareIcon('<path d="M10.6 13.4a1 1 0 0 0 1.4 0l4-4a2.8 2.8 0 0 0-4-4l-1 1a1 1 0 0 0 1.4 1.4l1-1a.8.8 0 1 1 1.2 1.2l-4 4a1 1 0 0 0 0 1.4zM13.4 10.6a1 1 0 0 0-1.4 0l-4 4a2.8 2.8 0 0 0 4 4l1-1a1 1 0 1 0-1.4-1.4l-1 1a.8.8 0 0 1-1.2-1.2l4-4a1 1 0 0 0 0-1.4z"/>'),
+				onClick: () => copyLink(shareUrl()),
 			},
 		};
 
-		// Build the toolbar only when share and/or download add buttons to it.
-		if (lightboxShare || lightbox.download) {
-			const right = [];
-			if (lightboxShare) {
-				right.push('bpgpbFb', 'bpgpbX', 'bpgpbPin', 'bpgpbCopy');
-			}
-			if (lightbox.download) {
-				right.push('download');
-			}
-			right.push('slideshow', 'fullscreen', 'thumbs', 'close');
-			options.Toolbar = {
-				display: { left: ['infobar'], middle: [], right },
-				items: lightboxShare ? shareItems : undefined,
-			};
+		// Toolbar: zoom, slideshow, full screen, thumbnails and close, plus the
+		// share and download buttons when those options are on.
+		const end = [];
+		if (lightboxShare) {
+			end.push('bpgpbFb', 'bpgpbX', 'bpgpbPin', 'bpgpbCopy');
+		}
+		if (lightbox.download) {
+			end.push('download');
+		}
+		end.push('zoomIn', 'zoomOut', 'slideshow', 'fullscreen');
+		if (false !== lightbox.thumbs) {
+			end.push('thumbnails');
+		}
+		end.push('close');
+		options.toolbar = { start: ['counter'], center: [], end };
+		if (lightboxShare) {
+			options.buttons = shareButtons;
 		}
 
 		const onClick = (e) => {
-			const anchor = e.target.closest(`[data-fancybox="${group}"]`);
+			const anchor = e.target.closest(`[data-bpgpb-lightbox="${group}"]`);
 			if (!anchor || !root.contains(anchor) || anchor.closest('.swiper-slide-duplicate')) {
 				return;
 			}
@@ -542,7 +553,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 
 			// Build the slide list from every gallery anchor (skipping carousel
 			// loop clones), then open the clicked one.
-			const anchors = Array.from(root.querySelectorAll(`[data-fancybox="${group}"]`)).filter(
+			const anchors = Array.from(root.querySelectorAll(`[data-bpgpb-lightbox="${group}"]`)).filter(
 				(a) => !a.closest('.swiper-slide-duplicate')
 			);
 
@@ -553,26 +564,18 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			const activeOptions = { ...options };
 			if (isMemories) {
 				// Slideshow follows the "Slideshow Autoplay" setting; the toolbar ▶ still starts it.
-				activeOptions.Thumbs = false; // Hide thumbnails for story view
-				activeOptions.Toolbar = {
-					display: {
-						left: [],
-						middle: [],
-						right: ['slideshow', 'close']
-					}
-				};
+				activeOptions.className = 'bpgpb-lightbox bpgpb-lightbox--memories';
+				activeOptions.thumbnails = false; // Hide thumbnails for story view
+				activeOptions.toolbar = { start: [], center: [], end: ['slideshow', 'close'] };
 			}
 
-			// Another plugin's Fancybox CSS (e.g. v6) would hide or break ours; set it aside while open.
-			guardFancybox();
-			Fancybox.show(items, { startIndex: index < 0 ? 0 : index, ...activeOptions });
+			Peekbox.open(items, { ...activeOptions, start: index < 0 ? 0 : index, trigger: anchor });
 		};
 
 		root.addEventListener('click', onClick, true);
 		return () => {
 			root.removeEventListener('click', onClick, true);
 			destroyPlayers();
-			releaseFancybox();
 		};
 	}, [
 		selectedPhotos,
@@ -607,7 +610,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		}
 		const timer = setTimeout(() => {
 			if (!wrapRef.current) return;
-			const anchors = Array.from(wrapRef.current.querySelectorAll(`[data-fancybox="${group}"]`))
+			const anchors = Array.from(wrapRef.current.querySelectorAll(`[data-bpgpb-lightbox="${group}"]`))
 				.filter((a) => !a.closest('.swiper-slide-duplicate'));
 			const target = anchors[p - 1];
 			if (target) {
@@ -777,7 +780,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			</>
 		);
 
-		// Fancybox reads the trigger's data-caption for the lightbox caption.
+		// The lightbox reads the trigger's data-caption for its caption.
 		const lbCaption = false === lightbox.caption ? undefined : (captionText(photo) || undefined);
 
 		return (
@@ -785,7 +788,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 				className={itemClass}
 				key={photo.id || index}
 				href={media}
-				data-fancybox={group}
+				data-bpgpb-lightbox={group}
 				data-caption={lbCaption}
 				data-poster={isVideo ? poster : undefined}
 			>
@@ -819,7 +822,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 				className={itemClass}
 				key={photo.id || index}
 				href={media}
-				data-fancybox={group}
+				data-bpgpb-lightbox={group}
 				data-caption={lbCaption}
 				data-poster={isVideo ? poster : undefined}
 			>

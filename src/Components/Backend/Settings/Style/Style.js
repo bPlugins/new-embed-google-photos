@@ -46,7 +46,7 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
             <ToggleControl className='mt10' label={__('Meta Overlay on Hover', 'embed-google-photos')} help={__('Show each photo\'s date and dimensions on hover.', 'embed-google-photos')} checked={!!metaOverlay} onChange={(val) => setAttributes({ metaOverlay: val })} />
 
             <ProNotice status='premium' isIcon={true} className='mt10'>
-                {__('Pro unlocks advanced image styling — box shadow, advanced (per-corner) radius, gradient overlays and a hover icon.', 'embed-google-photos')}
+                {__('The separate Pro plugin adds advanced image styling — box shadow, advanced (per-corner) radius, gradient overlays and a hover icon.', 'embed-google-photos')}
             </ProNotice>
             <VideoRow topic="hover" />
         </PanelBody>
@@ -82,9 +82,9 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
         {'none' !== paginationType && !['memories', 'carousel'].includes(layout) && <PanelBody className='bPlPanelBody' title={btnPanelTitle} initialOpen={false}>
             <Typography className='mt10' label={__('Typography', 'embed-google-photos')} value={loadMoreBtnTypo} onChange={val => setAttributes({ loadMoreBtnTypo: val })} produce={produce} />
 
-            <ColorsControl className='mt10 mb10' label={__('Colors', 'tiktok')} value={loadMoreBtnColors} onChange={val => setAttributes({ loadMoreBtnColors: val })} defaults={{ color: '#fff', bg: '#ff3b5c' }} />
+            <ColorsControl className='mt10 mb10' label={__('Colors', 'embed-google-photos')} value={loadMoreBtnColors} onChange={val => setAttributes({ loadMoreBtnColors: val })} defaults={{ color: '#fff', bg: '#ff3b5c' }} />
 
-            <BoxControl label={__('Padding', 'tiktok')} values={loadMoreBtnPadding} onChange={val => setAttributes({ loadMoreBtnPadding: val })} units={[pxUnit(3), emUnit(2)]} resetValues={{ top: 0, right: 0, bottom: 0, left: 0 }} />
+            <BoxControl label={__('Padding', 'embed-google-photos')} values={loadMoreBtnPadding} onChange={val => setAttributes({ loadMoreBtnPadding: val })} units={[pxUnit(3), emUnit(2)]} resetValues={{ top: 0, right: 0, bottom: 0, left: 0 }} />
 
             <BorderControl className='' label={__('Border', 'embed-google-photos')} value={loadMoreBtnBorder}
                 onChange={(val) => setAttributes({ loadMoreBtnBorder: val })} />

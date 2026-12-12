@@ -9,12 +9,8 @@ if (!defined('ABSPATH')) {
  *
  * Adds the photos of a PUBLIC shared Google Photos album to a gallery when the
  * editor clicks "Save & Sync". Needs no Google Client ID/Secret: we read the
- * album's share page, the same way a browser does. Photos either stay on Google
- * (default) or are copied to the Media Library.
- *
- * Automatic background sync, multiple albums and Live Event Mode are Pro. The
- * photo format and the AJAX action match Pro, so galleries keep working after
- * an upgrade.
+ * album's share page, the same way a browser does. Album photos load straight
+ * from Google; nothing is downloaded to the site.
  */
 if (!class_exists('Bpgpb_Album_Link')) {
 
@@ -28,9 +24,6 @@ class Bpgpb_Album_Link
 
     // 300 photos per page, so this allows albums of up to 15,000 photos.
     const MAX_ALBUM_PAGES = 50;
-
-    // Seconds of downloading per request; the editor calls again to continue.
-    const EDITOR_BUDGET = 15;
 
     public function __construct()
     {
@@ -64,20 +57,15 @@ class Bpgpb_Album_Link
             }
         }
 
-        // Album photos always stay on Google's servers (no Media Library copy).
-        $storage = 'google';
-
-        $more   = false;
-        $photos = $this->sync_album($url, $existing, $storage, microtime(true) + self::EDITOR_BUDGET, $more);
+        $photos = $this->sync_album($url, $existing);
         if (is_wp_error($photos)) {
             wp_send_json_error($photos->get_error_message());
         }
 
-        // "more": downloads hit the time budget; the editor calls again to continue.
-        wp_send_json_success(['photos' => $photos, 'added' => count($photos), 'more' => $more]);
+        wp_send_json_success(['photos' => $photos, 'added' => count($photos), 'more' => false]);
     }
 
-    private function sync_album($url, array $existing_keys, $storage, $deadline, &$more)
+    private function sync_album($url, array $existing_keys)
     {
         $items = $this->scrape_album($url);
         if (is_wp_error($items)) {
@@ -87,65 +75,18 @@ class Bpgpb_Album_Link
             return new WP_Error('empty', __('No photos were found at that link. Make sure the album is shared via link.', 'embed-google-photos'));
         }
 
-        $existing   = array_flip($existing_keys);
-        $photos     = [];
-        $downloaded = 0;
+        $existing = array_flip($existing_keys);
+        $photos   = [];
 
         foreach ($items as $item) {
-            $base_url = $item['url'];
-            $sync_key = md5($base_url);
+            $sync_key = md5($item['url']);
             if (isset($existing[$sync_key])) {
                 continue; // already in the gallery
             }
-
-            if ('google' === $storage) {
-                $photos[] = $this->remote_photo($item, $sync_key);
-                continue;
-            }
-
-            // Past the deadline: leave the rest for the next call, but only after
-            // at least one download, so every call makes progress.
-            if ($downloaded && microtime(true) > $deadline) {
-                $more = true;
-                break;
-            }
-            $downloaded++;
-
-            $attachment_id = $this->album_attachment($base_url, $sync_key);
-            if (!$attachment_id) {
-                continue;
-            }
-            $photos[] = $this->local_photo($attachment_id, $item, $sync_key);
+            $photos[] = $this->remote_photo($item, $sync_key);
         }
 
         return $photos;
-    }
-
-    /** Build a photo served from a Media Library attachment. */
-    private function local_photo($attachment_id, array $item, $sync_key)
-    {
-        $full   = wp_get_attachment_image_url($attachment_id, 'full');
-        $large  = wp_get_attachment_image_url($attachment_id, 'large');
-        $small  = wp_get_attachment_image_url($attachment_id, 'thumbnail');
-        $srcset = wp_get_attachment_image_srcset($attachment_id, 'full');
-        $meta   = wp_get_attachment_metadata($attachment_id);
-
-        return [
-            'id'          => $attachment_id,
-            'type'        => 'image',
-            'url'         => $full ? $full : '',
-            'thumb'       => $large ? $large : ($full ? $full : ''),
-            'placeholder' => $small ? $small : '',
-            'srcset'      => $srcset ? $srcset : '',
-            'alt'         => '',
-            'title'       => '',
-            'date'        => '',
-            'width'       => isset($meta['width']) ? (int) $meta['width'] : (isset($item['width']) ? (int) $item['width'] : 0),
-            'height'      => isset($meta['height']) ? (int) $meta['height'] : (isset($item['height']) ? (int) $item['height'] : 0),
-            // Marks the photo as coming from the album so the next sync skips it.
-            'syncKey'     => $sync_key,
-            'album'       => '',
-        ];
     }
 
     /**
@@ -371,72 +312,6 @@ class Bpgpb_Album_Link
         // Only Google Photos' own share hosts. The generic goo.gl shortener is
         // deliberately excluded — it can redirect anywhere.
         return in_array($host, ['photos.app.goo.gl', 'photos.google.com'], true);
-    }
-
-    /**
-     * Media Library copy of an album photo: reuses the one already downloaded
-     * for this syncKey, so syncing again never piles up duplicate files.
-     * Returns 0 on failure.
-     */
-    private function album_attachment($base_url, $sync_key)
-    {
-        $found = get_posts([
-            'post_type'      => 'attachment',
-            'post_status'    => 'inherit',
-            'posts_per_page' => 1,
-            'fields'         => 'ids',
-            'meta_key'       => '_bpgpb_sync_key', // phpcs:ignore WordPress.DB.SlowDBQuery
-            'meta_value'     => $sync_key,         // phpcs:ignore WordPress.DB.SlowDBQuery
-        ]);
-        if ($found) {
-            $path = get_attached_file((int) $found[0]);
-            if ($path && file_exists($path)) {
-                return (int) $found[0];
-            }
-        }
-
-        $attachment_id = $this->sideload($base_url . '=w2048', 'google-album-' . substr($sync_key, 0, 10) . '.jpg');
-        if ($attachment_id) {
-            update_post_meta($attachment_id, '_bpgpb_sync_key', $sync_key);
-        }
-        return $attachment_id;
-    }
-
-    /** Download a public image into the Media Library. Returns 0 on failure. */
-    private function sideload($download_url, $filename)
-    {
-        require_once ABSPATH . 'wp-admin/includes/file.php';
-        require_once ABSPATH . 'wp-admin/includes/media.php';
-        require_once ABSPATH . 'wp-admin/includes/image.php';
-
-        $response = wp_safe_remote_get($download_url, ['timeout' => 30]);
-        if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {
-            return 0;
-        }
-        $bytes = wp_remote_retrieve_body($response);
-        if ('' === $bytes) {
-            return 0;
-        }
-
-        $tmp = wp_tempnam($filename);
-        if (!$tmp) {
-            return 0;
-        }
-
-        global $wp_filesystem;
-        if (empty($wp_filesystem)) {
-            WP_Filesystem();
-        }
-        $wp_filesystem->put_contents($tmp, $bytes, FS_CHMOD_FILE);
-
-        $attachment_id = media_handle_sideload(['name' => $filename, 'tmp_name' => $tmp], 0);
-        if (is_wp_error($attachment_id)) {
-            wp_delete_file($tmp);
-            return 0;
-        }
-        // Tag as plugin-imported, like Pro, so Pro's Media Cleanup finds it later.
-        update_post_meta((int) $attachment_id, '_bpgpb_imported', 1);
-        return (int) $attachment_id;
     }
 }
 
