@@ -179,6 +179,7 @@ Please report security bugs found in the source code of the Gallery for Google P
 * Changed: Shared album photos always load from Google; the unused Media Library copy code was removed.
 * Changed: The Template Library contacts the bPlugins template server only after an administrator clicks Connect, and lists only templates that work in this plugin.
 * Changed: The Pricing and Feature Comparison pages, and the dashboard's pictures, now ship with the plugin, so the dashboard sends no requests on its own.
+* Changed: The Demos page opens each demo on bplugins.com in a new tab, and the Welcome page shows no Pro panel.
 * Changed: Plyr's icons and blank video ship with the plugin instead of loading from cdn.plyr.io.
 * Removed: The Freemius Lite SDK, the seasonal sale page and notices, and the unused Font Awesome files.
 * Fixed: Gallery posts are no longer locked to a single block in the editor.
@@ -325,9 +326,9 @@ What it is and why it is used: The "Gallery Templates" button in the block edito
 
 Used only on the plugin's own dashboard page (Google Photos > Help & Demos) and the editor's help links, while an administrator has them open. Nothing is loaded on your site's front end.
 
-* No request is sent on its own: the dashboard's pictures, the plans and prices on the Pricing and Feature Comparison pages, and the "Our Plugins" list all ship with the plugin.
-* A site is contacted only when you click a link to it: the documentation on bplugins.com, tutorial videos on youtube.com, and the plugin's page on wordpress.org, each opening in a new tab. Like any web page you open, this tells that site your IP address and browser. Nothing about your posts, your users or your visitors is sent.
-* Checkout: each Buy button on the Pricing page is a plain link that opens the Freemius checkout at `https://checkout.freemius.com` in a new tab, carrying only the plan, the number of sites and the billing cycle. What you type there goes to Freemius and the payment provider you choose.
+* No request is sent on its own: the dashboard's pictures, and the plans, prices and features on the Pricing and Feature Comparison pages, all ship with the plugin.
+* A site is contacted only when you click a link to it: the documentation and the demos on bplugins.com, and tutorial videos on youtube.com, each opening in a new tab. The tutorial video on the Welcome page shows a picture that ships with the plugin; clicking it opens the video on youtube.com. Like any web page you open, this tells that site your IP address and browser. Nothing about your posts, your users or your visitors is sent.
+* Checkout: nothing loads until you click a Buy button. Each Buy button is a plain link that opens the Freemius checkout at `https://checkout.freemius.com` in a new tab; the link carries only the plan, the number of sites and the billing cycle. What you type there goes to Freemius and the payment provider you choose.
 * Terms: https://bplugins.com/terms-of-service/, https://www.youtube.com/t/terms and https://freemius.com/terms/ — Privacy: https://bplugins.com/privacy-policy/, https://policies.google.com/privacy and https://freemius.com/privacy/
 
 = Lightbox share buttons (Facebook, X, Pinterest) =

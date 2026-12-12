@@ -33,14 +33,11 @@ export const dashboardInfo = (info) => {
         description: 'Embed stunning Google Photos galleries directly into your WordPress site — grid, masonry and carousel layouts, captions, hover effects and a built-in lightbox.',
         slug,
         version,
-        isPremium: false,
-        hasPro: false,
-        displayOurPlugins: true,
+        displayOurPlugins: false,
         media: {
             logo: `${imagesUrl}icon-128x128.png`,
             thumbnail: `${imagesUrl}thumbnail.png`,
-            video: 'https://www.youtube.com/watch?v=ufKMktJm1ho',
-            isYoutube: true
+            video: 'https://www.youtube.com/watch?v=ufKMktJm1ho'
         },
         pages: {
             org: `https://wordpress.org/plugins/${slug}/`,
@@ -49,8 +46,7 @@ export const dashboardInfo = (info) => {
         },
         freemius: {
             product_id: 34444,
-            plan_id: 56638, // Freemius "pro" plan ID for product 34444.
-            public_key: 'pk_cdef836737c97094c8ea2d152212b',
+            plan_id: 56638
         },
         adminUrl,
         startButton: {
@@ -60,32 +56,21 @@ export const dashboardInfo = (info) => {
     };
 };
 
+// Each demo opens on the demo site in a new tab.
+const demosUrl = `https://bplugins.com/products/${slug}/#demos`;
 export const demoInfo = {
     allInOneLabel: 'See All Demos',
-    allInOneLink: `https://wordpress.org/plugins/${slug}/`,
+    allInOneLink: demosUrl,
     demos: [
-        { icon: '', title: 'Grid', type: 'iframe', url: `https://wordpress.org/plugins/${slug}/` },
-        { icon: '', title: 'Masonry', type: 'iframe', url: `https://wordpress.org/plugins/${slug}/` },
-        { icon: '', title: 'Carousel', type: 'iframe', url: `https://wordpress.org/plugins/${slug}/` },
+        {
+            title: 'Layouts',
+            children: [
+                { title: 'Grid', url: demosUrl },
+                { title: 'Masonry', url: demosUrl },
+                { title: 'Carousel', url: demosUrl },
+            ],
+        },
     ],
-};
-
-export const settingsInfo = {};
-
-export const pricingInfo = {
-    pluginId: 34444,
-    planId: 56638, // Freemius "pro" plan ID for product 34444.
-    licenses: [
-        1,
-        3,
-        null
-    ],
-    button: {
-        label: 'Buy Now ➜'
-    },
-    featured: {
-        selected: 3, // choose from licenses item
-    }
 };
 
 export const welcomeInfo = (adminUrl) => ({
@@ -207,11 +192,5 @@ export const welcomeInfo = (adminUrl) => ({
                 'Fix: Caption date now reads the Picker API createTime.',
             ],
         },
-    ],
-    proFeatures: [
-        'Extra layouts: Justified / Mosaic',
-        'Album auto-sync (new photos appear automatically)',
-        'Password-protected galleries',
-        'Download protection & watermark',
     ],
 });

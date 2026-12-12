@@ -1,0 +1,198 @@
+{
+	"productId": 34444,
+	"planId": 56638,
+	"moneyBackDays": 14,
+	"pricing": [
+		{
+			"licenses": 1,
+			"price": 149.99
+		},
+		{
+			"licenses": 3,
+			"price": 3259,
+			"featured": true
+		},
+		{
+			"licenses": null,
+			"price": 499
+		}
+	],
+	"features": [
+		{
+			"title": "Import photos and videos from Google Photos",
+			"free": true
+		},
+		{
+			"title": "Imported media saved to the Media Library",
+			"free": true
+		},
+		{
+			"title": "Embed Shared Album URL Without Full OAuth",
+			"free": true
+		},
+		{
+			"title": "Bulk Import Complete Albums in Single Sync",
+			"free": true
+		},
+		{
+			"title": "Self-hosted OAuth, your keys stay private",
+			"free": true
+		},
+		{
+			"title": "Authorization form with live validation UI",
+			"free": true
+		},
+		{
+			"title": "Filter media by All, Photos, or Videos type",
+			"free": true
+		},
+		{
+			"title": "Responsive Grid layout for any screen size",
+			"free": true
+		},
+		{
+			"title": "Masonry layout with Pinterest-style columns",
+			"free": true
+		},
+		{
+			"title": "Carousel with autoplay, loop, arrows & dots",
+			"free": true
+		},
+		{
+			"title": "Set columns for desktop, tablet & mobile",
+			"free": true
+		},
+		{
+			"title": "Adjustable column and row spacing (gaps)",
+			"free": true
+		},
+		{
+			"title": "Image aspect ratio: 16:9, 1:1, 4:3, more",
+			"free": true
+		},
+		{
+			"title": "Image border: width, style, color, radius",
+			"free": true
+		},
+		{
+			"title": "Show captions from the image title or date",
+			"free": true
+		},
+		{
+			"title": "Captions below image or overlay on hover",
+			"free": true
+		},
+		{
+			"title": "Caption typography, color & size controls",
+			"free": true
+		},
+		{
+			"title": "Hover effects: zoom, overlay & caption slide",
+			"free": true
+		},
+		{
+			"title": "Lightbox popup with photo & video playback",
+			"free": true
+		},
+		{
+			"title": "Lightbox: caption, thumbnails, slideshow",
+			"free": true
+		},
+		{
+			"title": "Video: controls, autoplay, mute, loop, fit",
+			"free": true
+		},
+		{
+			"title": "Paginate: Show All, Load More or numbers",
+			"free": true
+		},
+		{
+			"title": "Configure how many items show per page load",
+			"free": true
+		},
+		{
+			"title": "Customize the Load More button label text",
+			"free": true
+		},
+		{
+			"title": "Style Load More button: color, font, border",
+			"free": true
+		},
+		{
+			"title": "Lazy-load images with a blur-up placeholder",
+			"free": true
+		},
+		{
+			"title": "Responsive srcset for faster image loads",
+			"free": true
+		},
+		{
+			"title": "Schema.org image markup for Google image SEO",
+			"free": true
+		},
+		{
+			"title": "Per-image alt text for SEO & accessibility",
+			"free": true
+		},
+		{
+			"title": "Drag to reorder selected photos in editor",
+			"free": true
+		},
+		{
+			"title": "Shortcode support: [google_photos id=..]",
+			"free": true
+		},
+		{
+			"title": "Polished empty and not-connected UI states",
+			"free": true
+		},
+		{
+			"title": "Modern React admin dashboard, demos & help",
+			"free": true
+		},
+		{
+			"title": "Works with any theme, wide & full width align",
+			"free": true
+		},
+		{
+			"title": "Justified/Mosaic Layout",
+			"free": false
+		},
+		{
+			"title": "Frontend Filtering by Media Type & Tags",
+			"free": false
+		},
+		{
+			"title": "EXIF Display in the Lightbox",
+			"free": false
+		},
+		{
+			"title": "Per-Image Custom Link & Advanced Hover Style",
+			"free": false
+		},
+		{
+			"title": "Image Shadow, Advanced Radius & Gradients",
+			"free": false
+		},
+		{
+			"title": "Album Auto-Sync: Photos Appear via Cron",
+			"free": false
+		},
+		{
+			"title": "Password-Protected Gallery for Private Access",
+			"free": false
+		},
+		{
+			"title": "Disable Right-Click & Download Protection",
+			"free": false
+		},
+		{
+			"title": "Automatic Watermark Overlay on All Images",
+			"free": false
+		},
+		{
+			"title": "Auto WebP Conversion During Photo Import",
+			"free": false
+		}
+	]
+}
