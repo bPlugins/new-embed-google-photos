@@ -44,10 +44,6 @@ if (!class_exists('Bpgpb_Pro_Handover')) {
             }
             deactivate_plugins(plugin_basename($this->file), true);
         }
-
-        public function can_use_premium_code() {
-            return false;
-        }
     }
 }
 

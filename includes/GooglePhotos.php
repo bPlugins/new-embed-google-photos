@@ -16,7 +16,7 @@ class Bpgpb_Google_Photos {
                 return $token;
             }
 
-             $response = wp_remote_post('https://oauth2.googleapis.com/token', [
+             $response = wp_safe_remote_post('https://oauth2.googleapis.com/token', [
                 'method' => 'POST',
                 'user-agent' => Bpgpb_Google_Photos_API::user_agent(),
                 'body' => array(

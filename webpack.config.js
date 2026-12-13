@@ -179,6 +179,49 @@ module.exports = {
 				}
 			},
 			{
+				// Plyr plays only the gallery's own video files here (src/Components/Frontend/Gallery.js passes its icon
+				// sprite and blank video from assets/plyr/). Its default CDN files, YouTube and Vimeo players and
+				// advertising add-on are never used, so their addresses are left out of the build.
+				test: /node_modules[\\/]plyr[\\/]dist[\\/]plyr\.mjs$/,
+				loader: 'string-replace-loader',
+				options: {
+					multiple: [
+						{ search: 'iconUrl: "https://cdn.plyr.io/3.8.5/plyr.svg",', replace: 'iconUrl: "",', strict: true },
+						{ search: 'blankVideo: "https://cdn.plyr.io/static/blank.mp4",', replace: 'blankVideo: "",', strict: true },
+						{ search: 'sdk: "https://player.vimeo.com/api/player.js",', replace: 'sdk: "",', strict: true },
+						{ search: 'iframe: "https://player.vimeo.com/video/{0}?{1}",', replace: 'iframe: "",', strict: true },
+						{ search: 'api: "https://vimeo.com/api/oembed.json?url={0}"', replace: 'api: ""', strict: true },
+						{ search: 'sdk: "https://www.youtube.com/iframe_api",', replace: 'sdk: "",', strict: true },
+						{ search: 'api: "https://noembed.com/embed?url=https://www.youtube.com/watch?v={0}"', replace: 'api: ""', strict: true },
+						{ search: 'googleIMA: { sdk: "https://imasdk.googleapis.com/js/sdkloader/ima3.js" }', replace: 'googleIMA: { sdk: "" }', strict: true },
+						// No YouTube or Vimeo provider: every source is played as an HTML5 video.
+						{ search: String.raw`	if (/^(?:https?:\/\/)?(?:www\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.?be)\/.+$/.test(url)) return providers.youtube;`, replace: '', strict: true },
+						{ search: String.raw`	if (/^https?:\/\/player.vimeo.com\/video\/\d{0,9}(?=\b|\/)/.test(url)) return providers.vimeo;`, replace: '', strict: true },
+						{ search: '	if (config.noCookie) return "https://www.youtube-nocookie.com";', replace: '', strict: true },
+						{ search: '	if (window.location.protocol === "http:") return "http://www.youtube.com";', replace: '', strict: true },
+						{ search: 'const posterSrc = (s) => `https://i.ytimg.com/vi/${videoId}/${s}default.jpg`;', replace: 'const posterSrc = () => "";', strict: true },
+						{ search: 'return `https://go.aniview.com/api/adserver6/vast/?${buildUrlParams({', replace: 'return `?${buildUrlParams({', strict: true }
+					]
+				}
+			},
+			{
+				// PeekBox (bPlugins' lightbox) is given only images and the gallery's own video players here
+				// (type 'image' and 'html' in src/Components/Frontend/Gallery.js), never an iframe. Its YouTube,
+				// Vimeo and Google Maps embed support is never used, so those addresses are left out of the build.
+				test: /node_modules[\\/]peekbox[\\/]dist[\\/]peekbox\.js$/,
+				loader: 'string-replace-loader',
+				options: {
+					multiple: [
+						{ search: 'var DEFAULT_FRAME_HOSTS = [\n\t"www.youtube-nocookie.com/embed",\n\t"www.youtube.com/embed",\n\t"player.vimeo.com/video",\n\t"www.google.com/maps/embed",\n\t"maps.google.com/maps"\n];', replace: 'var DEFAULT_FRAME_HOSTS = [];', strict: true },
+						{ search: 'var YT_HOSTS = /* @__PURE__ */ new Set([\n\t"youtube.com",\n\t"www.youtube.com",\n\t"m.youtube.com",\n\t"youtube-nocookie.com",\n\t"www.youtube-nocookie.com",\n\t"youtu.be"\n]);', replace: 'var YT_HOSTS = /* @__PURE__ */ new Set();', strict: true },
+						{ search: 'var VIMEO_HOSTS = /* @__PURE__ */ new Set([\n\t"vimeo.com",\n\t"www.vimeo.com",\n\t"player.vimeo.com"\n]);', replace: 'var VIMEO_HOSTS = /* @__PURE__ */ new Set();', strict: true },
+						{ search: 'return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?${q}`;', replace: 'return "";', strict: true },
+						{ search: 'return `https://player.vimeo.com/video/${encodeURIComponent(video.id)}?${q}`;', replace: 'return "";', strict: true },
+						{ search: 'youtube: "https://www.youtube-nocookie.com",\n\tvimeo: "https://player.vimeo.com"', replace: 'youtube: "",\n\tvimeo: ""', strict: true }
+					]
+				}
+			},
+			{
 				// The shared library's pricing address default; this plugin's Template Library has no pricing link.
 				test: /bpl-tools[\\/]TemplateLibrary[\\/]index\.js$/,
 				loader: 'string-replace-loader',

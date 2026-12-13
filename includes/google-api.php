@@ -58,6 +58,20 @@ class Bpgpb_Google_Photos_API
         }
     }
 
+    /**
+     * The Picker session ID from the request. Google's IDs are letters, digits, "-" and "_"; anything else is
+     * refused, so the request can only name a session, never change the path of the Google address it goes into.
+     */
+    private static function picker_session_id()
+    {
+        // Nonce + capability already verified in verify_admin_request() by the caller.
+        $session_id = isset($_POST['sessionId']) ? sanitize_text_field(wp_unslash($_POST['sessionId'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        if (!preg_match('/^[A-Za-z0-9_-]{1,256}$/', $session_id)) {
+            wp_send_json_error('missing_session');
+        }
+        return $session_id;
+    }
+
     /** Get a fresh, valid access token from the server-side stored credentials. */
     private function get_access_token()
     {
@@ -122,7 +136,7 @@ class Bpgpb_Google_Photos_API
 
         $data = compact('client_id', 'client_secret', 'refresh_token');
 
-        $response = wp_remote_post('https://oauth2.googleapis.com/token', [
+        $response = wp_safe_remote_post('https://oauth2.googleapis.com/token', [
             'user-agent' => self::user_agent(),
             'body' => [
                 'client_id'     => $client_id,
@@ -184,7 +198,7 @@ class Bpgpb_Google_Photos_API
             wp_send_json_error('not_connected');
         }
 
-        $response = wp_remote_post(self::PICKER_BASE . '/sessions', [
+        $response = wp_safe_remote_post(self::PICKER_BASE . '/sessions', [
             'user-agent' => self::user_agent(),
             'timeout' => 30,
             'headers' => [
@@ -227,14 +241,10 @@ class Bpgpb_Google_Photos_API
     {
         $this->verify_admin_request();
 
-        // Nonce + capability already verified in verify_admin_request() above.
-        $session_id = isset($_POST['sessionId']) ? sanitize_text_field(wp_unslash($_POST['sessionId'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-        if (!$session_id) {
-            wp_send_json_error('missing_session');
-        }
+        $session_id = self::picker_session_id();
 
         $access_token = $this->get_access_token();
-        $response = wp_remote_get(self::PICKER_BASE . '/sessions/' . rawurlencode($session_id), [
+        $response = wp_safe_remote_get(self::PICKER_BASE . '/sessions/' . rawurlencode($session_id), [
             'user-agent' => self::user_agent(),
             'timeout' => 30,
             'headers' => ['Authorization' => 'Bearer ' . $access_token],
@@ -256,11 +266,7 @@ class Bpgpb_Google_Photos_API
     {
         $this->verify_admin_request();
 
-        // Nonce + capability already verified in verify_admin_request() above.
-        $session_id = isset($_POST['sessionId']) ? sanitize_text_field(wp_unslash($_POST['sessionId'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-        if (!$session_id) {
-            wp_send_json_error('missing_session');
-        }
+        $session_id = self::picker_session_id();
 
         $access_token = $this->get_access_token();
         if (!$access_token) {
@@ -280,7 +286,7 @@ class Bpgpb_Google_Photos_API
                 self::PICKER_BASE . '/mediaItems'
             );
 
-            $response = wp_remote_get($url, [
+            $response = wp_safe_remote_get($url, [
                 'user-agent' => self::user_agent(),
                 'timeout' => 30,
                 'headers' => ['Authorization' => 'Bearer ' . $access_token],
@@ -381,7 +387,7 @@ class Bpgpb_Google_Photos_API
         }
 
         // Best-effort session cleanup.
-        wp_remote_request(self::PICKER_BASE . '/sessions/' . rawurlencode($session_id), [
+        wp_safe_remote_request(self::PICKER_BASE . '/sessions/' . rawurlencode($session_id), [
             'user-agent' => self::user_agent(),
             'method'  => 'DELETE',
             'timeout' => 15,
@@ -402,10 +408,9 @@ class Bpgpb_Google_Photos_API
      */
     private function sideload_media($download_url, $safe_name, $access_token, $timeout = 30)
     {
+        // Runs only in admin-ajax.php, which has already loaded media_handle_sideload() and the file helpers.
         if (!function_exists('media_handle_sideload')) {
-            require_once ABSPATH . 'wp-admin/includes/file.php';
-            require_once ABSPATH . 'wp-admin/includes/media.php';
-            require_once ABSPATH . 'wp-admin/includes/image.php';
+            return 0;
         }
 
         // The access token is sent only to Google's own media host over HTTPS, never to an address the API response could point elsewhere.

@@ -509,7 +509,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			bpgpbX: {
 				label: 'X',
 				icon: shareIcon('<path d="M17.5 3h2.9l-6.4 7.3L21.7 21h-5.9l-4.6-6-5.3 6H3l6.8-7.8L2.6 3h6l4.2 5.5L17.5 3zm-1 16h1.6L8.1 4.7H6.4L16.5 19z"/>'),
-				onClick: () => window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl())}`, '_blank', 'noopener,noreferrer'),
+				onClick: () => window.open(`https://x.com/intent/tweet?url=${encodeURIComponent(shareUrl())}`, '_blank', 'noopener,noreferrer'),
 			},
 			bpgpbPin: {
 				label: 'Pinterest',

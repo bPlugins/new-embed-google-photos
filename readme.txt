@@ -288,9 +288,9 @@ What it is and why it is used: This plugin is a Google Photos gallery. To let yo
 
 Which endpoints are contacted and what data is sent:
 
-* https://oauth2.googleapis.com/token — your Client ID, Client Secret and Refresh Token are sent to exchange them for a short-lived access token.
-* https://photospicker.googleapis.com/v1 — the access token is sent (as a Bearer token) to create a picker session, check its status, and list the media items you selected.
-* https://*.googleusercontent.com — the access token is sent (as a Bearer token) to download each photo or video you selected, from the address the Picker API gives for it, into your own WordPress Media Library. The token is sent only to this Google host, over HTTPS.
+* `oauth2.googleapis.com/token` — your Client ID, Client Secret and Refresh Token are sent to exchange them for a short-lived access token.
+* `photospicker.googleapis.com/v1` — the access token is sent (as a Bearer token) to create a picker session, check its status, and list the media items you selected.
+* `*.googleusercontent.com` — the access token is sent (as a Bearer token) to download each photo or video you selected, from the address the Picker API gives for it, into your own WordPress Media Library. The token is sent only to this Google host, over HTTPS.
 
 When it happens: only in wp-admin, and only for an administrator: when they connect an account, when they click "Select from Google Photos", and, while an account is connected, when they open a gallery block in the editor (the server then renews the short-lived access token from oauth2.googleapis.com, at most once an hour). Editors who are not administrators never trigger it. This connection is made by your server, never by your visitors' browsers, and the OAuth credentials and tokens never reach the front end.
 
@@ -307,8 +307,8 @@ Google's terms and privacy policy:
 What it is and why it is used: The "Shared album link" option adds the photos of a public, link-shared Google Photos album to a gallery without any Google credentials. Album photos are not copied to your site; they are shown straight from Google's image servers.
 
 * When: only when someone who can manage the site pastes an album link in the block editor and clicks "Save & Sync". Nothing is sent before that.
-* What is sent: your server requests the album link you entered (`https://photos.app.goo.gl/…` or `https://photos.google.com/share/…`) to read the list of photos, and, for albums with more than 300 photos, sends the album's ID and key to Google's own paging endpoint (`https://photos.google.com/_/PhotosUi/data/batchexecute`). No Google account data, credentials or information about your users is sent.
-* On the front end: galleries made from a shared album (and the demo galleries in the Template Library) load their images from `https://lh3.googleusercontent.com`. Like any image on another site, this tells Google the visitor's IP address and browser. Photos picked with "Select from Google Photos" are downloaded to your Media Library and load from your own site instead.
+* What is sent: your server requests the album link you entered (`photos.app.goo.gl/…` or `photos.google.com/share/…`) to read the list of photos, and, for albums with more than 300 photos, sends the album's ID and key to Google's own paging endpoint (`photos.google.com/_/PhotosUi/data/batchexecute`). No Google account data, credentials or information about your users is sent.
+* On the front end: galleries made from a shared album (and the demo galleries in the Template Library) load their images from `lh3.googleusercontent.com`. Like any image on another site, this tells Google the visitor's IP address and browser. Photos picked with "Select from Google Photos" are downloaded to your Media Library and load from your own site instead.
 * Terms of Service: https://policies.google.com/terms — Privacy Policy: https://policies.google.com/privacy
 
 = bPlugins Template Library (templates.bplugins.com) =
@@ -317,7 +317,7 @@ What it is and why it is used: The "Gallery Templates" button in the block edito
 
 * When: the library is off until a site administrator clicks "Connect" on the library's first screen. After that, it is contacted only while someone browses the library in the editor or clicks Import. "Disconnect" turns it off again, and deleting the plugin removes the choice.
 * What is sent: the plugin's name and version, the template type, category, page number, any search words you type, and the ID of a template you import. Requests are made by your server with the plugin's own User-Agent, so your site's address is not sent, and nothing about your posts, your users or your visitors is sent. The template thumbnails load in your browser from the bPlugins server.
-* Endpoint: https://templates.bplugins.com/wp-json/gutenberg-templates/v1/
+* Endpoint: `templates.bplugins.com/wp-json/gutenberg-templates/v1/`
 * Terms of Service: https://bplugins.com/terms-of-service/ — Privacy Policy: https://bplugins.com/privacy-policy/
 
 = Plugin dashboard links (bPlugins, YouTube, Freemius checkout) =
@@ -365,12 +365,12 @@ This plugin bundles the following third-party JavaScript libraries.
 * **Source:** https://plyr.io/
 * **GitHub:** https://github.com/sampotts/plyr
 * **License:** MIT – https://github.com/sampotts/plyr/blob/master/LICENSE.md
-* **Purpose:** A simple, accessible HTML5 media player used to play gallery videos inside the lightbox. Its icon sprite and blank video ship in `assets/plyr/`, so nothing loads from cdn.plyr.io. The plugin only plays video files from your gallery with it. Plyr's code also contains addresses for its YouTube and Vimeo players (`youtube.com`, `youtube-nocookie.com`, `i.ytimg.com`, `vimeo.com`, `player.vimeo.com`), its YouTube title lookup (`noembed.com`) and its advertising add-ons (`imasdk.googleapis.com`, `go.aniview.com`), and its default asset address (`cdn.plyr.io`). The plugin never turns those parts on, so they are never contacted.
+* **Purpose:** A simple, accessible HTML5 media player used to play gallery videos inside the lightbox. Its icon sprite and blank video ship in `assets/plyr/`, so nothing loads from cdn.plyr.io. The plugin only plays video files from your gallery with it, so Plyr's default addresses (its files on `cdn.plyr.io`, the YouTube and Vimeo players, its YouTube title lookup on `noembed.com` and its advertising add-ons) are taken out of the bundle when it is built.
 
 = PeekBox 1.1.1 =
 * **Source / GitHub:** https://github.com/bPlugins/peekbox (docs: https://bplugins.github.io/peekbox/)
 * **License:** MIT – https://github.com/bPlugins/peekbox/blob/main/LICENSE
-* **Purpose:** The lightbox that opens photos and videos in a full-screen viewer. It loads nothing from other sites; the plugin gives it only gallery photos and video players, so its YouTube and Vimeo support is never used.
+* **Purpose:** The lightbox that opens photos and videos in a full-screen viewer. It loads nothing from other sites. The plugin gives it only gallery photos and video players, so its YouTube, Vimeo and Google Maps embed addresses are taken out of the bundle when it is built.
 
 = Immer 10.2.0 =
 * **Source:** https://immerjs.github.io/immer/
