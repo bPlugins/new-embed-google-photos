@@ -29,7 +29,7 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
         }
 
         /**
-         * "What's new" notice after an update, shown once per version to admins
+         * "What's new" notice about shared albums, shown once to admins (WHATS_NEW is only the dismissal key)
          * on the plugin's own "Gallery for Google Photos" menu screens (not the editor),
          * until dismissed.
          */
@@ -45,8 +45,7 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
             }
             printf(
                 '<div class="notice notice-info"><p><strong>%1$s</strong> %2$s</p><p><a href="%3$s">%4$s</a> &nbsp;|&nbsp; <a href="%5$s" target="_blank" rel="noopener noreferrer">%6$s</a> &nbsp;|&nbsp; <a href="%7$s">%8$s</a></p></div>',
-                /* translators: %s: plugin version */
-                esc_html(sprintf(__('New in Gallery for Google Photos %s:', 'embed-google-photos'), self::WHATS_NEW)),
+                esc_html__('New in Gallery for Google Photos:', 'embed-google-photos'),
                 esc_html__('add a shared Google Photos album, no Client ID or Client Secret needed. Paste the album link in the gallery and click Save & Sync. Album photos stay on Google Photos, so they use no space on your server.', 'embed-google-photos'),
                 esc_url(admin_url('post-new.php?post_type=' . $this->post_type)),
                 esc_html__('Add an album', 'embed-google-photos'),

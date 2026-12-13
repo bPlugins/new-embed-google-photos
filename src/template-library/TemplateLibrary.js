@@ -40,8 +40,6 @@ const Library = () => {
 		types={['patterns']}
 		perPage={9}
 
-		pricingUrl='https://bplugins.com/products/embed-google-photos/pricing/'
-
 		ajaxActionMain='bpgpb_templates_main'
 		ajaxActionTemplates='bpgpb_templates'
 		ajaxActionImport='bpgpb_template_import'

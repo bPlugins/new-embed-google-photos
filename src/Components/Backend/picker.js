@@ -2,6 +2,8 @@
 // All Google calls happen server-side (the token stays on the server); this
 // only talks to our own admin-ajax handlers.
 
+import { __ } from '@wordpress/i18n';
+
 const ajax = (action, data = {}) =>
 	new Promise((resolve, reject) => {
 		wp.ajax.post(action, data).done(resolve).fail(reject);
@@ -34,7 +36,7 @@ const wait = (ms, signal) =>
  * @return {Promise<Array>} Imported photos: [{ id, url, thumb, width, height }].
  */
 export async function runPicker(nonce, onStatus = () => {}, { signal } = {}) {
-	onStatus('Creating a Google Photos session…');
+	onStatus(__('Creating a Google Photos session…', 'embed-google-photos'));
 	const session = await ajax('bpgpb_create_picker_session', { nonce });
 
 	const {
@@ -45,12 +47,12 @@ export async function runPicker(nonce, onStatus = () => {}, { signal } = {}) {
 	} = session || {};
 
 	if (!pickerUri || !sessionId) {
-		throw new Error('Could not start a Google Photos session.');
+		throw new Error(__('Could not start a Google Photos session.', 'embed-google-photos'));
 	}
 
 	const popup = window.open(pickerUri, 'bpgpbPicker', 'width=1024,height=768');
 
-	onStatus('Waiting for you to pick photos in Google Photos…');
+	onStatus(__('Waiting for you to pick photos in Google Photos…', 'embed-google-photos'));
 	const startedAt = Date.now();
 	// Poll roughly once a second (never faster than Google's suggested interval).
 	const interval = Math.max(1000, Math.min(pollIntervalMs, 2000));
@@ -106,7 +108,7 @@ export async function runPicker(nonce, onStatus = () => {}, { signal } = {}) {
 		return [];
 	}
 
-	onStatus('Importing photos into your Media Library…');
+	onStatus(__('Importing photos into your Media Library…', 'embed-google-photos'));
 	const result = await ajax('bpgpb_import_picked_photos', { nonce, sessionId });
 
 	return result && result.photos ? result.photos : [];

@@ -45,7 +45,7 @@ function bpgpb_uninstall_cleanup() {
 }
 
 if (is_multisite()) {
-    $bpgpb_site_ids = get_sites(['fields' => 'ids']);
+    $bpgpb_site_ids = get_sites(['fields' => 'ids', 'number' => 0]);
     foreach ($bpgpb_site_ids as $bpgpb_site_id) {
         switch_to_blog($bpgpb_site_id);
         bpgpb_uninstall_cleanup();

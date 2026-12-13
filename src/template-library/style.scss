@@ -4,3 +4,10 @@
 	--bpl-template-primary-color-rgb: 47, 90, 174;
 	--bpl-template-primary-dark-color: #23448a;
 }
+
+// The free grid's Import is a real button (src/template-library/free/Templates.js); it looks like the shared link.
+.bPlTemplatesModal .templateFooter button.templateImportBtn {
+	border: 0;
+	font-family: inherit;
+	line-height: inherit;
+}

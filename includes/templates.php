@@ -120,7 +120,7 @@ class Bpgpb_Templates
         ], self::API . '/blocks'));
     }
 
-    // Templates made with the separate Pro plugin: listed after the free ones with their thumbnail only, never imported here.
+    // Templates made with the separate Pro plugin; they are never listed, counted or imported here.
     private static function is_pro_template($item)
     {
         return isset($item->category) && is_array($item->category) && in_array('pro', $item->category, true);
@@ -181,7 +181,7 @@ class Bpgpb_Templates
         $pageNumber = max(1, absint(wp_unslash($_POST['pageNumber'] ?? 1)));
         $perPage = min(100, max(1, absint(wp_unslash($_POST['perPage'] ?? 9))));
         $search = sanitize_text_field(wp_unslash($_POST['search'] ?? ''));
-        // Fetch every match and page it here, free templates first: the modal's Free filter works on each page, so mixed pages came out half empty.
+        // Fetch every match and page it here, so Pro-plugin templates can be left out before paging.
         $body = self::get_json(add_query_arg([
             'type'     => $type,
             'start'    => 0,
@@ -197,37 +197,34 @@ class Bpgpb_Templates
             wp_send_json_error(self::unreachable());
         }
 
-        wp_send_json_success(self::free_first($body, $pageNumber, $perPage));
+        wp_send_json_success(self::free_only($body, $pageNumber, $perPage));
     }
 
     /**
-     * Free templates first, then the Pro plugin's. A Pro template is listed with its thumbnail only:
-     * its markup is not sent, and template_import() refuses it.
+     * Only the templates that work in this plugin; the Pro plugin's are left out before paging.
      * Titles arrive HTML-encoded ("&amp;"); the modal prints them as text.
      */
-    private static function free_first($body, $pageNumber, $perPage)
+    private static function free_only($body, $pageNumber, $perPage)
     {
         if (!$body || !isset($body->patterns) || !is_array($body->patterns)) {
             return $body;
         }
 
         $free = [];
-        $pro = [];
         foreach ($body->patterns as $item) {
+            if (self::is_pro_template($item)) {
+                continue;
+            }
+
             if (isset($item->title)) {
                 $item->title = html_entity_decode($item->title, ENT_QUOTES, 'UTF-8');
             }
 
-            if (self::is_pro_template($item)) {
-                $item->original_content = '';
-                $pro[] = $item;
-            } else {
-                $free[] = $item;
-            }
+            $free[] = $item;
         }
 
-        $body->count = count($body->patterns);
-        $body->patterns = array_slice(array_merge($free, $pro), ($pageNumber - 1) * $perPage, $perPage);
+        $body->count = count($free);
+        $body->patterns = array_slice($free, ($pageNumber - 1) * $perPage, $perPage);
 
         return $body;
     }
@@ -254,12 +251,8 @@ class Bpgpb_Templates
             }
         }
 
-        if (!$template) {
+        if (!$template || self::is_pro_template($template)) {
             wp_send_json_error(self::unreachable());
-        }
-
-        if (self::is_pro_template($template)) {
-            wp_send_json_error(__('This template is made with Gallery for Google Photos Pro, a separate plugin, and cannot be imported here.', 'embed-google-photos'));
         }
 
         $content = isset($template->original_content) && is_string($template->original_content) ? $template->original_content : '';
@@ -290,8 +283,12 @@ class Bpgpb_Templates
         }
 
         foreach ($body->patterns as $template) {
+            if (self::is_pro_template($template)) {
+                continue;
+            }
+
             $cats = isset($template->category) && is_array($template->category) ? $template->category : [];
-            $tier = self::is_pro_template($template) ? 'pro' : 'free';
+            $tier = 'free';
 
             $counts['all']++;
             $counts[$tier]++;

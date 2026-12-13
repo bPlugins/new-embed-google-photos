@@ -408,7 +408,13 @@ class Bpgpb_Google_Photos_API
             require_once ABSPATH . 'wp-admin/includes/image.php';
         }
 
-        $response = wp_remote_get($download_url, [
+        // The access token is sent only to Google's own media host over HTTPS, never to an address the API response could point elsewhere.
+        $host = (string) wp_parse_url($download_url, PHP_URL_HOST);
+        if ('https' !== wp_parse_url($download_url, PHP_URL_SCHEME) || !preg_match('/(^|\.)googleusercontent\.com$/', $host)) {
+            return 0;
+        }
+
+        $response = wp_safe_remote_get($download_url, [
             'user-agent' => self::user_agent(),
             'timeout' => $timeout,
             'headers' => ['Authorization' => 'Bearer ' . $access_token],

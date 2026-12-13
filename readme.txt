@@ -177,10 +177,11 @@ Please report security bugs found in the source code of the Gallery for Google P
 = 1.5.0 - 12 December, 2026 =
 * Changed: The lightbox is now PeekBox (MIT license), replacing Fancybox.
 * Changed: Shared album photos always load from Google; the unused Media Library copy code was removed.
-* Changed: The Template Library contacts the bPlugins template server only after an administrator clicks Connect. It lists free templates first; templates made with the Pro plugin are marked as Pro, show only their picture and cannot be imported here.
+* Changed: The Template Library contacts the bPlugins template server only after an administrator clicks Connect, and lists only templates that work in this plugin.
 * Changed: Each user keeps their own favorite templates.
 * Changed: The Help & Demos page address now ends in page=bpgpb-help; old links and bookmarks to page=wp-google-photos still open it.
 * Changed: The shortcode is now [bpgpb_google_photos id=..]. The older [google_photos id=..] keeps working for galleries already embedded, unless another plugin uses that name.
+* Changed: The plugin's description, the editor's sidebar and the admin menu now say "Gallery for Google Photos".
 * Changed: The Pricing and Feature Comparison pages, and the dashboard's pictures, now ship with the plugin, so the dashboard sends no requests on its own.
 * Changed: The Demos page opens each demo on bplugins.com in a new tab, and the Welcome page shows no Pro panel.
 * Changed: Plyr's icons and blank video ship with the plugin instead of loading from cdn.plyr.io.
@@ -318,7 +319,7 @@ What it is and why it is used: The "Shared album link" option adds the photos of
 
 = bPlugins Template Library (templates.bplugins.com) =
 
-What it is and why it is used: The "Gallery Templates" button in the block editor shows ready-made gallery designs you can insert. The designs are stored on the bPlugins template server, so the list is fetched from there. Templates made with Gallery for Google Photos Pro, a separate plugin, are marked as Pro and listed after the free ones with their picture only; their "Get Access" link opens the Pro plugin's page on bplugins.com in a new tab, and they cannot be imported here.
+What it is and why it is used: The "Gallery Templates" button in the block editor shows ready-made gallery designs you can insert. The designs are stored on the bPlugins template server, so the list is fetched from there.
 
 * When: the library is off until a site administrator clicks "Connect" on the library's first screen. After that, it is contacted only while someone browses the library in the editor or clicks Import. "Disconnect" turns it off again, and deleting the plugin removes the choice.
 * What is sent: the plugin's name and version, the template type, category, page number, any search words you type, and the ID of a template you import. Requests are made by your server with the plugin's own User-Agent, so your site's address is not sent, and nothing about your posts, your users or your visitors is sent. The template thumbnails load in your browser from the bPlugins server.
@@ -370,7 +371,7 @@ This plugin bundles the following third-party JavaScript libraries.
 * **Source:** https://plyr.io/
 * **GitHub:** https://github.com/sampotts/plyr
 * **License:** MIT – https://github.com/sampotts/plyr/blob/master/LICENSE.md
-* **Purpose:** A simple, accessible HTML5 media player used to play gallery videos inside the lightbox. Its icon sprite and blank video ship in `assets/plyr/`, so nothing loads from cdn.plyr.io. The plugin only plays video files from your gallery with it; the YouTube, Vimeo and ads support inside Plyr's code (and the addresses that come with it) is never used.
+* **Purpose:** A simple, accessible HTML5 media player used to play gallery videos inside the lightbox. Its icon sprite and blank video ship in `assets/plyr/`, so nothing loads from cdn.plyr.io. The plugin only plays video files from your gallery with it. Plyr's code also contains addresses for its YouTube and Vimeo players (`youtube.com`, `youtube-nocookie.com`, `i.ytimg.com`, `vimeo.com`, `player.vimeo.com`), its YouTube title lookup (`noembed.com`) and its advertising add-ons (`imasdk.googleapis.com`, `go.aniview.com`), and its default asset address (`cdn.plyr.io`). The plugin never turns those parts on, so they are never contacted.
 
 = PeekBox 1.1.1 =
 * **Source / GitHub:** https://github.com/bPlugins/peekbox (docs: https://bplugins.github.io/peekbox/)
@@ -393,4 +394,5 @@ This plugin bundles the following third-party JavaScript libraries.
 * **Source / GitHub:** https://github.com/bPlugins/bpl-tools
 * **License:** GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
 * **Purpose:** Shared utility library providing admin dashboard components and common Gutenberg editor controls.
+* **Changed here:** the Template Library's sidebar and template grid are built from `src/template-library/free/`, copies of bpl-tools' `TemplateLibrary/Components/Sidebar.js` and `Templates.js` without the Free/Pro filter and the pricing link, because this plugin lists only templates it can import.
 * **External Services:** None on its own. The dashboard pages built with it show data and pictures that ship with this plugin; see "Plugin dashboard links" under External Services.
