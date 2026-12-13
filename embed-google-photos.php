@@ -9,7 +9,7 @@
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.txt
  * Text Domain: embed-google-photos
- * Requires at least: 6.5
+ * Requires at least: 6.6
  * Requires PHP: 7.4
  */
 

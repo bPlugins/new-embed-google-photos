@@ -41,7 +41,7 @@ env:
   INSTALL_COMMAND: if [ -f package-lock.json ]; then npm ci; else npm install; fi   # run in the plugin folder before the build
   BUILD_COMMAND: npm run zip           # build + i18n (wp-cli) + embed-google-photos.zip; must leave the release zip at ZIP_FILE
   ZIP_FILE: ''                         # relative to the plugin folder; default <slug>.zip
-  BPL_TOOLS_REF: 'ea94a1f9dfd0280557a178f4ee613d663de06062'   # bpl-tools v2.3.0, the tag the readme's Source Code section names
+  BPL_TOOLS_REF: 'v2.3.0'   # bpl-tools v2.3.0, as in .bpl-tools-ref and the readme's Source Code section (same as b-slider)
   PLUGIN_CHECK_STRICT: 'true'          # warnings fail Plugin Check too
   CHECK_LINKS: 'true'                  # readme links that return 404 fail
   PR_LINT: all                         # pull requests: lint every line (all), or only the changed lines (changed)

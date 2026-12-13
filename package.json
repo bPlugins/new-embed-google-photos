@@ -18,16 +18,17 @@
 	"author": "bPlugins",
 	"license": "GPL-3.0-or-later",
 	"dependencies": {
-		"immer": "^10.0.3",
+		"immer": "^11.2.14",
 		"peekbox": "github:bPlugins/peekbox#v1.1.1",
 		"plyr": "^3.8.5",
 		"react-router-dom": "^7.18.7",
-		"swiper": "^11.2.10"
+		"swiper": "^14.5.0"
 	},
 	"devDependencies": {
+		"@eslint/js": "^10.0.1",
 		"@wordpress/babel-plugin-makepot": "^7.3.0",
-		"@wordpress/scripts": "^27.9.0",
-		"eslint-webpack-plugin": "^4.2.0",
+		"@wordpress/scripts": "^35.0.0",
+		"eslint-webpack-plugin": "^6.0.0",
 		"postcss": "^8.5.35",
 		"string-replace-loader": "^3.3.0"
 	}

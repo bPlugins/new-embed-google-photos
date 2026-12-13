@@ -2,7 +2,7 @@
 Contributors: bplugins, abuhayat, btechnologies
 Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, photos, google photos, gallery, album
-Requires at least: 6.5
+Requires at least: 6.6
 Tested up to: 7.2
 Stable tag: 1.5.0
 Requires PHP: 7.4
@@ -185,7 +185,8 @@ Please report security bugs found in the source code of the Gallery for Google P
 * Fixed: Activating the Pro plugin while this plugin is active now hands over cleanly.
 * Fixed: The block's styles no longer change the rest of the page, and the shared editor styles stay inside the plugin's own controls.
 * Changed: The Google connection and adding photos are shown only to administrators, who are the only users allowed to use them.
-* Updated: Plyr 3.8.5 and React Router 7.18.7. Removed unused code and the Axios library.
+* Updated: Plyr 3.8.5, React Router 7.18.7, Swiper 14.5.0 (fixes a prototype pollution advisory in Swiper 11) and Immer 11.2.14. Removed unused code and the Axios library.
+* Changed: Requires WordPress 6.6 or later (the editor and gallery scripts use WordPress's React JSX runtime).
 * Updated: Requires PHP 7.4. External services are documented in the readme.
 
 = 1.3.3 - 2 December, 2026 =
@@ -274,7 +275,7 @@ The JavaScript and CSS in `build/` are compiled from the `src/` folder, which sh
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
 3. In the `embed-google-photos` folder, run `npm install --legacy-peer-deps`, then `npm run build`.
 
-The build uses [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) (webpack). The release contains every file the build writes.
+The build uses [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) 35 (webpack) and needs Node.js 20.19 or later. The release contains every file the build writes.
 
 * **Shared components that `src` imports:** [bpl-tools v2.3.0](https://github.com/bPlugins/bpl-tools/tree/v2.3.0)
 
@@ -355,7 +356,7 @@ Terms & privacy: https://schema.org/docs/terms.html
 
 This plugin bundles the following third-party JavaScript libraries.
 
-= Swiper 11.2.10 =
+= Swiper 14.5.0 =
 * **Source:** https://swiperjs.com/
 * **GitHub:** https://github.com/nolimits4web/swiper
 * **License:** MIT – https://github.com/nolimits4web/swiper/blob/master/LICENSE
@@ -372,7 +373,7 @@ This plugin bundles the following third-party JavaScript libraries.
 * **License:** MIT – https://github.com/bPlugins/peekbox/blob/main/LICENSE
 * **Purpose:** The lightbox that opens photos and videos in a full-screen viewer. It loads nothing from other sites. The plugin gives it only gallery photos and video players, so its YouTube, Vimeo and Google Maps embed addresses are taken out of the bundle when it is built.
 
-= Immer 10.2.0 =
+= Immer 11.2.14 =
 * **Source:** https://immerjs.github.io/immer/
 * **GitHub:** https://github.com/immerjs/immer
 * **License:** MIT – https://github.com/immerjs/immer/blob/main/LICENSE

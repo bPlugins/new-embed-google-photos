@@ -28,7 +28,7 @@ const ClipBoard = ({ shortcode }) => {
         document.body.appendChild(textarea);
         textarea.focus();
         textarea.select();
-        let ok = false;
+        let ok;
         try {
             ok = document.execCommand('copy');
         } catch (err) {

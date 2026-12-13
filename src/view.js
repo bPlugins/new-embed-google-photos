@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			return;
 		}
 
-		let attributes = {};
+		let attributes;
 		try {
 			attributes = JSON.parse(block.dataset.attributes);
 		} catch (e) {
