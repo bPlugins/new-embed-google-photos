@@ -27,7 +27,7 @@ const Edit = (props) => {
 		postType: select('core/editor')?.getCurrentPostType(),
 	}), []);
 	const isGalleryCPT = 'bpgpb_gallery' === postType;
-	const shortcode = `[google_photos id=${postId}]`;
+	const shortcode = `[bpgpb_google_photos id=${postId}]`;
 
 	// Persist a stable id so the frontend wrapper + lightbox grouping work.
 	useEffect(() => {

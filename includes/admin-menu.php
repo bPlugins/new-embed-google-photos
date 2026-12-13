@@ -13,13 +13,19 @@ if (!class_exists('bpgpb_Admin_Menu')) {
 
         private $page_hook = '';
 
+        // Help & Demos page slug.
+        const PAGE_SLUG = 'bpgpb-help';
+
+        const POST_TYPE = 'bpgpb_gallery';
+
         // Off unless an administrator turns it on: uninstalling then removes the plugin's settings and Google credentials.
         const DELETE_DATA_OPTION = 'bpgpb_delete_data';
 
         public function __construct() {
             add_action('admin_enqueue_scripts', [$this, 'adminEnqueueScripts']);
             add_action('admin_menu', [$this, 'adminMenu']);
-            add_action('admin_init', [$this, 'redirectOldMenuSlugs']);
+            // On admin_menu, not admin_init: WordPress 7.2+ stops an unregistered page slug with a 404 before admin_init runs.
+            add_action('admin_menu', [$this, 'redirectOldMenuSlugs'], 999);
             add_action('admin_init', [$this, 'registerSettings']);
         }
 
@@ -67,12 +73,14 @@ if (!class_exists('bpgpb_Admin_Menu')) {
             $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
             if (is_admin() && $page) {
                 global $pagenow;
-                if ($pagenow === 'admin.php' && in_array($page, ['wp-google-photos', 'wp-google-photos-pro', 'wp-google-photos-account'], true)) {
-                    wp_safe_redirect(admin_url('edit.php?post_type=bpgpb_gallery&page=wp-google-photos'));
+                $help = admin_url('edit.php?post_type=' . self::POST_TYPE . '&page=' . self::PAGE_SLUG);
+                if ($pagenow === 'admin.php' && in_array($page, ['wp-google-photos', 'wp-google-photos-pro', 'wp-google-photos-account', self::PAGE_SLUG], true)) {
+                    wp_safe_redirect($help);
                     exit;
                 }
-                if ($pagenow === 'edit.php' && $page === 'bpgpb-dashboard') {
-                    wp_safe_redirect(admin_url('edit.php?post_type=bpgpb_gallery&page=wp-google-photos'));
+                // Help & Demos was registered as wp-google-photos (and bpgpb-dashboard before that); old bookmarks and links land on the new page.
+                if ($pagenow === 'edit.php' && in_array($page, ['wp-google-photos', 'bpgpb-dashboard'], true)) {
+                    wp_safe_redirect($help);
                     exit;
                 }
             }
@@ -111,7 +119,7 @@ if (!class_exists('bpgpb_Admin_Menu')) {
                 __('Help & Demos', 'embed-google-photos'),
                 __('Help & Demos', 'embed-google-photos'),
                 'manage_options',
-                'wp-google-photos',
+                self::PAGE_SLUG,
                 [$this, 'dashboardPage']
             );
 

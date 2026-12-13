@@ -58,7 +58,7 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 **Editor**
 
 - Gallery templates in the editor toolbar (the library connects to the bPlugins template server only after an administrator clicks Connect; see External Services).
-- Drag to reorder photos, JSON import/export of a gallery's settings, a shortcode ([google_photos id=..]) and a help dashboard.
+- Drag to reorder photos, JSON import/export of a gallery's settings, a shortcode ([bpgpb_google_photos id=..]) and a help dashboard.
 
 = Gallery for Google Photos Pro =
 
@@ -71,7 +71,7 @@ https://www.youtube.com/watch?v=ufKMktJm1ho
 1. Install and activate the plugin.
 2. Add the **Gallery for Google Photos** block to a post or page.
 3. Paste a shared album link and click **Save & Sync**, or add your Google Client ID and Client Secret in the block's Authorization sidebar and click **Select from Google Photos**. The [Google Authorization guide](https://bplugins.com/docs/embed-google-photos/getting-started/#google-authorization) explains the one-time Google Cloud setup.
-4. Choose a layout and settings, then publish. To use the gallery elsewhere, create it under **Google Photos > Add New Gallery** and copy its shortcode.
+4. Choose a layout and settings, then publish. To use the gallery elsewhere, create it under **Gallery for Google Photos > Add New Gallery** and copy its shortcode.
 
 Feedback and feature requests: [support@bplugins.com](mailto:support@bplugins.com).
 
@@ -121,7 +121,7 @@ Yes, in the free version. Paste the album's share link into the block and click 
 
 = Can I use it outside the Gutenberg editor? =
 
-Yes. Every gallery generates a shortcode [google_photos id=..] that works in the Classic Editor, page builders, widget areas, and template files.
+Yes. Every gallery generates a shortcode [bpgpb_google_photos id=..] that works in the Classic Editor, page builders, widget areas, and template files. Galleries you embedded earlier with [google_photos id=..] keep working.
 
 = Does it work with any WordPress theme? =
 
@@ -145,7 +145,7 @@ If your Google Cloud OAuth app is set to "Testing" mode, Google automatically ex
 
 = What happens to my data when I delete the plugin? =
 
-Nothing is deleted unless you turn on **Delete data on uninstall** under **Google Photos > Settings**. With it on, deleting the plugin removes its settings and your saved Google credentials. Your galleries and the photos in your Media Library are never deleted. While Gallery for Google Photos Pro is installed, nothing is deleted, because Pro uses the same settings.
+Nothing is deleted unless you turn on **Delete data on uninstall** under **Gallery for Google Photos > Settings**. With it on, deleting the plugin removes its settings and your saved Google credentials. Your galleries and the photos in your Media Library are never deleted. While Gallery for Google Photos Pro is installed, nothing is deleted, because Pro uses the same settings.
 
 = Where can I get support? =
 
@@ -177,13 +177,16 @@ Please report security bugs found in the source code of the Gallery for Google P
 = 1.5.0 - 12 December, 2026 =
 * Changed: The lightbox is now PeekBox (MIT license), replacing Fancybox.
 * Changed: Shared album photos always load from Google; the unused Media Library copy code was removed.
-* Changed: The Template Library contacts the bPlugins template server only after an administrator clicks Connect, and lists only templates that work in this plugin.
+* Changed: The Template Library contacts the bPlugins template server only after an administrator clicks Connect. It lists free templates first; templates made with the Pro plugin are marked as Pro, show only their picture and cannot be imported here.
+* Changed: Each user keeps their own favorite templates.
+* Changed: The Help & Demos page address now ends in page=bpgpb-help; old links and bookmarks to page=wp-google-photos still open it.
+* Changed: The shortcode is now [bpgpb_google_photos id=..]. The older [google_photos id=..] keeps working for galleries already embedded, unless another plugin uses that name.
 * Changed: The Pricing and Feature Comparison pages, and the dashboard's pictures, now ship with the plugin, so the dashboard sends no requests on its own.
 * Changed: The Demos page opens each demo on bplugins.com in a new tab, and the Welcome page shows no Pro panel.
 * Changed: Plyr's icons and blank video ship with the plugin instead of loading from cdn.plyr.io.
 * Removed: The Freemius Lite SDK, the seasonal sale page and notices, and the unused Font Awesome files.
 * Fixed: Gallery posts are no longer locked to a single block in the editor.
-* Changed: Uninstalling keeps your settings and Google credentials unless you turn on "Delete data on uninstall" (Google Photos > Settings), and never deletes anything while the Pro plugin is installed.
+* Changed: Uninstalling keeps your settings and Google credentials unless you turn on "Delete data on uninstall" (Gallery for Google Photos > Settings), and never deletes anything while the Pro plugin is installed.
 * Changed: The block sidebar names the Pro plugin's features in one plain line instead of Pro panels.
 * Fixed: Activating the Pro plugin while this plugin is active now hands over cleanly.
 * Fixed: The block's styles no longer change the rest of the page, and the shared editor styles stay inside the plugin's own controls.
@@ -315,7 +318,7 @@ What it is and why it is used: The "Shared album link" option adds the photos of
 
 = bPlugins Template Library (templates.bplugins.com) =
 
-What it is and why it is used: The "Gallery Templates" button in the block editor shows ready-made gallery designs you can insert. The designs are stored on the bPlugins template server, so the list is fetched from there.
+What it is and why it is used: The "Gallery Templates" button in the block editor shows ready-made gallery designs you can insert. The designs are stored on the bPlugins template server, so the list is fetched from there. Templates made with Gallery for Google Photos Pro, a separate plugin, are marked as Pro and listed after the free ones with their picture only; their "Get Access" link opens the Pro plugin's page on bplugins.com in a new tab, and they cannot be imported here.
 
 * When: the library is off until a site administrator clicks "Connect" on the library's first screen. After that, it is contacted only while someone browses the library in the editor or clicks Import. "Disconnect" turns it off again, and deleting the plugin removes the choice.
 * What is sent: the plugin's name and version, the template type, category, page number, any search words you type, and the ID of a template you import. Requests are made by your server with the plugin's own User-Agent, so your site's address is not sent, and nothing about your posts, your users or your visitors is sent. The template thumbnails load in your browser from the bPlugins server.
@@ -324,7 +327,7 @@ What it is and why it is used: The "Gallery Templates" button in the block edito
 
 = Plugin dashboard links (bPlugins, YouTube, Freemius checkout) =
 
-Used only on the plugin's own dashboard page (Google Photos > Help & Demos) and the editor's help links, while an administrator has them open. Nothing is loaded on your site's front end.
+Used only on the plugin's own dashboard page (Gallery for Google Photos > Help & Demos) and the editor's help links, while an administrator has them open. Nothing is loaded on your site's front end.
 
 * No request is sent on its own: the dashboard's pictures, and the plans, prices and features on the Pricing and Feature Comparison pages, all ship with the plugin.
 * A site is contacted only when you click a link to it: the documentation and the demos on bplugins.com, and tutorial videos on youtube.com, each opening in a new tab. The tutorial video on the Welcome page shows a picture that ships with the plugin; clicking it opens the video on youtube.com. Like any web page you open, this tells that site your IP address and browser. Nothing about your posts, your users or your visitors is sent.

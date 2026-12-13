@@ -79,7 +79,7 @@ How to connect the plugin using your own Google credentials and test the new pho
 ## 4. Connect the plugin
 
 1. In wp-admin, edit any post/page and add the **Gallery For Google Photos** block.
-2. Open the block editor's **options menu (⋮) → Google Photos Block** sidebar (or click the "Open authorization" button on the block).
+2. Open the block editor's **options menu (⋮) → Gallery for Google Photos** sidebar (or click the "Open authorization" button on the block).
 3. In the **Authorization** panel, paste your **Client ID**, **Client Secret**, and **Refresh Token**.
 4. Click **Save Information**.
 

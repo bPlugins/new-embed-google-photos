@@ -25,6 +25,9 @@ class Bpgpb_Templates
     // The plugin's settings array; the library's connection is its `template_consent` key.
     const OPTIONS_KEY = 'bpgpb_options';
 
+    // Each user's favorites live in their own user meta; earlier versions kept one shared list in an option.
+    const FAVORITES_META = 'bpgpb_favorite_templates';
+
     const FAVORITES_OPTION = 'bpgpbFavoritesTemplates';
 
     public function __construct()
@@ -117,7 +120,7 @@ class Bpgpb_Templates
         ], self::API . '/blocks'));
     }
 
-    // Templates made with the separate Pro plugin; they are never listed, counted or imported here.
+    // Templates made with the separate Pro plugin: listed after the free ones with their thumbnail only, never imported here.
     private static function is_pro_template($item)
     {
         return isset($item->category) && is_array($item->category) && in_array('pro', $item->category, true);
@@ -178,7 +181,7 @@ class Bpgpb_Templates
         $pageNumber = max(1, absint(wp_unslash($_POST['pageNumber'] ?? 1)));
         $perPage = min(100, max(1, absint(wp_unslash($_POST['perPage'] ?? 9))));
         $search = sanitize_text_field(wp_unslash($_POST['search'] ?? ''));
-        // Fetch every match and page it here, so Pro-plugin templates can be left out before paging.
+        // Fetch every match and page it here, free templates first: the modal's Free filter works on each page, so mixed pages came out half empty.
         $body = self::get_json(add_query_arg([
             'type'     => $type,
             'start'    => 0,
@@ -194,27 +197,39 @@ class Bpgpb_Templates
             wp_send_json_error(self::unreachable());
         }
 
-        if ($body && isset($body->patterns) && is_array($body->patterns)) {
-            $items = [];
-            foreach ($body->patterns as $item) {
-                // Templates made for the separate Pro plugin are not listed here at all.
-                if (self::is_pro_template($item)) {
-                    continue;
-                }
+        wp_send_json_success(self::free_first($body, $pageNumber, $perPage));
+    }
 
-                // Titles arrive HTML-encoded ("&amp;"); the modal prints them as text.
-                if (isset($item->title)) {
-                    $item->title = html_entity_decode($item->title, ENT_QUOTES, 'UTF-8');
-                }
-
-                $items[] = $item;
-            }
-
-            $body->count = count($items);
-            $body->patterns = array_slice($items, ($pageNumber - 1) * $perPage, $perPage);
+    /**
+     * Free templates first, then the Pro plugin's. A Pro template is listed with its thumbnail only:
+     * its markup is not sent, and template_import() refuses it.
+     * Titles arrive HTML-encoded ("&amp;"); the modal prints them as text.
+     */
+    private static function free_first($body, $pageNumber, $perPage)
+    {
+        if (!$body || !isset($body->patterns) || !is_array($body->patterns)) {
+            return $body;
         }
 
-        wp_send_json_success($body);
+        $free = [];
+        $pro = [];
+        foreach ($body->patterns as $item) {
+            if (isset($item->title)) {
+                $item->title = html_entity_decode($item->title, ENT_QUOTES, 'UTF-8');
+            }
+
+            if (self::is_pro_template($item)) {
+                $item->original_content = '';
+                $pro[] = $item;
+            } else {
+                $free[] = $item;
+            }
+        }
+
+        $body->count = count($body->patterns);
+        $body->patterns = array_slice(array_merge($free, $pro), ($pageNumber - 1) * $perPage, $perPage);
+
+        return $body;
     }
 
     // Only the template's ID comes from the request; its markup is read from the template server here.
@@ -239,8 +254,12 @@ class Bpgpb_Templates
             }
         }
 
-        if (!$template || self::is_pro_template($template)) {
+        if (!$template) {
             wp_send_json_error(self::unreachable());
+        }
+
+        if (self::is_pro_template($template)) {
+            wp_send_json_error(__('This template is made with Gallery for Google Photos Pro, a separate plugin, and cannot be imported here.', 'embed-google-photos'));
         }
 
         $content = isset($template->original_content) && is_string($template->original_content) ? $template->original_content : '';
@@ -271,12 +290,8 @@ class Bpgpb_Templates
         }
 
         foreach ($body->patterns as $template) {
-            if (self::is_pro_template($template)) {
-                continue;
-            }
-
             $cats = isset($template->category) && is_array($template->category) ? $template->category : [];
-            $tier = 'free';
+            $tier = self::is_pro_template($template) ? 'pro' : 'free';
 
             $counts['all']++;
             $counts[$tier]++;
@@ -298,10 +313,12 @@ class Bpgpb_Templates
         wp_send_json_success($counts);
     }
 
-    // The option name is fixed here, never built from the request's prefix.
+    // Each user's own favorites, in their user meta, so one editor cannot change another's. The meta key is fixed here, never built from the request's prefix.
     public function template_favorites()
     {
         self::guard(check_ajax_referer(self::NONCE, '_wpnonce', false));
+
+        $userId = get_current_user_id();
 
         if (isset($_POST['favorites'])) {
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON string; every decoded value is cast through absint() below.
@@ -312,10 +329,17 @@ class Bpgpb_Templates
                 'pages'    => array_values(array_filter(array_unique(array_map('absint', (array) ($raw['pages'] ?? []))))),
             ];
 
-            update_option(self::FAVORITES_OPTION, $favorites, false);
+            update_user_meta($userId, self::FAVORITES_META, $favorites);
         }
 
-        wp_send_json_success(get_option(self::FAVORITES_OPTION, ['patterns' => [], 'pages' => []]));
+        $favorites = get_user_meta($userId, self::FAVORITES_META, true);
+
+        // Until a user saves their own, they see the shared list that earlier versions kept in an option.
+        if (!is_array($favorites)) {
+            $favorites = get_option(self::FAVORITES_OPTION, ['patterns' => [], 'pages' => []]);
+        }
+
+        wp_send_json_success($favorites);
     }
 }
 

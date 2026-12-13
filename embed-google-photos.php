@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Gallery for Google Photos – share your albums right on your site
- * Description: Embed stunning Google Photos galleries directly into your WordPress site with the Google Photos Block plugin.
+ * Description: Embed stunning Google Photos galleries directly into your WordPress site with Gallery for Google Photos.
  * Version: 1.5.0
  * Plugin URI: https://bplugins.com/products/embed-google-photos/
  * Author: bPlugins
@@ -82,7 +82,7 @@ class bpgpb_Embed_Google_Photos {
     public function pluginActionLinks($links) {
         $dashboard = sprintf(
             '<a href="%s">%s</a>',
-            esc_url(admin_url('edit.php?post_type=bpgpb_gallery&page=wp-google-photos')),
+            esc_url(admin_url('edit.php?post_type=bpgpb_gallery&page=bpgpb-help')),
             esc_html__('Dashboard', 'embed-google-photos')
         );
 

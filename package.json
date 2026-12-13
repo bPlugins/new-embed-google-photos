@@ -1,7 +1,7 @@
 {
 	"name": "embed-google-photos",
 	"version": "1.5.0",
-	"description": "Embed stunning Google Photos galleries directly into your WordPress site with the Google Photos Block plugin.",
+	"description": "Embed stunning Google Photos galleries directly into your WordPress site with Gallery for Google Photos.",
 	"main": "index.js",
 	"scripts": {
 		"lint": "eslint src",

@@ -139,10 +139,10 @@ const RenderPlugin = () => {
 	return (
 		<>
 			<PluginSidebarMoreMenuItem target="bpgpb-google-photos">
-				{__('Google Photos Block', 'embed-google-photos')}
+				{__('Gallery for Google Photos', 'embed-google-photos')}
 			</PluginSidebarMoreMenuItem>
 
-			<PluginSidebar className="bPlPluginSidebar" name="bpgpb-google-photos" title={__('Google Photos', 'embed-google-photos')}>
+			<PluginSidebar className="bPlPluginSidebar" name="bpgpb-google-photos" title={__('Gallery for Google Photos', 'embed-google-photos')}>
 				<PanelBody className="bPlPanelBody bpgpbPanelBody" title={__('Authorization', 'embed-google-photos')} initialOpen={true}>
 					<div className="bpgpbAuthorization">
 						<div className="bpgpb-auth-head">
