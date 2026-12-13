@@ -97,7 +97,7 @@ Feedback and feature requests: [support@bplugins.com](mailto:support@bplugins.co
 
 = How do I get my Google Client ID, Client Secret and Refresh Token? =
 
-It is a one-time setup in the Google Cloud Console: create a project, enable the Photos Picker API, create an OAuth client, then generate a refresh token. The [Google Authorization guide](https://bplugins.com/docs/embed-google-photos/getting-started/#google-authorization) walks through every step with screenshots. You can also open it any time from the block's Authorization sidebar or the **Help** tab on the Google Photos screens.
+It is a one-time setup in the Google Cloud Console: create a project, enable the Photos Picker API, create an OAuth client, then generate a refresh token. The [Google Authorization guide](https://bplugins.com/docs/embed-google-photos/getting-started/#google-authorization) walks through every step with screenshots. You can also open it any time from the block's Authorization sidebar or the **Help** tab on the Gallery for Google Photos screens.
 
 = Is Gallery for Google Photos free? =
 
@@ -105,7 +105,7 @@ Yes, Gallery for Google Photos is a free Gutenberg block plugin. The free versio
 
 = What does the Pro version add? =
 
-Gallery for Google Photos Pro is a separate plugin. It adds Justified, Mosaic and Timeline layouts, design presets, more carousel effects, lightbox EXIF display, album auto-sync, live event mode, several albums per gallery, client picks, download as ZIP, gallery expiry, advanced search, analytics, media cleanup, password protection, right-click protection, watermarks, WebP conversion, per-image links and a frontend filter bar. This plugin works fully without it.
+Gallery for Google Photos Pro is a separate plugin. It adds Justified, Mosaic and Timeline layouts, design presets, more carousel effects, lightbox EXIF display, album auto-sync, live event mode, several albums per gallery, client picks, download as ZIP, gallery expiry, analytics, media cleanup, password protection, right-click protection, watermarks, WebP conversion, per-image links and a frontend filter bar. This plugin works fully without it.
 
 = Do my Google credentials stay on my server? =
 
@@ -161,16 +161,9 @@ Please report security bugs found in the source code of the Gallery for Google P
 1. Gallery block settings in the editor sidebar.
 2. Connect Google Photos in the Authorization sidebar, then pick photos or sync a shared album.
 3. Gallery Templates: import a ready-made design in one click.
-4. Layout panel: Grid, Masonry, Carousel and Stories (Justified, Mosaic and Timeline in Pro).
+4. Layout panel: Grid, Masonry, Carousel and Memories (Stories).
 5. Search Bar settings: voice search, autocomplete, highlighted matches and year chips.
-6. Lightbox settings: captions, thumbnails, download, share buttons and slideshow (EXIF in Pro).
-7. Design Presets: a finished look in one click (Pro).
-8. Album Auto-Sync: keep a gallery in sync with a shared Google Photos album (Pro).
-9. Client Picks: see the photos your clients selected (Pro).
-10. Gallery Analytics: views and lightbox opens for every gallery (Pro).
-11. Media Cleanup: storage per gallery and cleanup of orphaned photos (Pro).
-12. Protection: right-click lock, gallery password and expiry date (Pro).
-
+6. Lightbox settings: captions, thumbnails, download, share buttons and slideshow.
 
 == Changelog ==
 
@@ -291,14 +284,15 @@ This plugin connects to the following external services. Each one is contacted o
 
 = Google Photos (Google OAuth 2.0 + Google Photos Picker API) =
 
-What it is and why it is used: This plugin is a Google Photos gallery. To let you pick photos and videos from your own Google Photos account and display them on your site, it connects to Google's APIs on your server. This connection only happens after you enter your own Google API credentials (Client ID, Client Secret, Refresh Token) in the plugin settings and use the "Select Photos" flow; it is required for the plugin to function.
+What it is and why it is used: This plugin is a Google Photos gallery. To let you pick photos and videos from your own Google Photos account and display them on your site, it connects to Google's APIs on your server. This connection only happens after you enter your own Google API credentials (Client ID, Client Secret, Refresh Token) in the plugin settings (see "When it happens" below); it is required for picking photos from your account.
 
 Which endpoints are contacted and what data is sent:
 
 * https://oauth2.googleapis.com/token — your Client ID, Client Secret and Refresh Token are sent to exchange them for a short-lived access token.
-* https://photospicker.googleapis.com/v1 — the access token is sent (as a Bearer token) to create a picker session, check its status, and list the media items you selected. The selected photos/videos are then downloaded to your own WordPress Media Library.
+* https://photospicker.googleapis.com/v1 — the access token is sent (as a Bearer token) to create a picker session, check its status, and list the media items you selected.
+* https://*.googleusercontent.com — the access token is sent (as a Bearer token) to download each photo or video you selected, from the address the Picker API gives for it, into your own WordPress Media Library. The token is sent only to this Google host, over HTTPS.
 
-When it happens: only in wp-admin, triggered by an authenticated administrator connecting an account or clicking "Select from Google Photos". This connection is made by your server, never by your visitors' browsers, and the OAuth credentials and tokens never reach the front end.
+When it happens: only in wp-admin, and only for an administrator: when they connect an account, when they click "Select from Google Photos", and, while an account is connected, when they open a gallery block in the editor (the server then renews the short-lived access token from oauth2.googleapis.com, at most once an hour). Editors who are not administrators never trigger it. This connection is made by your server, never by your visitors' browsers, and the OAuth credentials and tokens never reach the front end.
 
 Your credentials and tokens are stored only on your own server (in your WordPress database) and are sent only to Google. This plugin does not transmit them to bPlugins or any other third party.
 

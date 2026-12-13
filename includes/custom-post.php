@@ -159,7 +159,7 @@ if (!class_exists('bpgpb_Custom_Post_Type')) {
          * [bpgpb_google_photos id=X] (or the older [google_photos id=X]) — render gallery post X's block.
          */
         public function onAddShortcode($atts) {
-            $atts    = shortcode_atts(['id' => 0], $atts, 'google_photos');
+            $atts    = shortcode_atts(['id' => 0], $atts, 'bpgpb_google_photos');
             $post_id = absint($atts['id']);
             if (!$post_id) {
                 return '';
