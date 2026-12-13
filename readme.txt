@@ -167,26 +167,19 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 == Changelog ==
 
-= 1.5.0 - 12 December, 2026 =
-* Changed: The lightbox is now PeekBox (MIT license), replacing Fancybox.
-* Changed: Shared album photos always load from Google; the unused Media Library copy code was removed.
-* Changed: The Template Library contacts the bPlugins template server only after an administrator clicks Connect, and lists only templates that work in this plugin.
-* Changed: Each user keeps their own favorite templates.
-* Changed: The Help & Demos page address now ends in page=bpgpb-help; old links and bookmarks to page=wp-google-photos still open it.
-* Changed: The plugin's description, the editor's sidebar and the admin menu now say "Gallery for Google Photos".
-* Changed: The Pricing and Feature Comparison pages, and the dashboard's pictures, now ship with the plugin, so the dashboard sends no requests on its own.
-* Changed: The Demos page opens each demo on bplugins.com in a new tab, and the Welcome page shows no Pro panel.
-* Changed: Plyr's icons and blank video ship with the plugin instead of loading from cdn.plyr.io.
-* Removed: The Freemius Lite SDK, the seasonal sale page and notices, and the unused Font Awesome files.
-* Fixed: Gallery posts are no longer locked to a single block in the editor.
-* Changed: Uninstalling keeps your settings and Google credentials unless you turn on "Delete data on uninstall" (Gallery for Google Photos > Settings), and never deletes anything while the Pro plugin is installed.
-* Changed: The block sidebar names the Pro plugin's features in one plain line instead of Pro panels.
-* Changed: Activating the Pro plugin no longer deactivates this plugin; both stay active and only Pro runs.
-* Fixed: The block's styles no longer change the rest of the page, and the shared editor styles stay inside the plugin's own controls.
-* Changed: The Google connection and adding photos are shown only to administrators, who are the only users allowed to use them.
-* Updated: Plyr 3.8.5, React Router 7.18.7, Swiper 14.5.0 (fixes a prototype pollution advisory in Swiper 11) and Immer 11.2.14. Removed unused code and the Axios library.
-* Changed: Requires WordPress 6.6 or later (the editor and gallery scripts use WordPress's React JSX runtime).
-* Updated: Requires PHP 7.4. External services are documented in the readme.
+= 1.5.0 - 13 December, 2026 =
+* New: PeekBox lightbox, replacing Fancybox.
+* New: Favorite templates are saved per user.
+* Improved: The free plugin stays active alongside the Pro plugin.
+* Improved: The Template Library connects to the template server only after an administrator clicks Connect.
+* Improved: Only administrators can connect a Google account and add photos.
+* Improved: Settings are kept on uninstall unless "Delete data on uninstall" is turned on.
+* Improved: Renamed to "Gallery for Google Photos" in the admin menu and editor.
+* Fixed: Block styles no longer affect the rest of the page.
+* Fixed: Gallery posts are no longer locked to a single block.
+* Updated: Swiper 14.5.0 (security fix), Immer 11.2.14, Plyr 3.8.5, React Router 7.18.7.
+* Removed: Freemius SDK, seasonal sale notices, Font Awesome, Axios and unused code.
+* Requires: WordPress 6.6 or later, PHP 7.4 or later.
 
 = 1.3.3 - 2 December, 2026 =
 * Admin page updates.
