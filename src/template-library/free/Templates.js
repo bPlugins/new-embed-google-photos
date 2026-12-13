@@ -3,7 +3,7 @@
  *
  * A copy of bpl-tools v2.3.0 TemplateLibrary/Components/Templates.js (GPL-2.0-or-later) without the
  * access filter and the link to a pricing page. The server sends only templates that work in this
- * plugin (includes/templates.php). webpack.config.js puts it in place of the shared one.
+ * plugin (includes/templates.php). Used by free/Modal.js.
  */
 
 import { useState } from 'react';

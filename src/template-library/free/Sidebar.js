@@ -2,8 +2,7 @@
  * The Template Library's sidebar for this free plugin: search, categories and the connection line.
  *
  * A copy of bpl-tools v2.3.0 TemplateLibrary/Components/Sidebar.js (GPL-2.0-or-later) without the
- * All / Free / Pro filter: every template listed here can be imported. webpack.config.js puts it in
- * place of the shared one.
+ * All / Free / Pro filter: every template listed here can be imported. Used by free/Modal.js.
  */
 
 import { useMemo } from 'react';
@@ -21,7 +20,7 @@ const Sidebar = ({
 	type,
 	category,
 	setCategory,
-	accessCounts,
+	counts,
 	setPageNumber,
 	setSearch,
 	sidebarOpen,
@@ -40,8 +39,8 @@ const Sidebar = ({
 	const { 'patterns-category': patternsCats = [], 'pages-category': pagesCats = [] } = main || {};
 	const cats = 'pages' === type ? pagesCats : patternsCats;
 
-	const ac = accessCounts;
-	const contentCats = (cats || []).filter((c) => 'free' !== c.name && 'pro' !== c.name);
+	const ac = counts;
+	const contentCats = cats || [];
 	const taxTotal = contentCats.reduce((sum, cat) => sum + (cat.count ?? 0), 0);
 
 	const allCount = ac ? ac.all : taxTotal;

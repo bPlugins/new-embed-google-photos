@@ -1,7 +1,8 @@
 import { __ } from '@wordpress/i18n';
 import { useState, useRef, useLayoutEffect } from '@wordpress/element';
 
-import BPLTemplateLibrary from '../../../bpl-tools/TemplateLibrary';
+// This plugin's free-only copy of the bpl-tools library (see free/TemplateLibrary.js).
+import BPLTemplateLibrary from './free/TemplateLibrary';
 
 import { blockIcon } from '../utils/icons';
 

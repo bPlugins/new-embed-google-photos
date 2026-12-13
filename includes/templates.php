@@ -126,6 +126,14 @@ class Bpgpb_Templates
         return isset($item->category) && is_array($item->category) && in_array('pro', $item->category, true);
     }
 
+    // A template's categories without the server's free / pro tier label.
+    private static function content_categories($item)
+    {
+        $cats = isset($item->category) && is_array($item->category) ? $item->category : [];
+
+        return array_values(array_diff($cats, ['free', 'pro']));
+    }
+
     // Category list, limited to the categories this plugin's templates use.
     public function templates_main()
     {
@@ -145,7 +153,7 @@ class Bpgpb_Templates
             $mine = $this->plugin_categories($type);
 
             $body->{$typeFilter} = array_values(array_filter($body->{$typeFilter}, function ($cat) use ($mine) {
-                return isset($cat->name) && 'pro' !== $cat->name && in_array($cat->name, $mine, true);
+                return isset($cat->name) && in_array($cat->name, $mine, true);
             }));
         }
 
@@ -163,8 +171,8 @@ class Bpgpb_Templates
         $categories = [];
 
         foreach ($body->patterns as $pattern) {
-            if (isset($pattern->category) && is_array($pattern->category)) {
-                $categories = array_merge($categories, $pattern->category);
+            if (!self::is_pro_template($pattern)) {
+                $categories = array_merge($categories, self::content_categories($pattern));
             }
         }
 
@@ -220,6 +228,8 @@ class Bpgpb_Templates
                 $item->title = html_entity_decode($item->title, ENT_QUOTES, 'UTF-8');
             }
 
+            $item->category = self::content_categories($item);
+
             $free[] = $item;
         }
 
@@ -270,7 +280,7 @@ class Bpgpb_Templates
         self::require_consent();
 
         $type = self::type(sanitize_text_field(wp_unslash($_POST['type'] ?? 'patterns')));
-        $counts = ['all' => 0, 'free' => 0, 'pro' => 0, 'categories' => []];
+        $counts = ['all' => 0, 'categories' => []];
 
         $body = self::all_templates($type, 'ID,category');
 
@@ -287,23 +297,14 @@ class Bpgpb_Templates
                 continue;
             }
 
-            $cats = isset($template->category) && is_array($template->category) ? $template->category : [];
-            $tier = 'free';
-
             $counts['all']++;
-            $counts[$tier]++;
 
-            foreach ($cats as $cat) {
-                if ('free' === $cat || 'pro' === $cat) {
-                    continue;
-                }
-
+            foreach (self::content_categories($template) as $cat) {
                 if (!isset($counts['categories'][$cat])) {
-                    $counts['categories'][$cat] = ['total' => 0, 'free' => 0, 'pro' => 0];
+                    $counts['categories'][$cat] = ['total' => 0];
                 }
 
                 $counts['categories'][$cat]['total']++;
-                $counts['categories'][$cat][$tier]++;
             }
         }
 

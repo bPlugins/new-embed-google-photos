@@ -18,9 +18,10 @@ extra_source() {
 	guard includes/templates.php 'foreach \(\$body->patterns as \$item\) \{\s*if \(self::is_pro_template\(\$item\)\) \{\s*continue;' "the Template Library lists Pro templates again (TRL-1, TRL-3)"
 	guard includes/templates.php 'if \(!\$template \|\| self::is_pro_template\(\$template\)\) \{\s*wp_send_json_error\(self::unreachable\(\)\);' "a Pro template can be imported, or gets its own message, again (TRL-1)"
 	guard includes/templates.php 'foreach \(\$body->patterns as \$template\) \{\s*if \(self::is_pro_template\(\$template\)\) \{\s*continue;' "the Template Library counts Pro templates again (TRL-1)"
-	# TRL-4 (2026-12-13): the free-only sidebar and grid replace bpl-tools' ones in the build.
-	guard webpack.config.js 'new NormalModuleReplacementPlugin\(/\^\\\.\\/\(Sidebar\|Templates\)\$/' "webpack no longer swaps in the free-only Template Library sidebar and grid (TRL-4)"
-	report error trl-4 "Pro filter or pricing link in the free Template Library (TRL-4)" 'sidebarAccess|toPricing|pricingUrl|Get Access' 'src/template-library/*'
+	# TRL-4 (2026-12-13): the Template Library is this plugin's free-only copy (src/template-library/free/), not bpl-tools' shared one.
+	guard src/template-library/TemplateLibrary.js "import BPLTemplateLibrary from './free/TemplateLibrary';" "the Template Library is built from bpl-tools' shared component again, with its Free/Pro access state (TRL-4)"
+	guard webpack.config.js 'templateProBadge' "webpack no longer strips the Pro badge styles from template-library.css (TRL-4)"
+	report error trl-4 "Pro filter or pricing link in the free Template Library (TRL-4)" 'sidebarAccess|toPricing|pricingUrl|Get Access|setAccess|accessCounts|templateProBadge' 'src/template-library/*'
 	# Google (wp.org closure, 1.5.0): only administrators use the connection; requests do not send the site address.
 	guard includes/google-api.php "private function verify_admin_request\(\)\s*\{\s*if \(!current_user_can\('manage_options'\)\)" "the Google endpoints are open to non-administrators again (1.5.0)"
 	guard includes/templates.php "'user-agent' => 'GalleryForGooglePhotos/'" "template requests use WordPress's User-Agent, which carries the site address, again (1.5.0)"
@@ -46,7 +47,7 @@ extra_source() {
 # Checks on the built plugin.
 extra_build() {
 	# TRL-4: the built Template Library has no Pro filter, pricing link or Pro styles.
-	report error trl-4 "Pro filter or pricing link in the built Template Library (TRL-4)" 'sidebarAccess|toPricing|pricingUrl|Get Access|canImport' 'build/template-library.js' 'build/template-library.css'
+	report error trl-4 "Pro filter or pricing link in the built Template Library (TRL-4)" 'sidebarAccess|toPricing|pricingUrl|Get Access|canImport|setAccess|accessCounts|templateProBadge' 'build/template-library.js' 'build/template-library.css'
 	# 2026-12-13: Plyr's and PeekBox's unused CDN, YouTube, Vimeo, Maps and ad addresses stay out of the bundles (webpack.config.js).
 	report error remote-media "an unused Plyr or PeekBox address is back in the bundle (see webpack.config.js)" 'cdn\.plyr\.io|i\.ytimg\.com|youtube-nocookie\.com|player\.vimeo\.com|google\.com/maps|noembed\.com|imasdk\.googleapis\.com|go\.aniview\.com' 'build/*.js'
 }
