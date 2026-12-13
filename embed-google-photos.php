@@ -25,24 +25,12 @@ if (function_exists('bpgpb_fs')) {
 /**
  * Pro calls bpgpb_fs()->set_basename() when it is activated while this plugin is
  * active (and skips its own code in that request). This stand-in answers that call
- * by deactivating this plugin, so the two never load together. It does nothing else.
+ * and does nothing: both plugins stay active, and from the next request Pro loads
+ * first, so this plugin stands aside (above) and only Pro runs.
  */
 if (!class_exists('Bpgpb_Pro_Handover')) {
     final class Bpgpb_Pro_Handover {
-        private $file;
-
-        public function __construct($file) {
-            $this->file = $file;
-        }
-
-        public function set_basename($is_premium, $file) {
-            if (!$is_premium || plugin_basename($file) === plugin_basename($this->file)) {
-                return;
-            }
-            if (!function_exists('deactivate_plugins')) {
-                require_once ABSPATH . 'wp-admin/includes/plugin.php';
-            }
-            deactivate_plugins(plugin_basename($this->file), true);
+        public function set_basename($is_premium = true, $file = '') {
         }
     }
 }
@@ -51,7 +39,7 @@ if (!function_exists('bpgpb_fs')) {
     function bpgpb_fs() {
         static $handover = null;
         if (null === $handover) {
-            $handover = new Bpgpb_Pro_Handover(__FILE__);
+            $handover = new Bpgpb_Pro_Handover();
         }
         return $handover;
     }
