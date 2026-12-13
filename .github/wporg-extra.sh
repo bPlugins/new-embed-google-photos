@@ -27,9 +27,8 @@ extra_source() {
 	guard includes/templates.php "'user-agent' => 'GalleryForGooglePhotos/'" "template requests use WordPress's User-Agent, which carries the site address, again (1.5.0)"
 	# 2026-12-13: the Google access token goes only to Google's media host over HTTPS.
 	guard includes/google-api.php 'preg_match\(./\(\^\|\\\.\)googleusercontent\\\.com\$/., \$host\)' "photo downloads no longer check the host before sending the access token"
-	# STD-7 (2026-12-13): prefixed shortcode and filter; the old tag is only an alias that never takes another plugin's.
-	guard includes/custom-post.php "add_shortcode\('bpgpb_google_photos'" "the prefixed shortcode is gone (STD-7)"
-	guard includes/custom-post.php "if \(!shortcode_exists\('google_photos'\)\) \{" "the google_photos alias can replace another plugin's shortcode again (STD-7)"
+	# Shortcode stays [google_photos] so galleries already embedded by existing users keep rendering (owner's decision, 2026-12-13); its filter stays prefixed.
+	guard includes/custom-post.php "add_shortcode\('google_photos'" "the [google_photos] shortcode is gone; existing embeds would stop rendering"
 	guard includes/custom-post.php "shortcode_atts\(\['id' => 0\], \\\$atts, 'bpgpb_google_photos'\)" "the shortcode filter is unprefixed again (STD-7)"
 	# Shortcode shows drafts, private and password-protected galleries only to those allowed.
 	guard includes/custom-post.php 'if \(post_password_required\(\$post\)\)' "the shortcode shows password-protected galleries again"

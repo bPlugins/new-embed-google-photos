@@ -58,7 +58,7 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 **Editor**
 
 - Gallery templates in the editor toolbar (the library connects to the bPlugins template server only after an administrator clicks Connect; see External Services).
-- Drag to reorder photos, JSON import/export of a gallery's settings, a shortcode ([bpgpb_google_photos id=..]) and a help dashboard.
+- Drag to reorder photos, JSON import/export of a gallery's settings, a shortcode ([google_photos id=..]) and a help dashboard.
 
 = Gallery for Google Photos Pro =
 
@@ -121,7 +121,7 @@ Yes, in the free version. Paste the album's share link into the block and click 
 
 = Can I use it outside the Gutenberg editor? =
 
-Yes. Every gallery generates a shortcode [bpgpb_google_photos id=..] that works in the Classic Editor, page builders, widget areas, and template files. Galleries you embedded earlier with [google_photos id=..] keep working.
+Yes. Every gallery generates a shortcode [google_photos id=..] that works in the Classic Editor, page builders, widget areas, and template files.
 
 = Does it work with any WordPress theme? =
 
@@ -173,7 +173,6 @@ Please report security bugs found in the source code of the Gallery for Google P
 * Changed: The Template Library contacts the bPlugins template server only after an administrator clicks Connect, and lists only templates that work in this plugin.
 * Changed: Each user keeps their own favorite templates.
 * Changed: The Help & Demos page address now ends in page=bpgpb-help; old links and bookmarks to page=wp-google-photos still open it.
-* Changed: The shortcode is now [bpgpb_google_photos id=..]. The older [google_photos id=..] keeps working for galleries already embedded, unless another plugin uses that name.
 * Changed: The plugin's description, the editor's sidebar and the admin menu now say "Gallery for Google Photos".
 * Changed: The Pricing and Feature Comparison pages, and the dashboard's pictures, now ship with the plugin, so the dashboard sends no requests on its own.
 * Changed: The Demos page opens each demo on bplugins.com in a new tab, and the Welcome page shows no Pro panel.
@@ -182,7 +181,7 @@ Please report security bugs found in the source code of the Gallery for Google P
 * Fixed: Gallery posts are no longer locked to a single block in the editor.
 * Changed: Uninstalling keeps your settings and Google credentials unless you turn on "Delete data on uninstall" (Gallery for Google Photos > Settings), and never deletes anything while the Pro plugin is installed.
 * Changed: The block sidebar names the Pro plugin's features in one plain line instead of Pro panels.
-* Fixed: Activating the Pro plugin while this plugin is active now hands over cleanly.
+* Changed: Activating the Pro plugin no longer deactivates this plugin; both stay active and only Pro runs.
 * Fixed: The block's styles no longer change the rest of the page, and the shared editor styles stay inside the plugin's own controls.
 * Changed: The Google connection and adding photos are shown only to administrators, who are the only users allowed to use them.
 * Updated: Plyr 3.8.5, React Router 7.18.7, Swiper 14.5.0 (fixes a prototype pollution advisory in Swiper 11) and Immer 11.2.14. Removed unused code and the Axios library.
@@ -269,7 +268,7 @@ New PeekBox lightbox, an opt-in Template Library, and a dashboard that sends no 
 You can find the source code, report bugs, and contribute to the development of this plugin on our GitHub repository:
 [**Gallery for Google Photos on GitHub**](https://github.com/bPlugins/new-embed-google-photos)
 
-The JavaScript and CSS in `build/` are compiled from the `src/` folder, which ships with the plugin. It is also on GitHub: [the source of this version](https://github.com/bPlugins/new-embed-google-photos/tree/v1.5.0/src). To build them yourself (Node.js 22 or newer):
+The JavaScript and CSS in `build/` are compiled from the `src/` folder of the GitHub repository; `src/` is not part of the plugin download. [The source of this version](https://github.com/bPlugins/new-embed-google-photos/tree/v1.5.0/src) is tagged `v1.5.0`. To build them yourself (Node.js 20.19 or newer):
 
 1. In an empty folder, clone [new-embed-google-photos](https://github.com/bPlugins/new-embed-google-photos) at tag `v1.5.0` into a folder named `embed-google-photos`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) at tag `v2.3.0` into a folder named `bpl-tools` next to it.
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
@@ -389,5 +388,5 @@ This plugin bundles the following third-party JavaScript libraries.
 * **Source / GitHub:** https://github.com/bPlugins/bpl-tools
 * **License:** GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
 * **Purpose:** Shared utility library providing admin dashboard components and common Gutenberg editor controls.
-* **Changed here:** the Template Library is built from `src/template-library/free/`: `TemplateLibrary.js`, `Modal.js`, `Sidebar.js` and `Templates.js` are copies of bpl-tools' `TemplateLibrary/index.js` and `TemplateLibrary/Components/Modal.js`, `Sidebar.js` and `Templates.js` without the Free/Pro access state and filter, the Pro badge and the pricing link, because this plugin lists only templates it can import. The build step `StripTemplateAccessCss` in `webpack.config.js` removes the matching styles (`.sidebarAccess`, `.toPricing`, `.is-pro`, `.templateProBadge`) from `build/template-library.css`.
+* **Changed here:** the Template Library is built from `src/template-library/free/` (in the GitHub source): `TemplateLibrary.js`, `Modal.js`, `Sidebar.js` and `Templates.js` are copies of bpl-tools' `TemplateLibrary/index.js` and `TemplateLibrary/Components/Modal.js`, `Sidebar.js` and `Templates.js` without the Free/Pro access state and filter, the Pro badge and the pricing link, because this plugin lists only templates it can import. The build step `StripTemplateAccessCss` in `webpack.config.js` removes the matching styles (`.sidebarAccess`, `.toPricing`, `.is-pro`, `.templateProBadge`) from `build/template-library.css`.
 * **External Services:** None on its own. The dashboard pages built with it show data and pictures that ship with this plugin; see "Plugin dashboard links" under External Services.

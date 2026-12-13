@@ -124,7 +124,7 @@ export const welcomeInfo = (adminUrl) => ({
                     {
                         num: 3,
                         title: 'Paste anywhere',
-                        body: 'Paste the shortcode (e.g. <code>[bpgpb_google_photos id=123]</code>) into any post, page, widget or Shortcode block.',
+                        body: 'Paste the shortcode (e.g. <code>[google_photos id=123]</code>) into any post, page, widget or Shortcode block.',
                     },
                 ],
             },
@@ -142,7 +142,7 @@ export const welcomeInfo = (adminUrl) => ({
                     {
                         num: 2,
                         title: 'Copy the shortcode',
-                        body: 'In <strong>Gallery for Google Photos &rsaquo; All Galleries</strong>, copy the shortcode (e.g. <code>[bpgpb_google_photos id=123]</code>) from the <strong>ShortCode</strong> column.',
+                        body: 'In <strong>Gallery for Google Photos &rsaquo; All Galleries</strong>, copy the shortcode (e.g. <code>[google_photos id=123]</code>) from the <strong>ShortCode</strong> column.',
                         link: { url: `${adminUrl}edit.php?post_type=bpgpb_gallery`, label: 'All Galleries' },
                     },
                     {
@@ -171,7 +171,7 @@ export const welcomeInfo = (adminUrl) => ({
                     {
                         num: 3,
                         title: 'Render via do_shortcode',
-                        body: 'Add <code>&lt;?php echo do_shortcode(\'[bpgpb_google_photos id=123]\'); ?&gt;</code> (replace <em>123</em> with your gallery ID) to render it on the front end.',
+                        body: 'Add <code>&lt;?php echo do_shortcode(\'[google_photos id=123]\'); ?&gt;</code> (replace <em>123</em> with your gallery ID) to render it on the front end.',
                     },
                 ],
             },
