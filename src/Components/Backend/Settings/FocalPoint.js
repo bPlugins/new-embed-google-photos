@@ -78,7 +78,7 @@ const FocalPoint = ({ selectedPhotos = [], focalPoint = { x: 0.5, y: 0.5 }, cove
 	return (
 		<PanelBody title={__('Focal Point (Crop)', 'embed-google-photos')} initialOpen={false}>
 			<p className="bpgpb-alt-hint">
-				{__('Drag the point to choose which part of each image stays in view when it is cropped. This applies to cropping layouts — Grid and Mosaic with a fixed aspect ratio.', 'embed-google-photos')}
+				{__('Drag the point to choose which part of each image stays in view when it is cropped. This applies to layouts that crop to a fixed aspect ratio, such as Grid.', 'embed-google-photos')}
 			</p>
 			<p className="bpgpb-alt-hint">
 				{__('Each image only shifts along the axis where it is actually cropped: wide (landscape) photos move left/right, tall (portrait) photos move up/down, and photos that already match the chosen ratio will not move.', 'embed-google-photos')}
@@ -109,7 +109,7 @@ const FocalPoint = ({ selectedPhotos = [], focalPoint = { x: 0.5, y: 0.5 }, cove
 			)}
 
 			<ToggleControl
-				className="mt20"
+				className="bpgpb-mt20"
 				label={__('Fine-tune per image', 'embed-google-photos')}
 				help={__('Override the focal point for specific photos.', 'embed-google-photos')}
 				checked={perImage}
@@ -118,7 +118,7 @@ const FocalPoint = ({ selectedPhotos = [], focalPoint = { x: 0.5, y: 0.5 }, cove
 			/>
 
 			{perImage && (
-				<div className="bpgpb-focal-list mt10">
+				<div className="bpgpb-focal-list bpgpb-mt10">
 					{selectedPhotos.map((photo, index) => {
 						// Videos are letterboxed (object-fit: contain) — no crop effect.
 						if ('video' === photo.type) {

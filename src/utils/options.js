@@ -2,11 +2,6 @@ import { __ } from '@wordpress/i18n';
 
 import { verticalLineIcon, horizontalLineIcon } from './icons';
 
-export const layoutShowOpt = [
-	{ label: __('Photos', 'embed-google-photos'), value: 'photos' },
-	{ label: __('Album List', 'embed-google-photos'), value: 'albums' },
-]
-
 export const ratioOpt = [
 	{ label: __('16:9 - Landscape', 'embed-google-photos'), value: '16:9' },
 	{ label: __('4:3 - Horizontal', 'embed-google-photos'), value: '4:3' },
@@ -58,17 +53,6 @@ export const paginationOpt = [
 	{ label: __('Show All', 'embed-google-photos'), value: 'none' },
 	{ label: __('Load More', 'embed-google-photos'), value: 'load_more' },
 	{ label: __('Pagination', 'embed-google-photos'), value: 'pagination' }
-]
-
-export const favoriteOpt = [
-	{ label: __('All', 'embed-google-photos'), value: 'none' },
-	{ label: __('FAVORITES', 'embed-google-photos'), value: 'favorites' },
-]
-
-export const photosOpt = [
-	{ label: __('All Photos', 'embed-google-photos'), value: 'photos' },
-	{ label: __('Albums', 'embed-google-photos'), value: 'albums' },
-	{ label: __('Favorites', 'embed-google-photos'), value: 'favorite' },
 ]
 
 export const layouts = [

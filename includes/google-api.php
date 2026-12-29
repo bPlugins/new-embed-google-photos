@@ -11,8 +11,6 @@ if (!defined('ABSPATH')) {exit;}
  * and the block renders those local images. All handlers are admin-only — the
  * OAuth token never reaches the browser.
  */
-if (!class_exists('Bpgpb_Google_Photos_API')) {
-
 class Bpgpb_Google_Photos_API
 {
     const PICKER_BASE = 'https://photospicker.googleapis.com/v1';
@@ -66,10 +64,33 @@ class Bpgpb_Google_Photos_API
     {
         // Nonce + capability already verified in verify_admin_request() by the caller.
         $session_id = isset($_POST['sessionId']) ? sanitize_text_field(wp_unslash($_POST['sessionId'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-        if (!preg_match('/^[A-Za-z0-9_-]{1,256}$/', $session_id)) {
+        if (!self::is_session_id($session_id)) {
             wp_send_json_error('missing_session');
         }
         return $session_id;
+    }
+
+    private static function is_session_id($session_id)
+    {
+        return is_string($session_id) && 1 === preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $session_id);
+    }
+
+    /** The picker address from Google's answer. The editor opens it in a window, so only Google Photos over HTTPS is accepted. */
+    private static function clean_picker_uri($uri)
+    {
+        return is_string($uri) && 0 === strpos($uri, 'https://photos.google.com/') ? esc_url_raw($uri, ['https']) : '';
+    }
+
+    /** A date from Google's answer: ISO 8601 (2026-12-24T10:20:30.123Z), otherwise empty. */
+    private static function clean_date($date)
+    {
+        return is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/D', $date) ? $date : '';
+    }
+
+    /** A value from Google's answer that should be text. */
+    private static function text($values, $key)
+    {
+        return is_array($values) && isset($values[$key]) && is_string($values[$key]) ? $values[$key] : '';
     }
 
     /** Get a fresh, valid access token from the server-side stored credentials. */
@@ -108,7 +129,7 @@ class Bpgpb_Google_Photos_API
         if ($disconnect) {
             delete_option('bpgpb_auth_info');
             delete_option('bpgpb-google-photos');
-            delete_transient('bpgpb_expireTime');
+            Bpgpb_Google_Photos::forget_state();
             wp_send_json_success(['connected' => false]);
         }
 
@@ -150,24 +171,26 @@ class Bpgpb_Google_Photos_API
             self::fail_request('token', $response->get_error_message());
         }
 
-        $token = json_decode(wp_remote_retrieve_body($response), true);
+        $answer = json_decode(wp_remote_retrieve_body($response), true);
+        $token  = Bpgpb_Google_Photos::clean_token($answer);
 
         // Verify the credentials actually work before saving them, so the editor
         // can show a clear message instead of silently storing bad values.
-        if (empty($token['access_token'])) {
+        if (!$token) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
-                error_log('bpgpb token rejected: ' . wp_json_encode(isset($token['error']) ? $token['error'] : '')); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+                error_log('bpgpb token rejected: ' . wp_json_encode(isset($answer['error']) ? $answer['error'] : '')); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
             }
             wp_send_json_error(__('Invalid credentials. Please re-check your Client ID, Client Secret and Refresh Token.', 'embed-google-photos'));
         }
 
-        $token['refresh_token'] = $refresh_token;
-
         // autoload => false: secrets are only needed during admin actions, so keep
         // them out of the options loaded on every front-end request.
         update_option('bpgpb_auth_info', $data, false);
-        update_option('bpgpb-google-photos', wp_json_encode($token), false);
-        set_transient('bpgpb_expireTime', 3500, 3500);
+        update_option('bpgpb-google-photos', wp_json_encode([
+            'access_token'  => $token['access_token'],
+            'refresh_token' => $refresh_token,
+        ]), false);
+        Bpgpb_Google_Photos::mark_fresh($token['expires_in']);
 
         // Return ONLY the connection status — never echo the credentials back.
         wp_send_json_success(['connected' => true]);
@@ -215,7 +238,10 @@ class Bpgpb_Google_Photos_API
         $code = wp_remote_retrieve_response_code($response);
         $body = json_decode(wp_remote_retrieve_body($response), true);
 
-        if (200 !== (int) $code || empty($body['pickerUri'])) {
+        $picker_uri = self::clean_picker_uri(isset($body['pickerUri']) ? $body['pickerUri'] : '');
+        $session_id = isset($body['id']) && self::is_session_id($body['id']) ? $body['id'] : '';
+
+        if (200 !== (int) $code || !$picker_uri || !$session_id) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
                 error_log('bpgpb create_picker_session failed: ' . wp_json_encode(['status' => $code, 'body' => $body])); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
             }
@@ -229,8 +255,8 @@ class Bpgpb_Google_Photos_API
         }
 
         wp_send_json_success([
-            'sessionId'      => isset($body['id']) ? $body['id'] : '',
-            'pickerUri'      => $body['pickerUri'],
+            'sessionId'      => $session_id,
+            'pickerUri'      => $picker_uri,
             'pollIntervalMs' => $poll_seconds * 1000,
             'timeoutMs'      => 5 * 60 * 1000,
         ]);
@@ -296,10 +322,10 @@ class Bpgpb_Google_Photos_API
             }
 
             $body = json_decode(wp_remote_retrieve_body($response), true);
-            if (!empty($body['mediaItems'])) {
+            if (!empty($body['mediaItems']) && is_array($body['mediaItems'])) {
                 $items = array_merge($items, $body['mediaItems']);
             }
-            $page_token = isset($body['nextPageToken']) ? $body['nextPageToken'] : '';
+            $page_token = self::text($body, 'nextPageToken');
             // Safety ceiling so a runaway session can't loop forever; well above
             // any realistic single-gallery pick.
         } while ($page_token && count($items) < 2000);
@@ -307,20 +333,20 @@ class Bpgpb_Google_Photos_API
         // Download + sideload each picked item into the Media Library.
         $photos = [];
         foreach ($items as $item) {
-            $type       = isset($item['type']) ? $item['type'] : '';
-            $media_file = isset($item['mediaFile']) ? $item['mediaFile'] : [];
-            $base_url   = isset($media_file['baseUrl']) ? $media_file['baseUrl'] : '';
+            $type       = self::text($item, 'type');
+            $media_file = is_array($item) && isset($item['mediaFile']) ? $item['mediaFile'] : [];
+            $base_url   = self::text($media_file, 'baseUrl');
             if (!$base_url) {
                 continue;
             }
-            $filename  = isset($media_file['filename']) ? $media_file['filename'] : '';
-            $mime_type = isset($media_file['mimeType']) ? $media_file['mimeType'] : '';
+            $filename  = self::text($media_file, 'filename');
+            $mime_type = self::text($media_file, 'mimeType');
 
             // Caption data: title (from filename) + original creation date.
             // The Picker API exposes the creation time on the media item itself
             // (createTime), not inside mediaFileMetadata.
-            $created = isset($item['createTime']) ? $item['createTime'] : '';
-            $title   = pathinfo($filename, PATHINFO_FILENAME);
+            $created = self::clean_date(self::text($item, 'createTime'));
+            $title   = sanitize_text_field(pathinfo($filename, PATHINFO_FILENAME));
 
             if ('VIDEO' === $type) {
                 // Picker API: append "=dv" to download the actual video bytes,
@@ -481,5 +507,3 @@ class Bpgpb_Google_Photos_API
 }
 
 new Bpgpb_Google_Photos_API();
-
-}

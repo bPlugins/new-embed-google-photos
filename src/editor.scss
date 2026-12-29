@@ -961,3 +961,12 @@ $primaryColor: #4527a4;
 	font-size: 12px;
 	color: #757575;
 }
+
+// Spacing between this plugin's own controls.
+@each $prop, $prefix in (margin-top: mt, margin-bottom: mb) {
+	@each $value in (5, 10, 15, 20) {
+		.bpgpb-#{$prefix}#{$value} {
+			#{$prop}: #{$value}px !important;
+		}
+	}
+}

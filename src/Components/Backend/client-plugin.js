@@ -2,8 +2,8 @@ import { useEffect, useState, useRef } from 'react';
 import { __ } from '@wordpress/i18n';
 import { PanelBody, Button, Spinner, __experimentalInputControl as InputControl } from '@wordpress/components';
 import { registerPlugin } from '@wordpress/plugins';
-import { PluginSidebar, PluginSidebarMoreMenuItem } from '@wordpress/edit-post';
-import useWPAjax from '../../utils/useWPAjax';
+import { PluginSidebar, PluginSidebarMoreMenuItem } from '@wordpress/editor';
+import useWPAjax from '../../hooks/useWPAjax';
 import { blockIcon, googleIcon } from '../../utils/icons';
 import { authDocsUrl } from '../../admin/utils/data';
 
@@ -227,8 +227,8 @@ const RenderPlugin = () => {
 	);
 };
 
-// The Google connection saves site settings, so the sidebar is for administrators only.
-window.bpgpbCanConnect && registerPlugin('bpgpb-google-photos', {
+// Loaded for administrators only (enqueueSidebar in includes/plugin.php): the Google connection saves site settings.
+registerPlugin('bpgpb-google-photos', {
 	icon: blockIcon,
 	render: RenderPlugin,
 });

@@ -18,7 +18,7 @@
 	field-sizing: content;
 }
 
-.bpgpbFrontShortcode .tooltip {
+.bpgpbFrontShortcode .bpgpb-tooltip {
 	visibility: hidden;
 	width: 140px;
 	background-color: #555;
@@ -35,7 +35,7 @@
 	transition: opacity 0.3s;
 }
 
-.bpgpbFrontShortcode .tooltip::after {
+.bpgpbFrontShortcode .bpgpb-tooltip::after {
 	content: "";
 	position: absolute;
 	top: 100%;
@@ -46,7 +46,7 @@
 	border-color: #555 transparent transparent transparent;
 }
 
-.bpgpbFrontShortcode:hover .tooltip {
+.bpgpbFrontShortcode:hover .bpgpb-tooltip {
 	visibility: visible;
 	opacity: 1;
 }

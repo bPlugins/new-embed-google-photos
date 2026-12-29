@@ -1,7 +1,7 @@
 /**
  * The Template Library's modal for this free plugin: header tabs, the Connect step, sidebar, grid and Load More.
  *
- * A copy of bpl-tools v2.3.0 TemplateLibrary/Components/Modal.js (GPL-2.0-or-later) without the Free / Pro
+ * A copy of bpl-tools v3.1.2 TemplateLibrary/Components/Modal.js (GPL-2.0-or-later) without the Free / Pro
  * access filter: Load More compares with the category's total. It uses this plugin's free sidebar and grid.
  */
 

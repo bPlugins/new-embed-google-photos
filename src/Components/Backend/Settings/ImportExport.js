@@ -97,7 +97,7 @@ const ImportExport = ({ attributes, setAttributes }) => {
 			</p>
 
 			{notice && (
-				<Notice status={notice.type} isDismissible onRemove={() => setNotice(null)} className="mb10">
+				<Notice status={notice.type} isDismissible onRemove={() => setNotice(null)} className="bpgpb-mb10">
 					{notice.msg}
 				</Notice>
 			)}
@@ -119,7 +119,7 @@ const ImportExport = ({ attributes, setAttributes }) => {
 			<hr className="bpgpb-ie-sep" />
 
 			<TextareaControl
-				className="bpgpb-ie-textarea mt10"
+				className="bpgpb-ie-textarea bpgpb-mt10"
 				label={__('Import', 'embed-google-photos')}
 				placeholder={__('Paste gallery configuration JSON here…', 'embed-google-photos')}
 				value={importText}

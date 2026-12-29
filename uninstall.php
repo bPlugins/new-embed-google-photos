@@ -39,6 +39,7 @@ function bpgpb_uninstall_cleanup() {
     delete_option('bpgpb_activation_redirect');
     delete_option('bpgpb_delete_data');
     delete_transient('bpgpb_expireTime');
+    delete_transient('bpgpb_refresh_failed');
     delete_metadata('user', 0, 'bpgpb_whats_new_seen', '', true);
     // The Template Library's favorites: each user's own (the shared list earlier versions kept is the option above).
     delete_metadata('user', 0, 'bpgpb_favorite_templates', '', true);

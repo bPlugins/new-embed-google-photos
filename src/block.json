@@ -5,7 +5,7 @@
 	"title": "Embed Google Photos",
 	"description": "Embed stunning Google Photos galleries directly into your WordPress site with Gallery for Google Photos.",
 	"category": "widgets",
-	"version": "1.5.0",
+	"version": "1.5.1",
 	"keywords": [
 		"photos",
 		"gallery",
@@ -412,7 +412,6 @@
 	},
 	"example": {
 		"attributes": {
-			"preview": true,
 			"columns": {
 				"desktop": 1,
 				"tablet": 1,
@@ -422,7 +421,6 @@
 	},
 	"editorScript": [
 		"file:./index.js",
-		"wp-api",
 		"wp-api-request",
 		"wp-util"
 	],

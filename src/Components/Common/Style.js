@@ -1,5 +1,6 @@
 import { getBoxValue } from '../../../../bpl-tools/utils/functions';
 import { getBorderCSS, getTypoCSS } from '../../../../bpl-tools/utils/getCSS';
+import { withSafeColors } from '../../utils/safeColor';
 
 /**
  * Per-instance CSS for the gallery, rendered in BOTH the editor and the
@@ -12,7 +13,9 @@ import { getBorderCSS, getTypoCSS } from '../../../../bpl-tools/utils/getCSS';
  * @param {string} props.cId        Stable client id shared with the Gallery.
  */
 // Block attributes are untrusted: no value may end a declaration or rule, or pull in other CSS.
-const cleanCSSValue = (val) => String(val).replace(/@import|expression\s*\(/gi, '').replace(/[;{}<>\\]/g, '');
+// Colors are checked first (withSafeColors); no other setting may load a file either.
+const LOADS_FILE = /(?:url|src|image|image-set|cross-fade|element)\s*\(/i;
+const cleanCSSValue = (val) => LOADS_FILE.test(val) ? '' : String(val).replace(/@import|expression\s*\(/gi, '').replace(/[;{}<>\\]/g, '');
 const cleanCSSValues = (val) => {
 	if ('string' === typeof val) return cleanCSSValue(val);
 	if (Array.isArray(val)) return val.map(cleanCSSValues);
@@ -25,7 +28,7 @@ const cleanCSSValues = (val) => {
 const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 	// The photo list is not used here, so it isn't copied on every render.
 	const { selectedPhotos, ...styleAttributes } = rawAttributes || {}; // eslint-disable-line no-unused-vars
-	const attributes = cleanCSSValues(styleAttributes);
+	const attributes = cleanCSSValues(withSafeColors(styleAttributes));
 	const cId = String(rawCId ?? '').replace(/[^A-Za-z0-9_-]/g, '');
 	const {
 		imgBorder,

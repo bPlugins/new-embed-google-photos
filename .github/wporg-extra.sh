@@ -27,8 +27,9 @@ extra_source() {
 	guard includes/templates.php "'user-agent' => 'GalleryForGooglePhotos/'" "template requests use WordPress's User-Agent, which carries the site address, again (1.5.0)"
 	# 2026-12-13: the Google access token goes only to Google's media host over HTTPS.
 	guard includes/google-api.php 'preg_match\(./\(\^\|\\\.\)googleusercontent\\\.com\$/., \$host\)' "photo downloads no longer check the host before sending the access token"
-	# Shortcode stays [google_photos] so galleries already embedded by existing users keep rendering (owner's decision, 2026-12-13); its filter stays prefixed.
+	# [google_photos] stays registered so galleries already embedded keep rendering (owner's decision, 2026-12-13); [bpgpb_google_photos] is its prefixed twin (1.5.1).
 	guard includes/custom-post.php "add_shortcode\('google_photos'" "the [google_photos] shortcode is gone; existing embeds would stop rendering"
+	guard includes/custom-post.php "add_shortcode\('bpgpb_google_photos'" "the prefixed [bpgpb_google_photos] shortcode is gone (STD-7)"
 	guard includes/custom-post.php "shortcode_atts\(\['id' => 0\], \\\$atts, 'bpgpb_google_photos'\)" "the shortcode filter is unprefixed again (STD-7)"
 	# Shortcode shows drafts, private and password-protected galleries only to those allowed.
 	guard includes/custom-post.php 'if \(post_password_required\(\$post\)\)' "the shortcode shows password-protected galleries again"
@@ -36,9 +37,24 @@ extra_source() {
 	guard includes/admin-menu.php "const PAGE_SLUG = 'bpgpb-help';" "the Help & Demos page slug is unprefixed again (STD-8)"
 	guard includes/admin-menu.php "add_action\('admin_menu', \[\\\$this, 'redirectOldMenuSlugs'\], 999\);" "old Help & Demos links no longer redirect before WordPress 404s them (STD-8)"
 	# 2026-12-13 (bpl-wporg-ci first run): the Picker session ID is checked before it goes into a Google address.
-	guard includes/google-api.php 'if \(!preg_match\(./\^\[A-Za-z0-9_-\]\{1,256\}\$/., \$session_id\)\)' "the Picker session ID is no longer checked before it goes into the Google address"
+	guard includes/google-api.php 'if \(!self::is_session_id\(\$session_id\)\)' "the Picker session ID is no longer checked before it goes into the Google address"
+	guard includes/google-api.php 'preg_match\(./\^\[A-Za-z0-9_-\]\{1,256\}\$/D., \$session_id\)' "the Picker session ID may hold more than letters, digits, - and _ again"
 	# 2026-12-13: the Pro handover stand-in answers only set_basename(), with no licence-check method.
 	report error licence-check "can_use_premium_code() is back in the free plugin" 'can_use_premium_code' '*.php'
+	# 1.5.1: Pro declares the same classes; a class or function in the main file is declared before its early return, a fatal error with both active (STD-8).
+	report error main-file-class "a class or function is declared in the main plugin file; move it to includes/ (STD-8)" '^\s*(final\s+|abstract\s+)?(class|function)\s+\w' 'embed-google-photos.php'
+	# 1.5.1: array input, remote markup, Google's answers and colors.
+	guard includes/templates.php "is_string\(\\\$_POST\['favorites'\]\)" "array input crashes the favorites action again (SEC-2)"
+	guard includes/album-link.php "is_string\(\\\$_POST\['url'\]\)" "array input crashes the album action again (SEC-2)"
+	guard includes/templates.php 'self::clean_markup\(\$template->original_content' "imported template markup is no longer cleaned (SEC-9)"
+	guard includes/templates.php 'self::clean_markup\(\$item->original_content' "previewed template markup is no longer cleaned (SEC-9)"
+	guard includes/google-api.php 'self::clean_picker_uri\(' "the picker address from Google is no longer checked (SEC-15)"
+	guard includes/GooglePhotos.php 'set_transient\(self::FAILED_TRANSIENT' "a failed token renewal is retried on every block again (SVC-1)"
+	# WordPress.org review (2026-12-29): Google's token answer is validated and sanitized before it is stored.
+	guard includes/GooglePhotos.php "'access_token' => sanitize_text_field\(\\\$access_token\)" "Google's access token is stored without sanitizing again"
+	guard includes/GooglePhotos.php '\$new_token = self::clean_token\(' "the renewed Google token is stored unchecked again"
+	guard includes/google-api.php 'Bpgpb_Google_Photos::clean_token\(\$answer\)' "the first Google token is stored unchecked again"
+	guard src/Components/Common/Style.js 'withSafeColors\(styleAttributes\)' "block colors reach the CSS unchecked again (SEC-4)"
 	# Uninstall cleans every site of a network, not only the first 100.
 	guard uninstall.php "get_sites\(\['fields' => 'ids', 'number' => 0\]\)" "uninstall stops after 100 sites again"
 }
@@ -47,6 +63,9 @@ extra_source() {
 extra_build() {
 	# TRL-4: the built Template Library has no Pro filter, pricing link or Pro styles.
 	report error trl-4 "Pro filter or pricing link in the built Template Library (TRL-4)" 'sidebarAccess|toPricing|pricingUrl|Get Access|canImport|setAccess|accessCounts|templateProBadge' 'build/template-library.js' 'build/template-library.css'
+	# 1.5.1: no sale CSS or other plugins' icon color, and no wp-edit-post or wp-editor in the block's own script (Widgets screen).
+	report error unused-css "unused shared styles are back in the build (TRL-4, STD-7)" 'onSale|bPlNowEditing|bPlVideoModal|bPlBlockIcon' 'build/*.css'
+	report error widgets-editor "the block's script needs wp-editor or wp-edit-post again; the Widgets screen warns (STD-1)" "wp-edit(or|-post)'" 'build/index.asset.php'
 	# 2026-12-13: Plyr's and PeekBox's unused CDN, YouTube, Vimeo, Maps and ad addresses stay out of the bundles (webpack.config.js).
 	report error remote-media "an unused Plyr or PeekBox address is back in the bundle (see webpack.config.js)" 'cdn\.plyr\.io|i\.ytimg\.com|youtube-nocookie\.com|player\.vimeo\.com|google\.com/maps|noembed\.com|imasdk\.googleapis\.com|go\.aniview\.com' 'build/*.js'
 }

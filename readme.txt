@@ -4,7 +4,7 @@ Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, photos, google photos, gallery, album
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -159,13 +159,24 @@ Please report security bugs found in the source code of the Gallery for Google P
 == Screenshots ==
 
 1. Gallery block settings in the editor sidebar.
-2. Connect Google Photos in the Authorization sidebar, then pick photos or sync a shared album.
-3. Gallery Templates: import a ready-made design in one click.
-4. Layout panel: Grid, Masonry, Carousel and Memories (Stories).
-5. Search Bar settings: voice search, autocomplete, highlighted matches and year chips.
-6. Lightbox settings: captions, thumbnails, download, share buttons and slideshow.
+2. Connect Google Photos in the Authorization sidebar, then pick photos or add a shared album. (Auto-sync in this picture is a Pro feature. Shared album photos always stay on Google Photos in the free plugin.)
+3. Gallery Templates: import a ready-made design in one click. (The All / Free / Pro filter in this picture is in Pro.)
+4. Layout panel: Grid, Masonry, Carousel and Memories (Stories). (The Mosaic layout and Frontend Filter in this picture are Pro features.)
+5. Search Bar settings: voice search, autocomplete, highlighted matches and year chips. (Advanced Search in this picture is a Pro feature.)
+6. Lightbox settings: captions, thumbnails, download, share buttons and slideshow. (Show EXIF, Skin, Frontend Filter, Per-Image Links and Album Auto-Sync in this picture are Pro features.)
 
 == Changelog ==
+
+= 1.5.1 - 24 December, 2026 =
+* Security: Colors in block settings accept only colors, so a saved value can no longer load a file from another site.
+* Security: Answers from Google and the template server are checked before they are stored or shown.
+* Fixed: Malformed requests to the album and favorites actions return an error instead of stopping PHP.
+* Fixed: A failed Google token renewal waits five minutes before the next try.
+* Fixed: Notice and console error on the Widgets screen.
+* Fixed: Right-to-left sites load the right-to-left styles for galleries, the dashboard and the Template Library.
+* New: The shortcode also works as [bpgpb_google_photos]; [google_photos] keeps working.
+* Improved: Plain arrows instead of lock and crown icons on the dashboard's upgrade links; unused styles and code removed.
+* Updated: bpl-tools 3.1.2; the build contains one copy of Immer (11.2.26); React Router 7.18.8.
 
 = 1.5.0 - 13 December, 2026 =
 * New: PeekBox lightbox, replacing Fancybox.
@@ -253,6 +264,9 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 == Upgrade Notice ==
 
+= 1.5.1 =
+Security release: stricter checks on block colors, template content and Google's answers. Galleries look the same and need no changes.
+
 = 1.5.0 =
 New PeekBox lightbox, an opt-in Template Library, and a dashboard that sends no requests on its own. Plugin data is now kept on uninstall unless you turn on "Delete data on uninstall".
 
@@ -261,15 +275,15 @@ New PeekBox lightbox, an opt-in Template Library, and a dashboard that sends no 
 You can find the source code, report bugs, and contribute to the development of this plugin on our GitHub repository:
 [**Gallery for Google Photos on GitHub**](https://github.com/bPlugins/new-embed-google-photos)
 
-The JavaScript and CSS in `build/` are compiled from the `src/` folder of the GitHub repository; `src/` is not part of the plugin download. [The source of this version](https://github.com/bPlugins/new-embed-google-photos/tree/v1.5.0/src) is tagged `v1.5.0`. To build them yourself (Node.js 20.19 or newer):
+The JavaScript and CSS in `build/` are compiled from the `src/` folder, which is included in the plugin download and in the GitHub repository. [The source of this version](https://github.com/bPlugins/new-embed-google-photos/tree/v1.5.1/src) is tagged `v1.5.1`. Versions 1.0.0 to 1.0.9 were released before this repository was public. To build the files yourself (Node.js 20.19 or newer):
 
-1. In an empty folder, clone [new-embed-google-photos](https://github.com/bPlugins/new-embed-google-photos) at tag `v1.5.0` into a folder named `embed-google-photos`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) at tag `v2.3.0` into a folder named `bpl-tools` next to it.
+1. In an empty folder, clone [new-embed-google-photos](https://github.com/bPlugins/new-embed-google-photos) at tag `v1.5.1` into a folder named `embed-google-photos`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v3.1.2) at tag `v3.1.2` into a folder named `bpl-tools` next to it.
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
-3. In the `embed-google-photos` folder, run `npm install --legacy-peer-deps`, then `npm run build`.
+3. In the `embed-google-photos` folder, run `npm ci`, then `npm run build`. The versions of the bundled libraries come from its `package-lock.json`.
 
 The build uses [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) 35 (webpack) and needs Node.js 20.19 or later. The release contains every file the build writes.
 
-* **Shared components that `src` imports:** [bpl-tools v2.3.0](https://github.com/bPlugins/bpl-tools/tree/v2.3.0)
+* **Shared components that `src` imports:** [bpl-tools v3.1.2](https://github.com/bPlugins/bpl-tools/tree/v3.1.2)
 
 == External Services ==
 
@@ -285,7 +299,7 @@ Which endpoints are contacted and what data is sent:
 * `photospicker.googleapis.com/v1` — the access token is sent (as a Bearer token) to create a picker session, check its status, and list the media items you selected.
 * `*.googleusercontent.com` — the access token is sent (as a Bearer token) to download each photo or video you selected, from the address the Picker API gives for it, into your own WordPress Media Library. The token is sent only to this Google host, over HTTPS.
 
-When it happens: only in wp-admin, and only for an administrator: when they connect an account, when they click "Select from Google Photos", and, while an account is connected, when they open a gallery block in the editor (the server then renews the short-lived access token from oauth2.googleapis.com, at most once an hour). Editors who are not administrators never trigger it. This connection is made by your server, never by your visitors' browsers, and the OAuth credentials and tokens never reach the front end.
+When it happens: only in wp-admin, and only for an administrator: when they connect an account, when they click "Select from Google Photos", and, while an account is connected, when they open a gallery block in the editor (the server then renews the access token from oauth2.googleapis.com if the last one, valid for about an hour, is running out; after a failed renewal it waits five minutes before the next try). Editors who are not administrators never trigger it. This connection is made by your server, never by your visitors' browsers, and the OAuth credentials and tokens never reach the front end.
 
 Your credentials and tokens are stored only on your own server (in your WordPress database) and are sent only to Google. This plugin does not transmit them to bPlugins or any other third party.
 
@@ -308,8 +322,8 @@ What it is and why it is used: The "Shared album link" option adds the photos of
 
 What it is and why it is used: The "Gallery Templates" button in the block editor shows ready-made gallery designs you can insert. The designs are stored on the bPlugins template server, so the list is fetched from there.
 
-* When: the library is off until a site administrator clicks "Connect" on the library's first screen. After that, it is contacted only while someone browses the library in the editor or clicks Import. "Disconnect" turns it off again, and deleting the plugin removes the choice.
-* What is sent: the plugin's name and version, the template type, category, page number, any search words you type, and the ID of a template you import. Requests are made by your server with the plugin's own User-Agent, so your site's address is not sent, and nothing about your posts, your users or your visitors is sent. The template thumbnails load in your browser from the bPlugins server.
+* When: the library is off until a site administrator clicks "Connect" on the library's first screen. After that, it is contacted only while someone browses the library in the editor or clicks Import. "Disconnect" turns it off again, and deleting the plugin with "Delete data on uninstall" turned on removes the choice.
+* What is sent: the plugin's name and version, the template type, category, page number and any search words you type. Which templates you import or mark as favorites is not sent; favorites stay on your site. Requests are made by your server with the plugin's own User-Agent, so your site's address is not sent, and nothing about your posts, your users or your visitors is sent. The template thumbnails load in your browser from the bPlugins server.
 * Endpoint: `templates.bplugins.com/wp-json/gutenberg-templates/v1/`
 * Terms of Service: https://bplugins.com/terms-of-service/ — Privacy Policy: https://bplugins.com/privacy-policy/
 
@@ -365,21 +379,21 @@ This plugin bundles the following third-party JavaScript libraries.
 * **License:** MIT – https://github.com/bPlugins/peekbox/blob/main/LICENSE
 * **Purpose:** The lightbox that opens photos and videos in a full-screen viewer. It loads nothing from other sites. The plugin gives it only gallery photos and video players, so its YouTube, Vimeo and Google Maps embed addresses are taken out of the bundle when it is built.
 
-= Immer 11.2.14 =
+= Immer 11.2.26 =
 * **Source:** https://immerjs.github.io/immer/
 * **GitHub:** https://github.com/immerjs/immer
 * **License:** MIT – https://github.com/immerjs/immer/blob/main/LICENSE
 * **Purpose:** Enables safe, immutable updates of block settings inside the Gutenberg editor.
 
-= React Router (react-router-dom) 7.18.7 =
+= React Router (react-router-dom) 7.18.8 =
 * **Source:** https://reactrouter.com/
 * **GitHub:** https://github.com/remix-run/react-router
 * **License:** MIT – https://github.com/remix-run/react-router/blob/main/LICENSE.md
 * **Purpose:** Client-side routing for the plugin's admin "Help & Demos" dashboard.
 
-= bpl-tools v2.3.0 =
+= bpl-tools v3.1.2 =
 * **Source / GitHub:** https://github.com/bPlugins/bpl-tools
 * **License:** GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
 * **Purpose:** Shared utility library providing admin dashboard components and common Gutenberg editor controls.
-* **Changed here:** the Template Library is built from `src/template-library/free/` (in the GitHub source): `TemplateLibrary.js`, `Modal.js`, `Sidebar.js` and `Templates.js` are copies of bpl-tools' `TemplateLibrary/index.js` and `TemplateLibrary/Components/Modal.js`, `Sidebar.js` and `Templates.js` without the Free/Pro access state and filter, the Pro badge and the pricing link, because this plugin lists only templates it can import. The build step `StripTemplateAccessCss` in `webpack.config.js` removes the matching styles (`.sidebarAccess`, `.toPricing`, `.is-pro`, `.templateProBadge`) from `build/template-library.css`.
+* **Changed here:** the Template Library is built from `src/template-library/free/`: `TemplateLibrary.js`, `Modal.js`, `Sidebar.js`, `Templates.js` and `Portal.js` are copies of bpl-tools' `TemplateLibrary/index.js` and `TemplateLibrary/Components/Modal.js`, `Sidebar.js`, `Templates.js` and `Portal.js` with this plugin's own container ID and without the Free/Pro access state and filter, the Pro badge and the pricing link, because this plugin lists only templates it can import. The build step `StripTemplateAccessCss` in `webpack.config.js` removes the matching styles (`.sidebarAccess`, `.toPricing`, `.is-pro`, `.templateProBadge`) from `build/template-library.css`, and `DropUnusedCss` removes shared styles this plugin does not use.
 * **External Services:** None on its own. The dashboard pages built with it show data and pictures that ship with this plugin; see "Plugin dashboard links" under External Services.

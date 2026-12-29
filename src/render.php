@@ -142,6 +142,9 @@ if ( ! empty( $attributes['selectedPhotos'] ) && is_array( $attributes['selected
 	unset( $bpgpb_photo );
 }
 
+// Kept in the saved block (editor state and older versions), but the gallery on the page does not use them.
+$bpgpb_view_attributes = array_diff_key( $attributes, array_flip( array( 'syncUrl', 'keepOnGoogle', 'sessionId', 'photosType', 'favorite', 'album', 'layoutShow', 'albumList', 'albumId' ) ) );
+
 $bpgpb_wrapper = get_block_wrapper_attributes(
 	array(
 		'id'    => $bpgpb_id,
@@ -151,7 +154,7 @@ $bpgpb_wrapper = get_block_wrapper_attributes(
 ?>
 <div
 	<?php echo wp_kses_post( $bpgpb_wrapper ); ?>
-	data-attributes='<?php echo esc_attr( wp_json_encode( $attributes ) ); ?>'>
+	data-attributes='<?php echo esc_attr( wp_json_encode( $bpgpb_view_attributes ) ); ?>'>
 </div>
 <?php
 // Schema.org JSON-LD (an ItemList of ImageObject) so Google can index the

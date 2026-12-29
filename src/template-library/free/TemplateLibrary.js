@@ -1,9 +1,9 @@
 /**
  * The Template Library for this free plugin: button, modal state, favorites and the Connect step.
  *
- * A copy of bpl-tools v2.3.0 TemplateLibrary/index.js (GPL-2.0-or-later) without the Free / Pro access
+ * A copy of bpl-tools v3.1.2 TemplateLibrary/index.js (GPL-2.0-or-later) without the Free / Pro access
  * state, its counts and the pricing link: the server sends only templates that work in this plugin
- * (includes/templates.php), so every listed template can be imported. Hooks, the portal and the styles
+ * (includes/templates.php), so every listed template can be imported. Hooks and the styles
  * still come from bpl-tools, unchanged.
  */
 
@@ -11,13 +11,13 @@ import { useState, useEffect, useMemo } from 'react';
 import { __ } from '@wordpress/i18n';
 
 import '../../../../bpl-tools/TemplateLibrary/style.scss';
-import Portal from '../../../../bpl-tools/TemplateLibrary/Components/Portal';
 import useTemplatesMain from '../../../../bpl-tools/TemplateLibrary/hooks/useTemplatesMain';
 import useTemplates from '../../../../bpl-tools/TemplateLibrary/hooks/useTemplates';
 import useTemplateCounts from '../../../../bpl-tools/TemplateLibrary/hooks/useAccessCounts';
 import useFavorites from '../../../../bpl-tools/TemplateLibrary/hooks/useFavorites';
 import useFavoriteTemplates from '../../../../bpl-tools/TemplateLibrary/hooks/useFavoriteTemplates';
 import Modal from './Modal';
+import Portal from './Portal';
 
 const TemplateLibrary = ({
 	prefix = 'prefix',

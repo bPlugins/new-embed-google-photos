@@ -26,6 +26,14 @@ const wait = (ms, signal) =>
 		}
 	});
 
+const isPickerUri = (uri) => {
+	try {
+		return 'https://photos.google.com' === new URL(uri).origin;
+	} catch (e) {
+		return false;
+	}
+};
+
 /**
  * Run the full pick -> poll -> import cycle.
  *
@@ -46,7 +54,8 @@ export async function runPicker(nonce, onStatus = () => {}, { signal } = {}) {
 		timeoutMs = 300000,
 	} = session || {};
 
-	if (!pickerUri || !sessionId) {
+	// Google's own picker page only; the server checks it too (clean_picker_uri in includes/google-api.php).
+	if (!sessionId || !isPickerUri(pickerUri)) {
 		throw new Error(__('Could not start a Google Photos session.', 'embed-google-photos'));
 	}
 

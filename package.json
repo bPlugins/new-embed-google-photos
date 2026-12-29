@@ -1,6 +1,6 @@
 {
 	"name": "embed-google-photos",
-	"version": "1.5.0",
+	"version": "1.5.1",
 	"description": "Embed stunning Google Photos galleries directly into your WordPress site with Gallery for Google Photos.",
 	"main": "index.js",
 	"scripts": {
@@ -8,7 +8,7 @@
 		"start": "wp-scripts start --webpack-copy-php",
 		"build": "wp-scripts build --webpack-copy-php",
 		"clean:cache": "rm -rf node_modules/.cache/babel-loader languages/embed-google-photos-js.pot",
-		"i18n-pot": "node ../bpl-tools/i18n/normalize-js-pot.js embed-google-photos build/index.js build/view.js build/admin-dashboard.js build/template-library.js && wp i18n make-pot . languages/embed-google-photos.pot --exclude=\"src,embed-google-photos,node_modules,tools\" --merge=languages/embed-google-photos-js.pot && node tools/prune-pot.js languages/embed-google-photos.pot build/index.js build/view.js build/admin-dashboard.js build/template-library.js",
+		"i18n-pot": "node ../bpl-tools/i18n/normalize-js-pot.js embed-google-photos build/index.js build/view.js build/sidebar.js build/admin-dashboard.js build/template-library.js && wp i18n make-pot . languages/embed-google-photos.pot --exclude=\"src,embed-google-photos,node_modules,tools\" --merge=languages/embed-google-photos-js.pot && node tools/prune-pot.js languages/embed-google-photos.pot build/index.js build/view.js build/sidebar.js build/admin-dashboard.js build/template-library.js",
 		"i18n-json": "if wp i18n make-json --help | grep -q -- '--purge'; then wp i18n make-json languages/ --no-purge; else wp i18n make-json languages/; fi",
 		"i18n-mo": "wp i18n make-mo languages/",
 		"i18n": "npm run i18n-pot && npm run i18n-json && npm run i18n-mo",
@@ -18,10 +18,10 @@
 	"author": "bPlugins",
 	"license": "GPL-3.0-or-later",
 	"dependencies": {
-		"immer": "^11.2.14",
+		"immer": "^11.2.26",
 		"peekbox": "github:bPlugins/peekbox#v1.1.1",
 		"plyr": "^3.8.5",
-		"react-router-dom": "^7.18.7",
+		"react-router-dom": "^7.18.8",
 		"swiper": "^14.5.0"
 	},
 	"devDependencies": {

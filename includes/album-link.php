@@ -12,8 +12,6 @@ if (!defined('ABSPATH')) {
  * album's share page, the same way a browser does. Album photos load straight
  * from Google; nothing is downloaded to the site.
  */
-if (!class_exists('Bpgpb_Album_Link')) {
-
 class Bpgpb_Album_Link
 {
     // Ids for Google-hosted photos start here (1e9..2e9, inside 32-bit range).
@@ -40,17 +38,17 @@ class Bpgpb_Album_Link
             wp_send_json_error('invalid request');
         }
 
-        $url = isset($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
+        $url = isset($_POST['url']) && is_string($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
         if (!$this->is_valid_album_url($url)) {
             wp_send_json_error(__('Please enter a valid Google Photos shared album link.', 'embed-google-photos'));
         }
 
         // syncKeys already in the gallery, so we skip photos already added.
         $existing = [];
-        if (isset($_POST['existing'])) {
+        if (isset($_POST['existing']) && is_string($_POST['existing'])) {
             $decoded = json_decode(sanitize_text_field(wp_unslash($_POST['existing'])), true);
             if (is_array($decoded)) {
-                $existing = array_map('strval', $decoded);
+                $existing = array_map('strval', array_filter($decoded, 'is_scalar'));
             }
         }
 
@@ -311,4 +309,3 @@ class Bpgpb_Album_Link
 }
 
 new Bpgpb_Album_Link();
-}

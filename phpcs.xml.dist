@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<ruleset name="embed-google-photos">
+	<description>The WordPress rules about what the code does: security, database, translations, prefixes and discouraged functions. The layout rules of the house style (spaces, braces, docblocks) are left out: this plugin's PHP is written with four spaces and compact parentheses, and reformatting it would hide every real change in the history.</description>
+
+	<arg name="extensions" value="php"/>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*.asset.php</exclude-pattern>
+	<exclude-pattern>*/languages/*</exclude-pattern>
+
+	<rule ref="WordPress.Security"/>
+	<rule ref="WordPress.DB"/>
+	<rule ref="WordPress.WP"/>
+	<rule ref="WordPress.DateTime"/>
+	<rule ref="WordPress.CodeAnalysis"/>
+	<rule ref="WordPress.Utils"/>
+	<rule ref="WordPress.PHP">
+		<exclude name="WordPress.PHP.YodaConditions"/>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="bpgpb"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="Generic.CodeAnalysis"/>
+	<rule ref="Generic.PHP.Syntax"/>
+	<rule ref="Generic.PHP.DisallowShortOpenTag"/>
+	<rule ref="Generic.PHP.ForbiddenFunctions"/>
+	<rule ref="Squiz.PHP.Eval"/>
+	<rule ref="Squiz.PHP.NonExecutableCode"/>
+</ruleset>

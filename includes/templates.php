@@ -10,8 +10,6 @@ if (!defined('ABSPATH')) {
  * clicks Connect in the library. Demo photos stay on Google, so import returns
  * the markup unchanged.
  */
-if (!class_exists('Bpgpb_Templates')) {
-
 class Bpgpb_Templates
 {
     const PLUGIN_SLUG = 'embed-google-photos';
@@ -236,7 +234,75 @@ class Bpgpb_Templates
         $body->count = count($free);
         $body->patterns = array_slice($free, ($pageNumber - 1) * $perPage, $perPage);
 
+        foreach ($body->patterns as $item) {
+            if (isset($item->original_content)) {
+                $item->original_content = self::clean_markup($item->original_content);
+            }
+        }
+
         return $body;
+    }
+
+    /**
+     * Template markup comes from another server, and the editor previews and inserts it. A template is made of
+     * gallery blocks, which save no HTML of their own, so only their block comments are kept, with every text in
+     * their settings cleaned. A comment with nothing to clean is passed on exactly as it came.
+     */
+    private static function clean_markup($content)
+    {
+        // The attribute part is WP_Block_Parser's own pattern.
+        if (!is_string($content) || !preg_match_all('/<!--\s+wp:bpgpb\/google-photos\s+(?:({(?:(?:[^}]+|}+(?=})|(?!}\s+\/?-->).)*+)?})\s+)?\/-->/s', $content, $blocks, PREG_SET_ORDER)) {
+            return '';
+        }
+
+        $clean = [];
+        foreach ($blocks as $block) {
+            if (empty($block[1])) {
+                $clean[] = $block[0];
+                continue;
+            }
+
+            // Objects, not arrays, so an empty {} stays {}.
+            $attributes = json_decode($block[1]);
+            if (!is_object($attributes)) {
+                continue;
+            }
+
+            $changed    = false;
+            $attributes = self::clean_values($attributes, $changed);
+            $clean[]    = $changed ? '<!-- wp:bpgpb/google-photos ' . serialize_block_attributes($attributes) . ' /-->' : $block[0];
+        }
+
+        return implode("\n\n", $clean);
+    }
+
+    // The settings with HTML filtered as in a post and media addresses limited to http(s).
+    private static function clean_values($values, &$changed)
+    {
+        foreach ($values as $key => $value) {
+            if (is_array($value) || is_object($value)) {
+                $clean = self::clean_values($value, $changed);
+            } elseif (!is_string($value) || '' === $value) {
+                continue;
+            } elseif (in_array($key, ['url', 'thumb', 'placeholder', 'syncUrl'], true)) {
+                $clean = preg_match('#^https?://#i', $value) && !preg_match('/[<>"\'\s]/', $value) ? $value : '';
+            } elseif ('srcset' === $key) {
+                $clean = preg_match('/(?:^|,)\s*(?!https?:\/\/|\s)|[<>"\']/i', $value) ? '' : $value;
+            } else {
+                $clean = false !== strpos($value, '<') ? wp_kses_post($value) : $value;
+            }
+
+            if ($clean !== $value) {
+                $changed = true;
+                if (is_object($values)) {
+                    $values->{$key} = $clean;
+                } else {
+                    $values[$key] = $clean;
+                }
+            }
+        }
+
+        return $values;
     }
 
     // Only the template's ID comes from the request; its markup is read from the template server here.
@@ -265,7 +331,7 @@ class Bpgpb_Templates
             wp_send_json_error(self::unreachable());
         }
 
-        $content = isset($template->original_content) && is_string($template->original_content) ? $template->original_content : '';
+        $content = self::clean_markup($template->original_content ?? '');
 
         if ('' === trim($content)) {
             wp_send_json_error(self::unreachable());
@@ -311,6 +377,12 @@ class Bpgpb_Templates
         wp_send_json_success($counts);
     }
 
+    // Template IDs from a favorites list: whole numbers above zero, each once.
+    private static function favorite_ids($ids)
+    {
+        return array_values(array_filter(array_unique(array_map('absint', array_filter((array) $ids, 'is_scalar')))));
+    }
+
     // Each user's own favorites, in their user meta, so one editor cannot change another's. The meta key is fixed here, never built from the request's prefix.
     public function template_favorites()
     {
@@ -319,12 +391,16 @@ class Bpgpb_Templates
         $userId = get_current_user_id();
 
         if (isset($_POST['favorites'])) {
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON string; every decoded value is cast through absint() below.
-            $raw = json_decode(wp_unslash($_POST['favorites']), true);
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON string; every decoded value is cast through absint() in favorite_ids().
+            $raw = is_string($_POST['favorites']) ? json_decode(wp_unslash($_POST['favorites']), true) : null;
+
+            if (!is_array($raw)) {
+                wp_send_json_error('Invalid Request');
+            }
 
             $favorites = [
-                'patterns' => array_values(array_filter(array_unique(array_map('absint', (array) ($raw['patterns'] ?? []))))),
-                'pages'    => array_values(array_filter(array_unique(array_map('absint', (array) ($raw['pages'] ?? []))))),
+                'patterns' => self::favorite_ids($raw['patterns'] ?? []),
+                'pages'    => self::favorite_ids($raw['pages'] ?? []),
             ];
 
             update_user_meta($userId, self::FAVORITES_META, $favorites);
@@ -342,5 +418,3 @@ class Bpgpb_Templates
 }
 
 new Bpgpb_Templates();
-
-}

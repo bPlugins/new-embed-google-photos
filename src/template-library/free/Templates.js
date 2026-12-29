@@ -1,7 +1,7 @@
 /**
  * The Template Library's template grid for this free plugin: every card has an Import button.
  *
- * A copy of bpl-tools v2.3.0 TemplateLibrary/Components/Templates.js (GPL-2.0-or-later) without the
+ * A copy of bpl-tools v3.1.2 TemplateLibrary/Components/Templates.js (GPL-2.0-or-later) without the
  * access filter and the link to a pricing page. The server sends only templates that work in this
  * plugin (includes/templates.php). Used by free/Modal.js.
  */

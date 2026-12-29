@@ -54,6 +54,8 @@ const Library = () => {
 			canGrant: !!consent.canGrant,
 			ajaxAction: 'bpgpb_template_consent',
 			host: 'templates.bplugins.com',
+			// Imports and favorites are never reported, so the Connect screen does not list them.
+			tracking: false,
 			termsUrl: 'https://bplugins.com/terms-of-service/',
 			privacyUrl: 'https://bplugins.com/privacy-policy/'
 		}}

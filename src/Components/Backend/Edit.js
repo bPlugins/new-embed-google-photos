@@ -146,10 +146,12 @@ const Edit = (props) => {
 		setBusy(false);
 	};
 
+	// The connection sidebar exists on the post and site editors only (src/sidebar.js), not on the Widgets screen.
+	const hasAuthSidebar = !!window.wp?.plugins?.getPlugin('bpgpb-google-photos');
 	const openAuthSidebar = () =>
-		wp.data
-			.dispatch('core/edit-post')
-			.openGeneralSidebar('bpgpb-google-photos/bpgpb-google-photos');
+		window.wp.data
+			.dispatch('core/interface')
+			?.enableComplementaryArea('core', 'bpgpb-google-photos/bpgpb-google-photos');
 
 	if (isLoading) {
 		return (
@@ -259,9 +261,9 @@ const Edit = (props) => {
 								<div className="bpgpb-keys-notice">
 									<p>{__('Want to choose photos one by one with “Select from Google Photos”? Add your Google Client ID and Client Secret first.', 'embed-google-photos')}</p>
 									<div className="bpgpb-keys-notice__actions">
-										<Button variant="secondary" size="compact" onClick={openAuthSidebar}>
+										{hasAuthSidebar && <Button variant="secondary" size="compact" onClick={openAuthSidebar}>
 											{__('Add Client ID & Secret', 'embed-google-photos')}
-										</Button>
+										</Button>}
 										<a href={authDocsUrl} target="_blank" rel="noopener noreferrer">
 											{__('How to get them →', 'embed-google-photos')}
 										</a>

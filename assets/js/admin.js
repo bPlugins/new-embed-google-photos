@@ -7,7 +7,7 @@
 
 	function copy(input) {
 		var box = input.closest('.bpgpbFrontShortcode');
-		var tooltip = box ? box.querySelector('.tooltip') : null;
+		var tooltip = box ? box.querySelector('.bpgpb-tooltip') : null;
 
 		function showCopied() {
 			if (!tooltip) {

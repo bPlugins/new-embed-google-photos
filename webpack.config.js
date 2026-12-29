@@ -1,17 +1,7 @@
+const path = require('path');
+const { NormalModuleReplacementPlugin } = require('webpack');
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 const ESLintPlugin = require('eslint-webpack-plugin');
-
-// Drop the RTL stylesheet generation we don't ship.
-const plugins = defaultConfig.plugins.filter((p) => {
-	if (
-		Object.values(p).length === 2 &&
-		Object.values(p)?.[1]?.filename &&
-		Object.values(p)?.[1]?.filename === '[name]-rtl.css'
-	) {
-		return false;
-	}
-	return true;
-});
 
 /**
  * Takes the Google Fonts `@import` out of the built CSS.
@@ -43,14 +33,14 @@ class StripGoogleFontsImport {
  *
  * bpl-tools ships spacing helpers such as `.mt20` and a few rules for the whole editor. In the
  * editor stylesheet (`index.css`) the helpers are limited to this plugin's panels and the pop-overs
- * its controls open, the full-width rule to this block, and the editor width override is dropped.
+ * its controls open (never every `.components-popover`), the full-width rule to this block, and the editor width override is dropped.
  * `:where()` keeps each rule's specificity as it was.
  */
 class ScopeSharedEditorCss {
 	apply(compiler) {
 		const { Compilation, sources } = compiler.webpack;
 		const postcss = require('postcss');
-		const scope = ':where(.bPlPanelBody, .bPlTabPanel, .bpgpbPanelBody, .components-popover)';
+		const scope = ':where(.bPlPanelBody, .bPlTabPanel, .bpgpbPanelBody, .bPlDropdownPopover, .bPlColorPopover)';
 		const isHelper = selector => /^\.(mt|mb|ml|mr|gap)\d+$/.test(selector.trim());
 
 		const scopeRule = rule => {
@@ -67,12 +57,56 @@ class ScopeSharedEditorCss {
 
 		compiler.hooks.thisCompilation.tap('ScopeSharedEditorCss', compilation => {
 			compilation.hooks.processAssets.tap({ name: 'ScopeSharedEditorCss', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 2 }, assets => {
-				if (!assets['index.css']) {
-					return;
-				}
-				const root = postcss.parse(assets['index.css'].source().toString());
-				root.walkRules(scopeRule);
-				compilation.updateAsset('index.css', new sources.RawSource(root.toString()));
+				['index.css', 'index-rtl.css'].filter(name => assets[name]).forEach(name => {
+					const root = postcss.parse(assets[name].source().toString());
+					root.walkRules(scopeRule);
+					compilation.updateAsset(name, new sources.RawSource(root.toString()));
+				});
+			});
+		});
+	}
+}
+
+// Removes the selectors `isUnwanted` matches, and the rules and at-rules left empty.
+const dropSelectors = (root, isUnwanted) => {
+	root.walkRules(rule => {
+		const kept = rule.selectors.filter(s => !isUnwanted(s));
+		if (!kept.length) {
+			rule.remove();
+		} else if (kept.length !== rule.selectors.length) {
+			rule.selectors = kept;
+		}
+	});
+	root.walkAtRules(at => {
+		if (at.nodes && !at.nodes.length) {
+			at.remove();
+		}
+	});
+};
+
+/**
+ * Drops the rules of the shared styles (bpl-tools, read-only here) that no markup in this plugin uses: sale
+ * notices, the editing outline, the video pop-up, and the block icon color (this plugin's icon has no
+ * `bPlBlockIcon` class, so the rule only reached other plugins' icons).
+ */
+class DropUnusedCss {
+	apply(compiler) {
+		const { Compilation, sources } = compiler.webpack;
+		const postcss = require('postcss');
+		const isUnused = selector => /\.(?:onSale|bPlNowEditing|bPlVideoModal\w*|bPlBlockIcon)(?![\w-])/.test(selector);
+
+		compiler.hooks.thisCompilation.tap('DropUnusedCss', compilation => {
+			compilation.hooks.processAssets.tap({ name: 'DropUnusedCss', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 4 }, assets => {
+				Object.keys(assets).filter(name => /^(?:index|admin-dashboard)(?:-rtl)?\.css$/.test(name)).forEach(name => {
+					const root = postcss.parse(assets[name].source().toString());
+					root.walkAtRules(/keyframes$/, at => {
+						if (/^bPlVideo(?:FadeIn|Pop)$/.test(at.params)) {
+							at.remove();
+						}
+					});
+					dropSelectors(root, isUnused);
+					compilation.updateAsset(name, new sources.RawSource(root.toString()));
+				});
 			});
 		});
 	}
@@ -93,24 +127,11 @@ class StripTemplateAccessCss {
 
 		compiler.hooks.thisCompilation.tap('StripTemplateAccessCss', compilation => {
 			compilation.hooks.processAssets.tap({ name: 'StripTemplateAccessCss', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 3 }, assets => {
-				if (!assets['template-library.css']) {
-					return;
-				}
-				const root = postcss.parse(assets['template-library.css'].source().toString());
-				root.walkRules(rule => {
-					const kept = rule.selectors.filter(s => !isAccess(s));
-					if (!kept.length) {
-						rule.remove();
-					} else if (kept.length !== rule.selectors.length) {
-						rule.selectors = kept;
-					}
+				['template-library.css', 'template-library-rtl.css'].filter(name => assets[name]).forEach(name => {
+					const root = postcss.parse(assets[name].source().toString());
+					dropSelectors(root, isAccess);
+					compilation.updateAsset(name, new sources.RawSource(root.toString()));
 				});
-				root.walkAtRules(at => {
-					if (at.nodes && !at.nodes.length) {
-						at.remove();
-					}
-				});
-				compilation.updateAsset('template-library.css', new sources.RawSource(root.toString()));
 			});
 		});
 	}
@@ -141,12 +162,30 @@ class AssetPhpAbspathGuard {
 	}
 }
 
+// The dashboard's two upgrade links use a plain arrow, not the shared library's padlock and crown.
+const neutralUpgradeIcons = new NormalModuleReplacementPlugin(/^(?:\.\.\/)+utils\/icons$/, resource => {
+	if (/[\\/]bpl-tools[\\/]Admin[\\/](?:Header|Welcome[\\/]Overview)[\\/]Free\.js$/.test(resource.contextInfo.issuer)) {
+		resource.request = path.resolve(__dirname, 'src/admin/utils/upgradeIcons.js');
+	}
+});
+
 module.exports = {
 	...defaultConfig,
 	entry: {
 		...defaultConfig.entry(),
+		sidebar: './src/sidebar.js',
 		'admin-dashboard': './src/admin/dashboard.js',
 		'template-library': './src/template-library/index.js',
+	},
+	resolve: {
+		...defaultConfig.resolve,
+		alias: {
+			...defaultConfig.resolve?.alias,
+			// One copy of each, at the version in this plugin's package-lock.json. bpl-tools has no lock file, so its
+			// own copies would change from one install to the next.
+			immer: path.resolve(__dirname, 'node_modules/immer'),
+			'react-router-dom': path.resolve(__dirname, 'node_modules/react-router-dom')
+		}
 	},
 	module: {
 		...defaultConfig.module,
@@ -209,11 +248,13 @@ module.exports = {
 		]
 	},
 	plugins: [
-		...plugins,
+		...defaultConfig.plugins,
 		new ESLintPlugin(),
 		new StripGoogleFontsImport(),
 		new ScopeSharedEditorCss(),
 		new StripTemplateAccessCss(),
+		new DropUnusedCss(),
+		neutralUpgradeIcons,
 		new AssetPhpAbspathGuard()
 	],
 	optimization: {},

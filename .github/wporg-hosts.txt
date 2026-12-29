@@ -1,0 +1,1 @@
+x.invalid # placeholder base in PeekBox's URL parser (new URL(value, base)); .invalid can never resolve and nothing is requested
