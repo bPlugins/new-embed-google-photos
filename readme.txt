@@ -294,7 +294,7 @@ You can find the source code, report bugs, and contribute to the development of 
 
 The JavaScript and CSS in `build/` are compiled from the `src/` folder, which is included in the plugin download and in the GitHub repository. [The source of this version](https://github.com/bPlugins/new-embed-google-photos/tree/v1.6.0/src) is tagged `v1.6.0`. Versions before 1.5.0 were released before releases were tagged here: the [commit history](https://github.com/bPlugins/new-embed-google-photos/commits/main) holds the source of 1.2.1 to 1.3.1, and versions 1.0.0 to 1.0.9, 1.3.2 and 1.3.3 have no matching commit. To build the files yourself (Node.js 20.19 or newer):
 
-1. In an empty folder, clone [new-embed-google-photos](https://github.com/bPlugins/new-embed-google-photos) at tag `v1.6.0` into a folder named `embed-google-photos`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v3.2.1) at tag `v3.2.1` into a folder named `bpl-tools` next to it.
+1. In an empty folder, clone [new-embed-google-photos](https://github.com/bPlugins/new-embed-google-photos) at tag `v1.6.0` into a folder named `embed-google-photos`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/93af000cb54068cdc6f34dc1281ecd9a879fc639) at commit `93af000cb54068cdc6f34dc1281ecd9a879fc639` (3.2.1) into a folder named `bpl-tools` next to it.
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
 3. In the `embed-google-photos` folder, run `npm ci`, then `npm run build`. The versions of the bundled libraries come from its `package-lock.json`.
 
