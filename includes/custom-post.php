@@ -2,8 +2,8 @@
 /**
  * Gallery custom post type + [google_photos id=..] shortcode (also registered as [bpgpb_google_photos]).
  *
- * Each gallery is a locked single-block post (bpgpb/google-photos). The
- * shortcode renders that post's block anywhere — pages, widgets, Elementor,
+ * Each gallery is a post that starts with one gallery block (bpgpb/google-photos). The
+ * shortcode renders the post's blocks anywhere — pages, widgets, Elementor,
  * or theme templates via do_shortcode().
  */
 
@@ -120,7 +120,7 @@ class bpgpb_Custom_Post_Type {
         // The name every version has used, and the only one Pro knows: existing pages use it and the plugin's screens still show it.
         add_shortcode('google_photos', [$this, 'onAddShortcode']);
 
-        $menuIcon = '<svg width="24px" height="24px" viewBox="0 0 24 24" role="img" xmlns="http://www.w3.org/2000/svg" fill="black"><path d="M12.678 16.672c0 2.175.002 4.565-.001 6.494-.001.576-.244.814-.817.833-7.045.078-8.927-7.871-4.468-11.334-1.95.016-4.019.007-5.986.007-1.351 0-1.414-.01-1.405-1.351.258-6.583 7.946-8.275 11.323-3.936L11.308.928c-.001-.695.212-.906.906-.925 6.409-.187 9.16 7.308 4.426 11.326l6.131.002c1.097 0 1.241.105 1.228 1.217-.223 6.723-7.802 8.376-11.321 4.124zm.002-15.284-.003 9.972c6.56-.465 6.598-9.532.003-9.972zm-1.36 21.224-.001-9.97c-6.927.598-6.29 9.726.002 9.97zM1.4 11.315l9.95.008c-.527-6.829-9.762-6.367-9.95-.008zm11.238 1.365c.682 6.875 9.67 6.284 9.977.01z"/></svg>';
+        $menuIcon = '<svg width="24px" height="24px" viewBox="0 0 24 24" role="img" xmlns="http://www.w3.org/2000/svg" fill="black"><path fill-rule="evenodd" d="M3.5 2h6.25a1.5 1.5 0 0 1 1.5 1.5v6.25a1.5 1.5 0 0 1-1.5 1.5h-6.25a1.5 1.5 0 0 1-1.5-1.5v-6.25a1.5 1.5 0 0 1 1.5-1.5zM3.4 9.6l2.4-4 1.7 2.5.9-1.1 1.6 2.6zM14.25 2h6.25a1.5 1.5 0 0 1 1.5 1.5v6.25a1.5 1.5 0 0 1-1.5 1.5h-6.25a1.5 1.5 0 0 1-1.5-1.5v-6.25a1.5 1.5 0 0 1 1.5-1.5zM3.5 12.75h6.25a1.5 1.5 0 0 1 1.5 1.5v6.25a1.5 1.5 0 0 1-1.5 1.5h-6.25a1.5 1.5 0 0 1-1.5-1.5v-6.25a1.5 1.5 0 0 1 1.5-1.5zM14.25 12.75h6.25a1.5 1.5 0 0 1 1.5 1.5v6.25a1.5 1.5 0 0 1-1.5 1.5h-6.25a1.5 1.5 0 0 1-1.5-1.5v-6.25a1.5 1.5 0 0 1 1.5-1.5zM14.15 20.35l2.4-4 1.7 2.5.9-1.1 1.6 2.6z" /></svg>';
 
         register_post_type($this->post_type, [
             'labels' => [

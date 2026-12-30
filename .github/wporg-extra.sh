@@ -28,6 +28,9 @@ extra_source() {
 	# 2026-12-13: the Google access token goes only to Google's media host over HTTPS.
 	guard includes/google-api.php 'preg_match\(./\(\^\|\\\.\)googleusercontent\\\.com\$/., \$host\)' "photo downloads no longer check the host before sending the access token"
 	guard includes/google-api.php "'redirection' => 0,\s*'headers'\s*=> self::is_media_host" "a redirected photo download sends the access token to another host again (1.6.0)"
+	guard includes/google-api.php "'stream'\s*=> true" "photo downloads are held in memory and need WP_Filesystem again: fatal on hosts without direct file access (1.6.0)"
+	guard includes/google-api.php 'if \(\$items && !\$photos\)' "an import that saves nothing reports success again (1.6.0)"
+	guard uninstall.php 'if \(\$bpgpb_all_opted_in\)' "uninstall deletes user data of network sites that did not opt in again (1.6.0)"
 	guard includes/google-api.php 'Bpgpb_Google_Photos::clean_token\(\(new Bpgpb_Google_Photos' "a stored Google token is used unchecked again (1.6.0)"
 	guard includes/google-api.php '\$pages < self::MAX_PICKER_PAGES' "the photo import can loop forever again (1.6.0)"
 	guard includes/templates.php "200 !== \(int\) wp_remote_retrieve_response_code\(\\\$response\) \|\| !is_object" "a template server error passes as an answer again (1.6.0)"

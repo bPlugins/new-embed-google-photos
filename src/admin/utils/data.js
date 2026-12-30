@@ -19,7 +19,6 @@ export const videos = {
     pagination: yt('j3qaTZW8BRo'),
     carousel: yt('7g4miYg2Ah8'),
     responsiveSeo: yt('hiF4acT4JnQ'),
-    delivery: yt('i4cJV2gwrRs'),
 };
 
 

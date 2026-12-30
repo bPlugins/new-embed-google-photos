@@ -15,7 +15,11 @@ import { withSafeColors } from '../../utils/safeColor';
 // Block attributes are untrusted: no value may end a declaration or rule, or pull in other CSS.
 // Colors are checked first (withSafeColors); no other setting may load a file either.
 const LOADS_FILE = /(?:url|src|image|image-set|cross-fade|element)\s*\(/i;
-const cleanCSSValue = (val) => LOADS_FILE.test(val) ? '' : String(val).replace(/@import|expression\s*\(/gi, '').replace(/[;{}<>\\]/g, '');
+// Characters go first, so removing one can't put a blocked word back together.
+const cleanCSSValue = (val) => {
+	const clean = String(val).replace(/[;{}<>\\]/g, '');
+	return LOADS_FILE.test(clean) || /@import|expression\s*\(/i.test(clean) ? '' : clean;
+};
 const cleanCSSValues = (val) => {
 	if ('string' === typeof val) return cleanCSSValue(val);
 	if (Array.isArray(val)) return val.map(cleanCSSValues);

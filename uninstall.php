@@ -27,34 +27,42 @@ foreach (get_plugins() as $bpgpb_file => $bpgpb_data) {
     }
 }
 
-// Deletes this plugin's own data on the current site, if the site opted in. A closure, because a named function
+// Deletes this plugin's own data on the current site, if the site opted in; returns whether it did. A closure, because a named function
 // would be declared twice, a fatal error, when two copies are deleted in one bulk action.
 $bpgpb_cleanup = static function () {
     if (!get_option('bpgpb_delete_data', false)) {
-        return;
+        return false;
     }
 
     delete_option('bpgpb-google-photos');
     delete_option('bpgpb_auth_info');
     delete_option('bpgpb_options');
     delete_option('bpgpbFavoritesTemplates');
-    // Not written any more; earlier versions may have left it.
+    // Not written any more; earlier versions may have left them.
     delete_option('bpgpb_activation_redirect');
+    delete_option('wp-google-photos-redirect');
     delete_option('bpgpb_delete_data');
     delete_transient('bpgpb_expireTime');
     delete_transient('bpgpb_refresh_failed');
-    delete_metadata('user', 0, 'bpgpb_whats_new_seen', '', true);
-    // The Template Library's favorites: each user's own (the shared list earlier versions kept is the option above).
-    delete_metadata('user', 0, 'bpgpb_favorite_templates', '', true);
+    return true;
 };
+
+$bpgpb_all_opted_in = true;
 
 if (is_multisite()) {
     $bpgpb_site_ids = get_sites(['fields' => 'ids', 'number' => 0]);
     foreach ($bpgpb_site_ids as $bpgpb_site_id) {
         switch_to_blog($bpgpb_site_id);
-        $bpgpb_cleanup();
+        $bpgpb_all_opted_in = $bpgpb_cleanup() && $bpgpb_all_opted_in;
         restore_current_blog();
     }
 } else {
-    $bpgpb_cleanup();
+    $bpgpb_all_opted_in = $bpgpb_cleanup();
+}
+
+// Users are shared by all sites of a network, so their data goes only when every site opted in.
+if ($bpgpb_all_opted_in) {
+    delete_metadata('user', 0, 'bpgpb_whats_new_seen', '', true);
+    // The Template Library's favorites: each user's own (the shared list earlier versions kept is the option above).
+    delete_metadata('user', 0, 'bpgpb_favorite_templates', '', true);
 }

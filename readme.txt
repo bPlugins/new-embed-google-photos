@@ -41,7 +41,7 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 
 **Search and navigation**
 
-- Live search by title or date, always visible or expandable, with voice search, suggestions, highlighted matches, a result count and year chips.
+- Live search by title or date (imported photos), always visible or expandable, with voice search, suggestions, highlighted matches, a result count and year chips.
 - Sort dropdown (newest, oldest, random), photo count badge, preview limit with a "View all" button.
 - Show all, Load More or numbered pagination, with button styling.
 
@@ -174,6 +174,8 @@ Please report security bugs found in the source code of the Gallery for Google P
 * Security: Only users who can edit posts can list galleries in the REST API.
 * Security: The Google access token is not sent along if a photo or video download is redirected to another host.
 * Fixed: Unexpected answers from Google or the template server, and malformed requests, no longer cause a PHP error or an import that never ends.
+* Fixed: Importing photos no longer stops with an error on hosts where WordPress cannot write files directly, and long videos use less memory.
+* Fixed: An import that fails now shows a message.
 * Fixed: A failed Google token renewal waits five minutes before the next try.
 * Fixed: Photo titles with quotes, HTML entities or square brackets no longer leave a gallery blank.
 * Fixed: Numbered page buttons follow the button's typography, padding and border when you change them.
@@ -181,7 +183,7 @@ Please report security bugs found in the source code of the Gallery for Google P
 * New: The shortcode also works as [bpgpb_google_photos]; [google_photos] keeps working.
 * Improved: The block is named "Gallery for Google Photos", like the plugin. Galleries you already made keep working.
 * Improved: The Template Library shows an error with a "Try again" button when something cannot be loaded or imported.
-* Improved: Carousel and lightbox styles no longer set names shared with other plugins; border widths below 1px are shown; new dashboard picture and Pricing page.
+* Improved: Carousel and lightbox styles no longer set names shared with other plugins; border widths below 1px are shown; new block and menu icon, dashboard picture and Pricing page.
 * Removed: Lock and crown icons, unused styles and unused code.
 * Updated: bpl-tools 3.2.1, Immer 11.2.26 (one copy) and React Router 7.18.8; the readme credits the bundled icons.
 
@@ -304,7 +306,7 @@ Which endpoints are contacted and what data is sent:
 * `photospicker.googleapis.com/v1` — the access token is sent (as a Bearer token) to create a picker session, check its status, and list the media items you selected.
 * `*.googleusercontent.com` — the access token is sent (as a Bearer token) to download each photo or video you selected, from the address the Picker API gives for it, into your own WordPress Media Library. The token is sent only to this Google host, over HTTPS.
 
-When it happens: only in wp-admin, and only for an administrator: when they connect an account, when they click "Select from Google Photos", and, while an account is connected, when they open a gallery block in the editor (the server then renews the access token from oauth2.googleapis.com if the last one, valid for about an hour, is running out; after a failed renewal it waits five minutes before the next try). Editors who are not administrators never trigger it. This connection is made by your server, never by your visitors' browsers, and the OAuth credentials and tokens never reach the front end.
+When it happens: only in wp-admin, and only for an administrator: when they connect an account, when they click "Select from Google Photos", and, while an account is connected, when they open a gallery block in the editor (the server then renews the access token from oauth2.googleapis.com if the last one, valid for about an hour, is running out; after a failed renewal it waits five minutes before the next try). Editors who are not administrators never trigger it. Google's picker page opens in the administrator's browser; every other request is made by your server, never by your visitors' browsers, and the OAuth credentials and tokens never reach the front end.
 
 Your credentials and tokens are stored only on your own server (in your WordPress database) and are sent only to Google. This plugin does not transmit them to bPlugins or any other third party.
 
@@ -328,7 +330,7 @@ What it is and why it is used: The "Shared album link" option adds the photos of
 What it is and why it is used: The "Gallery Templates" button in the block editor shows ready-made gallery designs you can insert. The designs are stored on the bPlugins template server, so the list is fetched from there.
 
 * When: the library is off until a site administrator clicks "Connect" on the library's first screen. After that, it is contacted only while someone browses the library in the editor or clicks Import. "Disconnect" turns it off again, and deleting the plugin with "Delete data on uninstall" turned on removes the choice.
-* What is sent: the plugin's name and version, the template type, category, page number and any search words you type. Which templates you import or mark as favorites is not sent; favorites stay on your site. Requests are made by your server with the plugin's own User-Agent, so your site's address is not sent, and nothing about your posts, your users or your visitors is sent. The template thumbnails load in your browser from the bPlugins server.
+* What is sent: the plugin's name and version, the template type, category, results range and any search words you type. Which templates you import or mark as favorites is not sent; favorites stay on your site. Requests are made by your server with the plugin's own User-Agent, so your site's address is not sent, and nothing about your posts, your users or your visitors is sent. The template thumbnails load in your browser from the bPlugins server.
 * Endpoint: `templates.bplugins.com/wp-json/gutenberg-templates/v1/`
 * Terms of Service: https://bplugins.com/terms-of-service/ — Privacy Policy: https://bplugins.com/privacy-policy/
 
@@ -337,7 +339,7 @@ What it is and why it is used: The "Gallery Templates" button in the block edito
 Used only on the plugin's own dashboard page (Gallery for Google Photos > Help & Demos) and the editor's help links, while an administrator has them open. Nothing is loaded on your site's front end.
 
 * No request is sent on its own: the dashboard's pictures, and the plans, prices and features on the Pricing and Feature Comparison pages, all ship with the plugin.
-* A site is contacted only when you click a link to it: the documentation, demos, support and refund policy on bplugins.com, and tutorial videos on youtube.com, each opening in a new tab. The tutorial video on the Welcome page shows a picture that ships with the plugin; clicking it opens the video on youtube.com. Like any web page you open, this tells that site your IP address and browser. Nothing about your posts, your users or your visitors is sent.
+* A site is contacted only when you click a link to it: the documentation, demos, support and refund policy on bplugins.com, a Facebook group, reviews on wordpress.org, and tutorial videos on youtube.com, each opening in a new tab. The tutorial video on the Welcome page shows a picture that ships with the plugin; clicking it opens the video on youtube.com. Like any web page you open, this tells that site your IP address and browser.
 * Checkout: nothing loads until you click a Buy button. Each Buy button is a plain link that opens the Freemius checkout at `https://checkout.freemius.com` in a new tab; the link carries only the plan, the number of sites and the billing cycle. What you type there goes to Freemius and the payment provider you choose.
 * Terms: https://bplugins.com/terms-of-service/, https://www.youtube.com/t/terms and https://freemius.com/terms/ — Privacy: https://bplugins.com/privacy-policy/, https://policies.google.com/privacy and https://freemius.com/privacy/
 
@@ -359,7 +361,7 @@ Used only when "Voice Search" is turned on for a gallery's search bar and a visi
 
 What it is and why it is used: On the frontend the plugin outputs Schema.org "ImageObject" structured data (JSON-LD) for each gallery image so search engines such as Google can better understand and index your images (Google Images / rich results, improving SEO).
 
-What data is sent: None. The address "https://schema.org" appears only as the standard `@context` identifier inside the JSON-LD markup — it is a vocabulary name, not a network request. All image data stays on your own server.
+What data is sent: None. The address "https://schema.org" appears only as the standard `@context` identifier inside the JSON-LD markup — it is a vocabulary name, not a network request.
 
 Terms & privacy: https://schema.org/docs/terms.html
 

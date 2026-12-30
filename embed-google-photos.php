@@ -22,6 +22,15 @@ if (function_exists('bpgpb_fs')) {
     return;
 }
 
+// On a network, network-active plugins load first: there, stand aside on each site where Pro is active.
+if (is_multisite() && isset(((array) get_site_option('active_sitewide_plugins', []))[plugin_basename(__FILE__)])) {
+    foreach ((array) get_option('active_plugins', []) as $bpgpb_active) {
+        if (is_string($bpgpb_active) && 'embed-google-photos.php' === basename($bpgpb_active) && plugin_basename(__FILE__) !== $bpgpb_active && file_exists(dirname(__DIR__) . '/' . $bpgpb_active)) {
+            return;
+        }
+    }
+}
+
 define('BPGPB_PLUGIN_VERSION', '1.6.0');
 define('BPGPB_PLUGIN_FILE', __FILE__);
 define('BPGPB_DIR_URL', plugin_dir_url(__FILE__));

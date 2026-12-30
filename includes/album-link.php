@@ -94,7 +94,7 @@ class Bpgpb_Album_Link
      */
     private function remote_photo(array $item, $sync_key)
     {
-        $base   = $item['url'];
+        $base   = esc_url_raw($item['url'], ['https']);
         $srcset = [];
         foreach ([400, 800, 1200, 1600, 2048] as $w) {
             $srcset[] = $base . '=w' . $w . ' ' . $w . 'w';
@@ -206,7 +206,7 @@ class Bpgpb_Album_Link
         foreach ((array) $rows as $row) {
             $media = (is_array($row) && isset($row[1]) && is_array($row[1])) ? $row[1] : [];
             $img   = isset($media[0]) && is_string($media[0]) ? $media[0] : '';
-            if (!preg_match('#^https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]+$#', $img)) {
+            if (!preg_match('#^https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]+$#D', $img)) {
                 continue;
             }
             $items[] = [

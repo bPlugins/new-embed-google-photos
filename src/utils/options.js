@@ -5,7 +5,7 @@ export const ratioOpt = [
 	{ label: __('4:3 - Horizontal', 'embed-google-photos'), value: '4:3' },
 	{ label: __('1:1 - Square', 'embed-google-photos'), value: '1:1' },
 	{ label: __('3:4 - Vertical', 'embed-google-photos'), value: '3:4' },
-	{ label: __('9:16 - Potrait', 'embed-google-photos'), value: '9:16' },
+	{ label: __('9:16 - Portrait', 'embed-google-photos'), value: '9:16' },
 ]
 
 export const mediaTypeOpt = [

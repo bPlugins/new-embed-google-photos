@@ -42,7 +42,6 @@ export const VideoRow = ({ topic }) => {
 		pagination: [__('Pagination & sorting', 'embed-google-photos'), 25],
 		carousel: [__('Carousels & sliders', 'embed-google-photos'), 25],
 		responsiveSeo: [__('Responsive & SEO', 'embed-google-photos'), 25],
-		delivery: [__('Client delivery & protection', 'embed-google-photos'), 25],
 	};
 	const [label, seconds] = topics[topic];
 	return (

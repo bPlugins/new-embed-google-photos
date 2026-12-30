@@ -27,7 +27,6 @@ const Pricing = () => {
 	const { suffix } = cycles.find(c => c.name === cycle);
 
 	const faqs = [
-		{ q: __('Do you offer a free trial?', 'embed-google-photos'), a: __('Yes! We offer a 7-day free trial so you can test all premium features before purchasing.', 'embed-google-photos') },
 		{ q: __('What happens when my license expires?', 'embed-google-photos'), a: __('The features of the Pro plugin stop working, and you no longer receive its updates. This free plugin keeps working. A lifetime license does not expire.', 'embed-google-photos') },
 		{ q: __('Can I change my domain?', 'embed-google-photos'), a: __('Yes, you can change the licensed domain at any time if you move your website.', 'embed-google-photos') },
 		{
@@ -70,27 +69,23 @@ const Pricing = () => {
 		<section className='bpgpb-pricing__guarantee'>
 			<div className='bpgpb-pricing__seal'>
 				{shieldIcon}
-				<strong>{__('100% Risk-Free', 'embed-google-photos')}</strong>
+				<strong>{sprintf(
+					/* translators: %d: Number of days. */
+					__('%d days', 'embed-google-photos'),
+					moneyBackDays
+				)}</strong>
 			</div>
 			<div className='bpgpb-pricing__terms'>
 				<h2>{sprintf(
 					/* translators: %d: Number of days. */
-					__('%d-Day Satisfaction Guarantee', 'embed-google-photos'),
+					__('%d-Day Money-Back Guarantee', 'embed-google-photos'),
 					moneyBackDays
 				)}</h2>
 				<p>{createInterpolateElement(sprintf(
 					/* translators: %d: Number of days. */
-					__('Ask within %d days for a full refund if the plugin is missing a feature you needed, did not work as expected, or left you with a problem you could not resolve – including issues caused by third-party software. <a>Read our Refund Policy</a>.', 'embed-google-photos'),
+					__('If the Pro plugin does not work as described and we cannot fix it, you can ask for a full refund within %d days of a full-price purchase. <a>Read our Refund Policy</a>.', 'embed-google-photos'),
 					moneyBackDays
 				), { a: <SiteLink href='https://bplugins.com/refund-policy/' /> })}</p>
-				<ul>
-					<li>{checkIcon}{__('Full refund', 'embed-google-photos')}</li>
-					<li>{checkIcon}{sprintf(
-						/* translators: %d: Number of days. */
-						__('%d days to decide', 'embed-google-photos'),
-						moneyBackDays
-					)}</li>
-				</ul>
 			</div>
 		</section>
 

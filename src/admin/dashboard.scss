@@ -264,25 +264,6 @@
 			font-size: 14px;
 			line-height: 1.7;
 		}
-
-		ul {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 8px 20px;
-			margin-top: 14px;
-		}
-
-		li {
-			display: flex;
-			align-items: center;
-			gap: 6px;
-			font-size: 13px;
-			font-weight: 600;
-		}
-
-		svg {
-			color: #15a350;
-		}
 	}
 
 	&__faq {

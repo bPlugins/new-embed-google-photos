@@ -51,6 +51,15 @@ class Bpgpb_Google_Photos_API
         wp_send_json_error(__('Could not reach Google Photos. Please try again in a moment.', 'embed-google-photos'));
     }
 
+    // The import's own message. An object, because the editor shows only the `message` of an error.
+    private static function fail_import($detail)
+    {
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('bpgpb import: ' . wp_json_encode($detail)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+        }
+        wp_send_json_error(['message' => __('The selected photos could not be imported. Please try again in a moment.', 'embed-google-photos')]);
+    }
+
     private function verify_admin_request()
     {
         if (!current_user_can('manage_options')) {
@@ -322,7 +331,10 @@ class Bpgpb_Google_Photos_API
                 'timeout' => 30,
                 'headers' => ['Authorization' => 'Bearer ' . $access_token],
             ]);
-            if (is_wp_error($response)) {
+            if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {
+                if (!$items) {
+                    self::fail_import(is_wp_error($response) ? $response->get_error_message() : wp_remote_retrieve_response_code($response));
+                }
                 break;
             }
 
@@ -427,6 +439,10 @@ class Bpgpb_Google_Photos_API
             'headers' => ['Authorization' => 'Bearer ' . $access_token],
         ]);
 
+        if ($items && !$photos) {
+            self::fail_import('no picked item could be saved');
+        }
+
         wp_send_json_success(['photos' => $photos]);
     }
 
@@ -446,8 +462,7 @@ class Bpgpb_Google_Photos_API
             return 0;
         }
 
-        $bytes = self::is_media_host($download_url) ? self::download($download_url, $access_token, $timeout) : '';
-        if ('' === $bytes) {
+        if (!self::is_media_host($download_url)) {
             return 0;
         }
 
@@ -456,11 +471,10 @@ class Bpgpb_Google_Photos_API
             return 0;
         }
 
-        global $wp_filesystem;
-        if (empty($wp_filesystem)) {
-            WP_Filesystem();
+        if (!self::download($download_url, $access_token, $timeout, $tmp)) {
+            wp_delete_file($tmp);
+            return 0;
         }
-        $wp_filesystem->put_contents($tmp, $bytes, FS_CHMOD_FILE);
 
         $file_array    = ['name' => $safe_name, 'tmp_name' => $tmp];
         $attachment_id = media_handle_sideload($file_array, 0);
@@ -480,39 +494,43 @@ class Bpgpb_Google_Photos_API
     }
 
     /**
-     * The bytes at a media address, or '' on failure. Redirects are followed here, one by one, because WordPress
-     * would send the Authorization header along to whatever host a redirect names.
+     * Saves a media address to the temporary file $tmp, straight from the network so a long video does not fill the
+     * memory; false on failure. Redirects are followed here, one by one, because WordPress would send the
+     * Authorization header along to whatever host a redirect names.
      */
-    private static function download($url, $access_token, $timeout)
+    private static function download($url, $access_token, $timeout, $tmp)
     {
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
             if ('https' !== wp_parse_url($url, PHP_URL_SCHEME)) {
-                return '';
+                return false;
             }
 
             $response = wp_safe_remote_get($url, [
                 'user-agent'  => self::user_agent(),
                 'timeout'     => $timeout,
+                'stream'      => true,
+                'filename'    => $tmp,
                 'redirection' => 0,
                 'headers'     => self::is_media_host($url) ? ['Authorization' => 'Bearer ' . $access_token] : [],
             ]);
             if (is_wp_error($response)) {
-                return '';
+                return false;
             }
 
             $code = (int) wp_remote_retrieve_response_code($response);
             if (200 === $code) {
-                return wp_remote_retrieve_body($response);
+                clearstatcache(true, $tmp);
+                return filesize($tmp) > 0;
             }
 
             $location = wp_remote_retrieve_header($response, 'location');
             if (!in_array($code, [301, 302, 303, 307, 308], true) || !is_string($location) || '' === $location) {
-                return '';
+                return false;
             }
             $url = WP_Http::make_absolute_url($location, $url);
         }
 
-        return '';
+        return false;
     }
 
     /**
