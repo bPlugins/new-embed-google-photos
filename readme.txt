@@ -62,7 +62,7 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 
 = Gallery for Google Photos Pro =
 
-Gallery for Google Photos Pro is a separate plugin, sold on [bplugins.com](https://bplugins.com/products/embed-google-photos/). It adds Justified, Mosaic and Timeline layouts, design presets, more carousel effects, lightbox EXIF display, per-image links, extra image styling, album auto-sync with WP-Cron, live event mode, several albums per gallery, client picks (proofing), download as ZIP, gallery expiry, analytics, media cleanup, password protection, right-click protection, watermarks and WebP conversion. Everything described above under Features works in this plugin without Pro.
+Gallery for Google Photos Pro is a separate plugin, sold on [bplugins.com](https://bplugins.com/products/embed-google-photos/). It adds Justified, Mosaic and Timeline layouts, design presets, more carousel effects, lightbox EXIF display, per-image links, extra image styling, album auto-sync with WP-Cron, live event mode, several albums per gallery, client picks (proofing), download as ZIP, gallery expiry, analytics, media cleanup, right-click protection, watermarks and WebP conversion. Everything described above under Features works in this plugin without Pro.
 
 = Quick start =
 
@@ -105,7 +105,11 @@ Yes, Gallery for Google Photos is a free Gutenberg block plugin. The free versio
 
 = What does the Pro version add? =
 
-Gallery for Google Photos Pro is a separate plugin. It adds Justified, Mosaic and Timeline layouts, design presets, more carousel effects, lightbox EXIF display, album auto-sync, live event mode, several albums per gallery, client picks, download as ZIP, gallery expiry, analytics, media cleanup, password protection, right-click protection, watermarks, WebP conversion, per-image links and a frontend filter bar. This plugin works fully without it.
+Gallery for Google Photos Pro is a separate plugin. It adds Justified, Mosaic and Timeline layouts, design presets, more carousel effects, lightbox EXIF display, album auto-sync, live event mode, several albums per gallery, client picks, download as ZIP, gallery expiry, analytics, media cleanup, right-click protection, watermarks, WebP conversion, per-image links and a frontend filter bar. This plugin works fully without it.
+
+= Is this plugin made by Google? =
+
+No. This plugin is made by bPlugins. It is not affiliated with, endorsed by or sponsored by Google. Google Photos is a trademark of Google LLC.
 
 = Do my Google credentials stay on my server? =
 
@@ -176,6 +180,10 @@ Please report security bugs found in the source code of the Gallery for Google P
 * Fixed: Unexpected answers from Google or the template server, and malformed requests, no longer cause a PHP error or an import that never ends.
 * Fixed: Importing photos no longer stops with an error on hosts where WordPress cannot write files directly, and long videos use less memory.
 * Fixed: An import that fails now shows a message.
+* Fixed: Theme colors of any name, and gradients on the Load More button, sort menu and count badge, are shown.
+* Fixed: A link to a photo opens that photo with Load More, pages, search or sorting; "View all" shows all photos; Download saves photos of a shared album.
+* Fixed: Opening a post no longer changes its galleries, and a gallery shows when a speed plugin loads its script late.
+* Fixed: Photos that share an ID, and gallery settings imported from another gallery, no longer mix up two photos or two galleries.
 * Fixed: A failed Google token renewal waits five minutes before the next try.
 * Fixed: Photo titles with quotes, HTML entities or square brackets no longer leave a gallery blank.
 * Fixed: Numbered page buttons follow the button's typography, padding and border when you change them.

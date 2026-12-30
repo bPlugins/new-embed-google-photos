@@ -8,6 +8,12 @@ import { emUnit, pxUnit } from '../../../../../../bpl-tools/utils/options';
 import { hoverEffectOpt, imageFilterOpt } from '../../../../utils/options';
 import { VideoRow } from '../../VideoLink';
 
+// The number in a saved "4px"; 0 is a value too, only an empty setting shows the default.
+const pixels = (value, fallback) => {
+    const number = parseInt(value, 10);
+    return Number.isNaN(number) ? fallback : number;
+};
+
 const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, imageFilter = 'none', imageFilterHover = false, kenBurns = false, kenBurnsSpeed = 12, metaOverlay = false, hover = {}, caption = {}, captionTypo, captionColor, loadMoreBtnTypo, loadMoreBtnColors, loadMoreBtnBorder, loadMoreBtnPadding, showSearch, searchBgColor, searchTextColor, searchBorderColor, searchBorderRadius, searchBorderWidth, searchTypo, searchIconColor, searchIconSize, searchHeight, showSort, showCountBadge, sortColors, sortBorderColor, sortTypo, countColors, countTypo }) => {
     const btnPanelTitle = 'pagination' === paginationType
         ? __('Pagination', 'embed-google-photos')
@@ -22,7 +28,7 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
             <BorderControl className='' label={__('Border', 'embed-google-photos')} value={imgBorder}
                 onChange={(val) => setAttributes({ imgBorder: val })} />
 
-            <SelectControl className='bpgpb-mt10' label={__('Hover Effect', 'embed-google-photos')} labelPosition='side' value={effect} options={hoverEffectOpt} onChange={(val) => setAttributes({ hoverEffect: val })} />
+            <SelectControl className='bpgpb-mt10' label={__('Hover Effect', 'embed-google-photos')} labelPosition='side' value={effect} options={'memories' === layout ? hoverEffectOpt.filter(({ value }) => ['none', 'zoom', effect].includes(value)) : hoverEffectOpt} onChange={(val) => setAttributes({ hoverEffect: val })} />
 
             <SelectControl className='bpgpb-mt10' label={__('Photo Filter', 'embed-google-photos')} labelPosition='side' value={imageFilter || 'none'} options={imageFilterOpt} onChange={(val) => setAttributes({ imageFilter: val })} />
 
@@ -30,7 +36,7 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
 
             {'zoom' === effect && <RangeControl className='bpgpb-mt10' label={__('Zoom Amount (%)', 'embed-google-photos')} value={hover.zoom ?? 8} onChange={val => setHover('zoom', val)} min={0} max={50} step={1} />}
 
-            {'overlay' === effect && <ColorControl className='bpgpb-mt10' label={__('Overlay Color', 'embed-google-photos')} value={hover.overlayColor || 'rgba(0,0,0,0.4)'} defaultColor='rgba(0,0,0,0.4)' onChange={val => setHover('overlayColor', val)} />}
+            {'overlay' === effect && 'memories' !== layout && <ColorControl className='bpgpb-mt10' label={__('Overlay Color', 'embed-google-photos')} value={hover.overlayColor || 'rgba(0,0,0,0.4)'} defaultColor='rgba(0,0,0,0.4)' onChange={val => setHover('overlayColor', val)} />}
 
             {'none' !== effect && <RangeControl className='bpgpb-mt10' label={__('Animation Speed (ms)', 'embed-google-photos')} value={hover.duration ?? 450} onChange={val => setHover('duration', val)} min={0} max={2000} step={50} />}
 
@@ -41,7 +47,7 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
                 <Button variant='link' className='bpgpb-mt5' onClick={() => setAttributes({ kenBurnsSpeed: 12 })}>{__('Reset to default', 'embed-google-photos')}</Button>
             </>}
 
-            <ToggleControl className='bpgpb-mt10' label={__('Meta Overlay on Hover', 'embed-google-photos')} help={__('Show each photo\'s date and dimensions on hover.', 'embed-google-photos')} checked={!!metaOverlay} onChange={(val) => setAttributes({ metaOverlay: val })} />
+            {'memories' !== layout && <ToggleControl className='bpgpb-mt10' label={__('Meta Overlay on Hover', 'embed-google-photos')} help={__('Show each photo\'s date and dimensions on hover.', 'embed-google-photos')} checked={!!metaOverlay} onChange={(val) => setAttributes({ metaOverlay: val })} />}
 
             <VideoRow topic="hover" />
         </PanelBody>
@@ -68,15 +74,15 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
 
             <RangeControl className='bpgpb-mt10' label={__('Search Bar Height (px)', 'embed-google-photos')} value={parseInt(searchHeight, 10) || 40} onChange={val => setAttributes({ searchHeight: `${val}px` })} min={30} max={60} step={1} />
 
-            <RangeControl className='bpgpb-mt10' label={__('Border Width (px)', 'embed-google-photos')} value={parseInt(searchBorderWidth, 10) || 1} onChange={val => setAttributes({ searchBorderWidth: `${val}px` })} min={0} max={10} step={1} />
+            <RangeControl className='bpgpb-mt10' label={__('Border Width (px)', 'embed-google-photos')} value={pixels(searchBorderWidth, 1)} onChange={val => setAttributes({ searchBorderWidth: `${val}px` })} min={0} max={10} step={1} />
 
-            <RangeControl className='bpgpb-mt10' label={__('Border Radius (px)', 'embed-google-photos')} value={parseInt(searchBorderRadius, 10) || 8} onChange={val => setAttributes({ searchBorderRadius: `${val}px` })} min={0} max={50} step={1} />
+            <RangeControl className='bpgpb-mt10' label={__('Border Radius (px)', 'embed-google-photos')} value={pixels(searchBorderRadius, 8)} onChange={val => setAttributes({ searchBorderRadius: `${val}px` })} min={0} max={50} step={1} />
         </PanelBody>}
 
         {'none' !== paginationType && !['memories', 'carousel'].includes(layout) && <PanelBody className='bPlPanelBody' title={btnPanelTitle} initialOpen={false}>
             <Typography className='bpgpb-mt10' label={__('Typography', 'embed-google-photos')} value={loadMoreBtnTypo} onChange={val => setAttributes({ loadMoreBtnTypo: val })} produce={produce} googleFontsNote={fontNote} />
 
-            <ColorsControl className='bpgpb-mt10 bpgpb-mb10' label={__('Colors', 'embed-google-photos')} value={loadMoreBtnColors} onChange={val => setAttributes({ loadMoreBtnColors: val })} defaults={{ color: '#fff', bg: '#ff3b5c' }} />
+            <ColorsControl className='bpgpb-mt10 bpgpb-mb10' label={__('Colors', 'embed-google-photos')} value={loadMoreBtnColors} onChange={val => setAttributes({ loadMoreBtnColors: val })} defaults={{ color: '#fff', bg: '#2f5aae' }} />
 
             <BoxControl label={__('Padding', 'embed-google-photos')} values={loadMoreBtnPadding} onChange={val => setAttributes({ loadMoreBtnPadding: val })} units={[pxUnit(3), emUnit(2)]} resetValues={{ top: 0, right: 0, bottom: 0, left: 0 }} />
 

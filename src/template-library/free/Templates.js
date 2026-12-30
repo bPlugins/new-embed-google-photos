@@ -60,16 +60,9 @@ const Templates = ({
 				const markup = 'string' === typeof res && res ? res : original_content;
 
 				if (markup) {
-					const content = markup
-						.replaceAll('\\"', '"')
-						.replaceAll(`\\\\u003cbr\\\\u003e`, '<br/>')
-						.replaceAll(`\\\\u003cstrong\\\\u003e`, '<strong>')
-						.replaceAll(`\\\\u003c/strong\\\\u003e`, '</strong>')
-						.replaceAll(`\\\\u003cem\\\\u003e`, '<em>')
-						.replaceAll(`\\\\u003c/em\\\\u003e`, '</em>');
-
 					try {
-						const blocks = parse(content);
+						// As the PHP sent it: it has checked every setting, and a change here would undo that.
+						const blocks = parse(markup);
 						wp.data.dispatch('core/block-editor').insertBlocks(blocks);
 						setShow(false);
 					} catch (error) {

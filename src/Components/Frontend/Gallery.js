@@ -157,6 +157,16 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 	// Escaped, because a quote in a saved ID would make the selector invalid and stop the click handler.
 	const triggerSelector = `[data-bpgpb-lightbox="${CSS.escape(group)}"]`;
 
+	// A key for each photo: its ID, or its ID and position when the same photo was added twice.
+	const photoKeys = new Map();
+	const usedKeys = new Set();
+	selectedPhotos.forEach((photo, index) => {
+		const key = photo.id && !usedKeys.has(photo.id) ? photo.id : `${photo.id || 'photo'}-${index}`;
+		usedKeys.add(key);
+		photoKeys.set(photo, key);
+	});
+	const photoKey = (photo) => photoKeys.get(photo);
+
 	// Filter the imported media by the chosen Media Type (items without an
 	// explicit type were imported before video support, so treat them as images).
 	const visiblePhotos = selectedPhotos.filter((photo) => {
@@ -238,16 +248,16 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		} else if ('random' === sortOrder) {
 			// Reshuffle only when the photo set actually changes (its id list) — not
 			// on every render — so unrelated setting changes don't reorder the grid.
-			const sig = searchedPhotos.map((p) => p.id).join(',');
+			const sig = searchedPhotos.map(photoKey).join(',');
 			if (randomOrderRef.current.sig !== sig) {
-				const ids = searchedPhotos.map((p) => p.id);
+				const ids = searchedPhotos.map(photoKey);
 				for (let i = ids.length - 1; i > 0; i--) {
 					const j = Math.floor(Math.random() * (i + 1));
 					[ids[i], ids[j]] = [ids[j], ids[i]];
 				}
 				randomOrderRef.current = { sig, order: ids };
 			}
-			const byId = new Map(searchedPhotos.map((p) => [p.id, p]));
+			const byId = new Map(searchedPhotos.map((p) => [photoKey(p), p]));
 			return randomOrderRef.current.order.map((id) => byId.get(id)).filter(Boolean);
 		}
 		return arr;
@@ -362,14 +372,29 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 					: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'fullscreen'],
 		};
 
-		// Deep-link: reflect the open photo in the URL (?photo=N) so the link can
-		// be shared and reopens that photo. No-op unless the option is on.
-		const setPhotoParam = (n) => {
+		// The photo IDs of the open lightbox, in slide order.
+		let slideIds = [];
+
+		// The page address with ?photo=ID&bpgpb=gallery. The ID finds the photo on every page, in every sort order and
+		// after a search, and only the named gallery opens. A photo without an ID is named by its position, as before.
+		const photoUrl = (index) => {
+			const url = new URL(window.location.href);
+			if (slideIds[index] && cId) {
+				url.searchParams.set('photo', slideIds[index]);
+				url.searchParams.set('bpgpb', String(cId));
+			} else {
+				url.searchParams.set('photo', String(index + 1));
+				url.searchParams.delete('bpgpb');
+			}
+			return url;
+		};
+
+		// Deep-link: reflect the open photo in the URL so the link can be shared
+		// and reopens that photo. No-op unless the option is on.
+		const setPhotoParam = (index) => {
 			if (!deepLink) return;
 			try {
-				const url = new URL(window.location.href);
-				url.searchParams.set('photo', String(n));
-				window.history.replaceState(null, '', url);
+				window.history.replaceState(null, '', photoUrl(index));
 			} catch (e) {
 				/* ignore */
 			}
@@ -379,6 +404,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			try {
 				const url = new URL(window.location.href);
 				url.searchParams.delete('photo');
+				url.searchParams.delete('bpgpb');
 				window.history.replaceState(null, '', url);
 			} catch (e) {
 				/* ignore */
@@ -389,13 +415,11 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		// target the exact open photo even when deep-link URL sync is off.
 		let currentSlideIndex = 0;
 
-		// Build the shareable URL for the current photo — always carries ?photo=N
-		// so a shared/copied link reopens that photo.
+		// Build the shareable URL for the current photo — always names the photo,
+		// so a shared/copied link reopens it.
 		const shareUrl = () => {
 			try {
-				const url = new URL(window.location.href);
-				url.searchParams.set('photo', String(currentSlideIndex + 1));
-				return url.href;
+				return photoUrl(currentSlideIndex).href;
 			} catch (e) {
 				return window.location.href;
 			}
@@ -426,6 +450,34 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			}
 		};
 
+		// Browsers ignore the `download` attribute for a file on another host (photos of a shared album) and would leave
+		// the page. Save a copy instead; if the host does not allow that, open the photo in a new tab.
+		const saveForeign = (e) => {
+			const link = e.currentTarget;
+			if (!link.href || new URL(link.href).origin === window.location.origin) {
+				return;
+			}
+			e.preventDefault();
+			const { href } = link;
+			window.fetch(href, { credentials: 'omit' })
+				.then((response) => (response.ok ? response.blob() : Promise.reject()))
+				.then((blob) => {
+					const copy = document.createElement('a');
+					copy.href = URL.createObjectURL(blob);
+					copy.download = `photo.${(blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/\W.*$/, '')}`;
+					copy.click();
+					setTimeout(() => URL.revokeObjectURL(copy.href), 60000);
+				})
+				.catch(() => window.open(href, '_blank', 'noopener,noreferrer'));
+		};
+		const watchDownload = (viewer) => {
+			const link = viewer.controls?.get?.('download');
+			if (link && !link.dataset.bpgpb) {
+				link.dataset.bpgpb = '1';
+				link.addEventListener('click', saveForeign);
+			}
+		};
+
 		// Play only the video on the open slide (when autoplay is on), pause the
 		// rest, and keep the deep-link / share index on that slide.
 		const syncCurrent = (viewer) => {
@@ -444,7 +496,8 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 				}
 			});
 			currentSlideIndex = viewer.index ?? 0;
-			setPhotoParam(currentSlideIndex + 1);
+			setPhotoParam(currentSlideIndex);
+			watchDownload(viewer);
 		};
 
 		const options = {
@@ -561,6 +614,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			);
 
 			const items = anchors.map(buildItem);
+			slideIds = anchors.map((a) => a.getAttribute('data-photo') || '');
 			const index = anchors.indexOf(anchor);
 
 			// Overrides for Memories layout to look and behave like Google Photos Stories
@@ -600,22 +654,37 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		lightboxShare,
 	]);
 
-	// Deep-link opener: if the URL carries ?photo=N, open that photo once the
-	// gallery has rendered (reuses the click handler bound above). Active when
-	// deep-linking OR social share is on, since shared links carry ?photo=N.
+	// Deep-link opener: if the URL names a photo, open it once the gallery has
+	// rendered (reuses the click handler bound above). Active when deep-linking
+	// OR social share is on, since shared links name the photo. Links made by
+	// earlier versions carry a position (?photo=N) and no gallery.
 	useEffect(() => {
 		if ((!deepLink && !lightboxShare) || isBackend || !wrapRef.current) {
 			return undefined;
 		}
-		const p = parseInt(new URLSearchParams(window.location.search).get('photo'), 10);
-		if (!p || p < 1) {
+		const params = new URLSearchParams(window.location.search);
+		const wanted = params.get('photo');
+		const gallery = params.get('bpgpb');
+		if (!wanted || (gallery && gallery !== String(cId))) {
 			return undefined;
 		}
+		const index = gallery ? sortedPhotos.findIndex((photo) => String(photo.id) === wanted) : parseInt(wanted, 10) - 1;
+		const id = String(sortedPhotos[index]?.id || '');
+		if (!sortedPhotos[index]) {
+			return undefined;
+		}
+		// Show the page that holds the photo first.
+		if (index >= (parseInt(previewLimit, 10) || Infinity)) {
+			setShowAll(true);
+		}
+		setVisibleCount((count) => Math.max(count, Math.ceil((index + 1) / per) * per));
+		setPage(Math.floor(index / per) + 1);
 		const timer = setTimeout(() => {
-			if (!wrapRef.current) return;
+			// A link without a gallery name fits every gallery on the page: only the first one opens.
+			if (!wrapRef.current || document.querySelector('dialog.bpgpb-lightbox[open]')) return;
 			const anchors = Array.from(wrapRef.current.querySelectorAll(triggerSelector))
 				.filter((a) => !a.closest('.swiper-slide-duplicate'));
-			const target = anchors[p - 1];
+			const target = id ? anchors.find((a) => a.getAttribute('data-photo') === id) : anchors[index];
 			if (target) {
 				target.click();
 			}
@@ -662,7 +731,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 	}
 
 	// Convert a "16:9" style ratio into a CSS aspect-ratio value ("16 / 9").
-	const ratio = (coverImage.ratio || '1:1').replace(':', ' / ');
+	const ratio = String(coverImage.ratio || '1:1').replace(':', ' / ');
 
 	const wrapStyle = {
 		'--bpgpb-cols': columns.desktop ?? 3,
@@ -789,9 +858,10 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		return (
 			<a
 				className={itemClass}
-				key={photo.id || index}
+				key={photoKey(photo)}
 				href={httpUrl(media)}
 				data-bpgpb-lightbox={group}
+				data-photo={photo.id || undefined}
 				data-caption={lbCaption}
 				data-poster={isVideo ? poster : undefined}
 			>
@@ -827,9 +897,10 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		return (
 			<a
 				className={itemClass}
-				key={photo.id || index}
+				key={photoKey(photo)}
 				href={httpUrl(media)}
 				data-bpgpb-lightbox={group}
+				data-photo={photo.id || undefined}
 				data-caption={lbCaption}
 				data-poster={isVideo ? poster : undefined}
 			>
@@ -1138,8 +1209,8 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 					<div className={`bpgpb-gallery-inner bpgpb-gallery-inner--carousel${kenBurns ? ' bpgpb-kenburns' : ''}`} style={wrapStyle} ref={wrapRef}>
 						{carousel.arrows && (
 							<>
-								<button type="button" ref={prevRef} className="bpgpb-swiper-arrow bpgpb-swiper-arrow--prev" aria-label="Previous">‹</button>
-								<button type="button" ref={nextRef} className="bpgpb-swiper-arrow bpgpb-swiper-arrow--next" aria-label="Next">›</button>
+								<button type="button" ref={prevRef} className="bpgpb-swiper-arrow bpgpb-swiper-arrow--prev" aria-label={__('Previous', 'embed-google-photos')}>‹</button>
+								<button type="button" ref={nextRef} className="bpgpb-swiper-arrow bpgpb-swiper-arrow--next" aria-label={__('Next', 'embed-google-photos')}>›</button>
 							</>
 						)}
 
@@ -1154,7 +1225,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 							}}
 						>
 							{sortedPhotos.map((photo, index) => (
-								<SwiperSlide key={photo.id || index}>{renderItem(photo, index)}</SwiperSlide>
+								<SwiperSlide key={photoKey(photo)}>{renderItem(photo, index)}</SwiperSlide>
 							))}
 						</Swiper>
 					</div>
@@ -1198,11 +1269,11 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 						<p className="bpgpb-search-empty-text">{__('No matching photos found.', 'embed-google-photos')}</p>
 					</div>
 				) : (
-					<div className="bpgpb-gallery-inner bpgpb-gallery-inner--memories" style={wrapStyle} ref={wrapRef}>
+					<div className={`bpgpb-gallery-inner bpgpb-gallery-inner--memories${kenBurns ? ' bpgpb-kenburns' : ''}`} style={wrapStyle} ref={wrapRef}>
 						{carousel.arrows && (
 							<>
-								<button type="button" ref={prevRef} className="bpgpb-swiper-arrow bpgpb-swiper-arrow--prev" aria-label="Previous">‹</button>
-								<button type="button" ref={nextRef} className="bpgpb-swiper-arrow bpgpb-swiper-arrow--next" aria-label="Next">›</button>
+								<button type="button" ref={prevRef} className="bpgpb-swiper-arrow bpgpb-swiper-arrow--prev" aria-label={__('Previous', 'embed-google-photos')}>‹</button>
+								<button type="button" ref={nextRef} className="bpgpb-swiper-arrow bpgpb-swiper-arrow--next" aria-label={__('Next', 'embed-google-photos')}>›</button>
 							</>
 						)}
 						<Swiper
@@ -1217,7 +1288,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 							}}
 						>
 							{sortedPhotos.map((photo, index) => (
-								<SwiperSlide key={photo.id || index} style={{ width: '90px' }}>
+								<SwiperSlide key={photoKey(photo)} style={{ width: '90px' }}>
 									{renderMemoryItem(photo, index)}
 								</SwiperSlide>
 							))}
@@ -1230,7 +1301,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 
 	// ---- Grid / Masonry (with Load More / Pagination) ----
 	// A "preview limit" caps the grid to the first N photos with a "View all"
-	// button; until the visitor expands it, Load More / Pagination are hidden.
+	// button. Load More / Pagination are not used then.
 	const limit = Math.max(0, parseInt(previewLimit, 10) || 0);
 	const previewActive = limit > 0 && !showAll;
 
@@ -1243,6 +1314,9 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 	if (previewActive) {
 		pagePhotos = sortedPhotos.slice(0, limit);
 		showViewAll = sortedPhotos.length > limit;
+	} else if (limit > 0) {
+		// "View all" shows all photos at once, as the button says.
+		pagePhotos = sortedPhotos;
 	} else if ('load_more' === paginationType) {
 		pagePhotos = sortedPhotos.slice(0, visibleCount);
 		showLoadMore = visibleCount < sortedPhotos.length;
@@ -1299,7 +1373,15 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 							<button
 								type="button"
 								className="bpgpb-load-more"
-								onClick={() => setVisibleCount((count) => count + per)}
+								onClick={(e) => {
+									// The button goes away after the last photos: keep the keyboard focus in the gallery.
+									const grid = e.currentTarget.closest('.bpgpb-gallery-container');
+									const isLast = visibleCount + per >= sortedPhotos.length;
+									setVisibleCount((count) => count + per);
+									if (isLast) {
+										setTimeout(() => grid?.querySelectorAll(triggerSelector)[visibleCount]?.focus({ preventScroll: true }), 0);
+									}
+								}}
 							>
 								{loadMoreText || 'Load More'}
 							</button>
@@ -1313,6 +1395,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 									type="button"
 									key={i}
 									className={`bpgpb-page${activePage === i + 1 ? ' is-active' : ''}`}
+									aria-current={activePage === i + 1 ? 'page' : undefined}
 									onClick={() => goToPage(i + 1)}
 								>
 									{i + 1}

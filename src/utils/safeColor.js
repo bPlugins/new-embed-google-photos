@@ -2,8 +2,9 @@ const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const NAME = /^[a-z]+$/i;
 // Only what colors and gradients are written with: no quotes, colons, semicolons or backslashes.
 const CHARS = /^[\w\s.,%/#()+*-]+$/;
-const FUNCTIONS = /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|calc|var|(?:repeating-)?(?:linear|radial|conic)-gradient)$/i;
-const PRESET_VAR = /^var\(\s*--wp--(?:preset|custom)--/i;
+const FUNCTIONS = /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark|calc|var|(?:repeating-)?(?:linear|radial|conic)-gradient)$/i;
+// Any custom property: themes such as Astra, Kadence and Blocksy put their own names in the editor palette.
+const ANY_VAR = /^var\(\s*--[\w-]+\s*[,)]/i;
 
 const isBalanced = (value) => {
 	let depth = 0;
@@ -31,13 +32,14 @@ export const isColor = (value) => {
 	if (HEX.test(color) || NAME.test(color)) {
 		return true;
 	}
-	if (!CHARS.test(color) || !isBalanced(color)) {
+	// An open comment would swallow the rest of the gallery's CSS.
+	if (!CHARS.test(color) || /\/\*|\*\//.test(color) || !isBalanced(color)) {
 		return false;
 	}
 
 	const names = [...color.matchAll(/([\w-]*)\s*\(/g)];
 	return names.length > 0 && 0 === names[0].index && names.every(({ 1: name, index }) =>
-		FUNCTIONS.test(name) && ('var' !== name.toLowerCase() || PRESET_VAR.test(color.slice(index))));
+		FUNCTIONS.test(name) && ('var' !== name.toLowerCase() || ANY_VAR.test(color.slice(index))));
 };
 
 // An empty value stays empty (the stylesheet decides); anything that is not a color becomes the default.
@@ -58,9 +60,9 @@ const COLORS = {
 	searchBorderColor: '',
 };
 const COLOR_GROUPS = {
-	sortColors: { color: '#3c4043', bg: '#ffffff' },
-	countColors: { color: '#3c4043', bg: '#f1f3f4' },
-	loadMoreBtnColors: { color: '#fff', bg: '#2f5aae' },
+	sortColors: { color: '#3c4043', bg: '#ffffff', gradient: '' },
+	countColors: { color: '#3c4043', bg: '#f1f3f4', gradient: '' },
+	loadMoreBtnColors: { color: '#fff', bg: '#2f5aae', gradient: '' },
 	hover: { overlayColor: 'rgba(0,0,0,0.4)' },
 	imgBorder: { color: '#0575e6' },
 	loadMoreBtnBorder: { color: '#0575e6' },

@@ -80,15 +80,25 @@ const dropSelectors = (root, isUnwanted) => {
 };
 
 /**
- * Drops the rules of the shared styles (bpl-tools, read-only here) that no markup in this plugin uses: sale
- * notices, the editing outline, the video pop-up, and the block icon color (this plugin's icon has no
+ * Drops the rules of the shared styles (bpl-tools, read-only here) that no markup in this plugin uses: unused spacing
+ * helpers, list and date controls, loading and billing-cycle parts of the pricing pages, sale notices, the editing outline, the video pop-up, and the block icon color (this plugin's icon has no
  * `bPlBlockIcon` class, so the rule only reached other plugins' icons).
  */
 class DropUnusedCss {
 	apply(compiler) {
 		const { Compilation, sources } = compiler.webpack;
 		const postcss = require('postcss');
-		const isUnused = selector => /\.(?:onSale|bPlNowEditing|bPlVideoModal\w*|bPlBlockIcon)(?![\w-])/.test(selector);
+		const unused = [
+			'onSale', 'bPlNowEditing', 'bPlVideoModal\\w*', 'bPlBlockIcon',
+			// Editor. The spacing helpers in use are bPlMT5, bPlMT10, bPlMT20 and bPlMB5.
+			'bPl(?:Gap|ML|MR)\\d+', 'bPlMT(?:0|3|15|30|35)', 'bPlMB(?:0|3|10|15|20|30|35)', 'flex[1-6]',
+			'bPlInspectorInfo', 'bPlAutoTab', 'bPlToolbar', 'helpTooltip', 'DayPickerNavigation_button__horizontalDefault', 'CalendarDay\\w*',
+			'bplItemTitle', 'addItem', 'itemAction', 'duplicateItem', 'rateUs', 'bPlCustomPopover(?:Wrapper|Children)', 'bpgpb-notice--error',
+			// Dashboard.
+			'bPlDashboard(?:Container|Buttons|DemosGallery|PricingLoading|FeatureCompareLoading)', 'fc(?:Spinner|CycleWrap|Cycle|Save)',
+			'pricing(?:LoadingSpinner|CycleWrap|Cycle|Save|Suffix|LicenseSwitcher|LicenseBtn|MultiPlanFeatures|FeatureCheck|Empty)'
+		];
+		const isUnused = selector => new RegExp(`\\.(?:${unused.join('|')})(?![\\w-])`).test(selector);
 
 		compiler.hooks.thisCompilation.tap('DropUnusedCss', compilation => {
 			compilation.hooks.processAssets.tap({ name: 'DropUnusedCss', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 4 }, assets => {
@@ -183,6 +193,19 @@ class ScopeLibraryCss {
 					});
 					root.walkDecls(/^(?:-webkit-)?animation(?:-name)?$/, decl => {
 						decl.value = decl.value.replace(/(^|[\s,])([\w-]+)(?=[\s,]|$)/g, (all, before, word) => names.has(word) ? `${before}bpgpb-${word}` : all);
+					});
+					// PeekBox's window rule and Plyr's full-screen rule cover the whole page: only this plugin's own lightbox
+					// element may match them. `:where()` keeps each rule's specificity as it was.
+					root.walkRules(/\.peekbox|\.plyr--fullscreen-fallback/, rule => {
+						rule.selectors = rule.selectors.map(selector => {
+							if (/^\.plyr--fullscreen-fallback/.test(selector)) {
+								return `:where(dialog.bpgpb-lightbox) ${selector}`;
+							}
+							if (/\.peekbox(?![\w-])/.test(selector) && !/:where\([^)]*\.peekbox/.test(selector)) {
+								return selector.replace(/\.peekbox(?![\w-])/, '.peekbox:where(dialog.bpgpb-lightbox)');
+							}
+							return /^\.peekbox-/.test(selector) ? `:where(dialog.bpgpb-lightbox) ${selector}` : selector;
+						});
 					});
 					root.walkRules(':root', rule => {
 						if (rule.nodes.every(node => 'decl' === node.type && node.prop.startsWith('--swiper-'))) {

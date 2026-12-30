@@ -43,9 +43,64 @@ class Bpgpb_Google_Photos {
         delete_transient(self::FAILED_TRANSIENT);
     }
 
+    /**
+     * The saved access and refresh token. Versions up to 1.5.0 saved Google's whole answer without checking it: such an
+     * option is written again at once with only these two values, cleaned.
+     */
+    private static function stored_token()
+    {
+        $saved = get_option('bpgpb-google-photos');
+        if (!is_string($saved) || '' === $saved) {
+            return null;
+        }
+
+        $token  = json_decode($saved, true);
+        $access = self::clean_token($token);
+        $clean  = ['access_token' => $access ? $access['access_token'] : '', 'refresh_token' => ''];
+        if (isset($token['refresh_token']) && is_string($token['refresh_token'])) {
+            $clean['refresh_token'] = sanitize_text_field($token['refresh_token']);
+        }
+        if ('' === $clean['refresh_token'] && '[]' !== $saved) {
+            // The administrator's own credentials are kept apart, so a damaged answer never ends the connection.
+            $info = get_option('bpgpb_auth_info');
+            $clean['refresh_token'] = is_array($info) && isset($info['refresh_token']) && is_string($info['refresh_token']) ? sanitize_text_field($info['refresh_token']) : '';
+        }
+
+        if ('' === implode('', $clean)) {
+            // Disconnected ("[]"), or nothing usable.
+            if ('[]' !== $saved) {
+                update_option('bpgpb-google-photos', '[]', false);
+            }
+            return null;
+        }
+
+        if ($clean !== $token) {
+            update_option('bpgpb-google-photos', wp_json_encode($clean), false);
+            if (!$access) {
+                // No usable access token: ask Google for a new one now, not when the old one would have ended.
+                self::forget_state();
+            }
+        }
+
+        return $clean;
+    }
+
+    /** After an update: clean the option an earlier version left, once, without waiting for the next gallery to be edited. */
+    public static function clean_stored_token()
+    {
+        $options = (array) get_option('bpgpb_options', []);
+        if (!empty($options['token_cleaned'])) {
+            return;
+        }
+
+        self::stored_token();
+        $options['token_cleaned'] = true;
+        update_option('bpgpb_options', $options);
+    }
+
     public function get_client_token()
     {
-        $token = json_decode(get_option('bpgpb-google-photos') ?: '', true);
+        $token = self::stored_token();
         $is_not_expired = get_transient(self::FRESH_TRANSIENT) || get_transient(self::FAILED_TRANSIENT);
         if (!$is_not_expired && isset($token['refresh_token']) && $token['refresh_token'] != '') {
             $info = get_option('bpgpb_auth_info');
@@ -72,7 +127,6 @@ class Bpgpb_Google_Photos {
                 return $token;
             }
 
-            // Only the keys in use; earlier versions stored Google's whole answer.
             $token = [
                 'access_token'  => $new_token['access_token'],
                 'refresh_token' => sanitize_text_field($info['refresh_token']),
@@ -83,3 +137,5 @@ class Bpgpb_Google_Photos {
         return $token;
     }
 }
+
+add_action('admin_init', ['Bpgpb_Google_Photos', 'clean_stored_token']);

@@ -24,8 +24,9 @@ if (function_exists('bpgpb_fs')) {
 
 // On a network, network-active plugins load first: there, stand aside on each site where Pro is active.
 if (is_multisite() && isset(((array) get_site_option('active_sitewide_plugins', []))[plugin_basename(__FILE__)])) {
-    foreach ((array) get_option('active_plugins', []) as $bpgpb_active) {
-        if (is_string($bpgpb_active) && 'embed-google-photos.php' === basename($bpgpb_active) && plugin_basename(__FILE__) !== $bpgpb_active && file_exists(dirname(__DIR__) . '/' . $bpgpb_active)) {
+    // Full paths of the plugins active on this site only; WordPress leaves out missing files and network-active plugins.
+    foreach (wp_get_active_and_valid_plugins() as $bpgpb_active) {
+        if ('embed-google-photos.php' === basename($bpgpb_active)) {
             return;
         }
     }

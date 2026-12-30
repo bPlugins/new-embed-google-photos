@@ -1,10 +1,23 @@
 import { __ } from '@wordpress/i18n';
 import { useRef, useState } from 'react';
+import { getBlockType } from '@wordpress/blocks';
 import { PanelBody, Button, TextareaControl, Notice } from '@wordpress/components';
 
 // Content-specific attributes that describe THIS gallery's photos, not its
 // design — never exported/imported so styles copy cleanly between galleries.
-const EXCLUDE_KEYS = ['selectedPhotos', 'photosType', 'favorite', 'albumId', 'album', 'syncUrl', 'autoSync'];
+// cId is the gallery's own ID: two galleries with the same one would share their styles and lightbox.
+const EXCLUDE_KEYS = ['selectedPhotos', 'photosType', 'favorite', 'albumId', 'album', 'syncUrl', 'autoSync', 'keepOnGoogle', 'cId', 'sessionId', 'albumList', 'layoutShow'];
+
+// Whether an imported value has the type block.json gives this setting; a wrong type stops the gallery's script.
+const fitsType = (value, type) => {
+	if (null === value || undefined === value) {
+		return false;
+	}
+	if ('array' === type) {
+		return Array.isArray(value);
+	}
+	return typeof value === type && !Array.isArray(value);
+};
 
 /**
  * Import / Export inspector panel.
@@ -67,9 +80,10 @@ const ImportExport = ({ attributes, setAttributes }) => {
 			setNotice({ type: 'error', msg: __('This does not look like a gallery configuration.', 'embed-google-photos') });
 			return;
 		}
+		const settings = getBlockType('bpgpb/google-photos')?.attributes || {};
 		const clean = {};
 		Object.keys(parsed).forEach((key) => {
-			if (!EXCLUDE_KEYS.includes(key)) {
+			if (!EXCLUDE_KEYS.includes(key) && settings[key] && fitsType(parsed[key], settings[key].type)) {
 				clean[key] = parsed[key];
 			}
 		});

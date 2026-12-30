@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useBlockProps } from '@wordpress/block-editor';
-import { useSelect } from '@wordpress/data';
+import { useRegistry, useSelect } from '@wordpress/data';
 import { Button, Spinner, TextControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 
@@ -17,8 +17,9 @@ import { authDocsUrl, videos } from '../../admin/utils/data';
 import { VideoTip } from './VideoLink';
 
 const Edit = (props) => {
-	const { attributes, setAttributes, clientId } = props;
-	const { selectedPhotos = [] } = attributes;
+	const { attributes, setAttributes, clientId, name } = props;
+	const { cId, selectedPhotos = [] } = attributes;
+	const registry = useRegistry();
 
 	// When the block is edited inside a Gallery (bpgpb_gallery) post, show a
 	// copy-to-clipboard shortcode box so the user can embed it elsewhere.
@@ -29,9 +30,15 @@ const Edit = (props) => {
 	const isGalleryCPT = 'bpgpb_gallery' === postType;
 	const shortcode = `[google_photos id=${postId}]`;
 
-	// Persist a stable id so the frontend wrapper + lightbox grouping work.
+	// Persist a stable id so the frontend wrapper + lightbox grouping work. A saved id stays, so opening a post does
+	// not change it; only a new block, or a copy that shares its id with another gallery, gets one.
 	useEffect(() => {
-		if (clientId) {
+		if (!clientId) {
+			return;
+		}
+		const { getBlocksByName, getBlockAttributes } = registry.select('core/block-editor');
+		const isTaken = getBlocksByName(name).some((id) => id !== clientId && getBlockAttributes(id)?.cId === cId);
+		if (!cId || isTaken) {
 			setAttributes({ cId: clientId.substring(0, 10) });
 		}
 	}, [clientId]);

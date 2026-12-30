@@ -59,7 +59,9 @@ class bpgpb_Admin_Menu {
         if (!current_user_can('manage_options')) {
             return;
         }
-        echo '<div class="wrap"><h1>' . esc_html__('Gallery for Google Photos Settings', 'embed-google-photos') . '</h1><form method="post" action="options.php">';
+        echo '<div class="wrap"><h1>' . esc_html__('Gallery for Google Photos Settings', 'embed-google-photos') . '</h1>';
+        settings_errors(); // "Settings saved."
+        echo '<form method="post" action="options.php">';
         settings_fields('bpgpb_settings');
         do_settings_sections('bpgpb-settings');
         submit_button();

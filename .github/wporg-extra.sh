@@ -17,7 +17,7 @@ extra_source() {
 	# TRL-1 / TRL-3 (2026-12-13): Pro-plugin templates are never listed, counted or imported by the free plugin.
 	guard includes/templates.php 'foreach \(\$body->patterns as \$item\) \{\s*if \(self::is_pro_template\(\$item\)\) \{\s*continue;' "the Template Library lists Pro templates again (TRL-1, TRL-3)"
 	guard includes/templates.php 'if \(!\$template \|\| self::is_pro_template\(\$template\)\) \{\s*wp_send_json_error\(self::unreachable\(\)\);' "a Pro template can be imported, or gets its own message, again (TRL-1)"
-	guard includes/templates.php 'foreach \(\$body->patterns as \$template\) \{\s*if \(self::is_pro_template\(\$template\)\) \{\s*continue;' "the Template Library counts Pro templates again (TRL-1)"
+	guard includes/templates.php 'foreach \(\$body->patterns as \$template\) \{\s*if \(self::is_pro_template\(\$template\) \|\| !self::template_id\(\$template\)\) \{\s*continue;' "the Template Library counts Pro templates again (TRL-1)"
 	# TRL-4 (2026-12-13): the Template Library is this plugin's free-only copy (src/template-library/free/), not bpl-tools' shared one.
 	guard src/template-library/TemplateLibrary.js "import BPLTemplateLibrary from './free/TemplateLibrary';" "the Template Library is built from bpl-tools' shared component again, with its Free/Pro access state (TRL-4)"
 	guard webpack.config.js 'templateProBadge' "webpack no longer strips the Pro badge styles from template-library.css (TRL-4)"
@@ -26,7 +26,13 @@ extra_source() {
 	guard includes/google-api.php "private function verify_admin_request\(\)\s*\{\s*if \(!current_user_can\('manage_options'\)\)" "the Google endpoints are open to non-administrators again (1.5.0)"
 	guard includes/templates.php "'user-agent' => 'GalleryForGooglePhotos/'" "template requests use WordPress's User-Agent, which carries the site address, again (1.5.0)"
 	# 2026-12-13: the Google access token goes only to Google's media host over HTTPS.
-	guard includes/google-api.php 'preg_match\(./\(\^\|\\\.\)googleusercontent\\\.com\$/., \$host\)' "photo downloads no longer check the host before sending the access token"
+	guard includes/google-api.php 'preg_match\(./\(\^\|\\\.\)googleusercontent\\\.com\$/D., \$host\)' "photo downloads no longer check the host before sending the access token"
+	# 1.6.0 (SEC-15): only known template settings with fitting values are kept, and nothing is changed after the check.
+	guard includes/templates.php 'self::clean_values\(\$attributes, self::setting_rules\(\)\)' "template settings are no longer checked against the list of allowed settings (SEC-15)"
+	guard src/template-library/free/Templates.js 'parse\(markup\)' "template markup is changed after the PHP check again (SEC-15)"
+	guard includes/GooglePhotos.php "add_action\('admin_init', \['Bpgpb_Google_Photos', 'clean_stored_token'\]\)" "the raw Google answer saved by 1.5.0 stays in the database again (SEC-15)"
+	guard embed-google-photos.php 'foreach \(wp_get_active_and_valid_plugins\(\)' "the search for Pro builds a plugin path by itself again (STD-5)"
+	guard src/Components/Backend/Edit.js 'if \(!cId \|\| isTaken\)' "opening a post gives its galleries a new ID again (1.6.0)"
 	guard includes/google-api.php "'redirection' => 0,\s*'headers'\s*=> self::is_media_host" "a redirected photo download sends the access token to another host again (1.6.0)"
 	guard includes/google-api.php "'stream'\s*=> true" "photo downloads are held in memory and need WP_Filesystem again: fatal on hosts without direct file access (1.6.0)"
 	guard includes/google-api.php 'if \(\$items && !\$photos\)' "an import that saves nothing reports success again (1.6.0)"

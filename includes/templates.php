@@ -301,8 +301,8 @@ class Bpgpb_Templates
 
     /**
      * Template markup comes from another server, and the editor previews and inserts it. A template is made of
-     * gallery blocks, which save no HTML of their own, so only their block comments are kept, with every text in
-     * their settings cleaned. A comment with nothing to clean is passed on exactly as it came.
+     * gallery blocks, which save no HTML of their own, so only their block comments are kept, with only the settings
+     * this plugin has and values that fit them. Every comment is written again from the checked settings.
      */
     private static function clean_markup($content)
     {
@@ -313,52 +313,224 @@ class Bpgpb_Templates
 
         $clean = [];
         foreach ($blocks as $block) {
-            if (empty($block[1])) {
-                $clean[] = $block[0];
-                continue;
-            }
-
             // Objects, not arrays, so an empty {} stays {}.
-            $attributes = json_decode($block[1]);
+            $attributes = json_decode(empty($block[1]) ? '{}' : $block[1]);
+            if (!is_object($attributes)) {
+                // Some templates may arrive with escaped quotes. Undone here, before the check, never after it.
+                $attributes = json_decode(str_replace('\\"', '"', $block[1]));
+            }
             if (!is_object($attributes)) {
                 continue;
             }
 
-            $changed    = false;
-            $attributes = self::clean_values($attributes, $changed);
-            $clean[]    = $changed ? '<!-- wp:bpgpb/google-photos ' . serialize_block_attributes($attributes) . ' /-->' : $block[0];
+            $attributes = self::clean_values($attributes, self::setting_rules());
+            $clean[]    = '<!-- wp:bpgpb/google-photos ' . (get_object_vars($attributes) ? serialize_block_attributes($attributes) . ' ' : '') . '/-->';
         }
 
         return implode("\n\n", $clean);
     }
 
-    // The settings with HTML filtered as in a post and media addresses limited to http(s).
-    private static function clean_values($values, &$changed)
+    /**
+     * What each block setting may hold. Only these settings are kept, and only with a value that fits: the markup comes
+     * from another server and is saved with the post. "[x]" is a list of x; "min..max" is a number.
+     */
+    private static function setting_rules()
     {
-        foreach ($values as $key => $value) {
-            if (is_array($value) || is_object($value)) {
-                $clean = self::clean_values($value, $changed);
-            } elseif (!is_string($value) || '' === $value) {
+        $on       = 'bool';
+        $typo     = [
+            'fontFamily' => 'font', 'fontCategory' => 'font', 'fontVariant' => 'weight', 'fontWeight' => 'weight', 'isUploadFont' => $on,
+            'fontSize'   => ['desktop' => 'size', 'tablet' => 'size', 'mobile' => 'size'], 'lineHeight' => 'size', 'letterSpace' => 'size',
+            'fontStyle'  => 'normal|italic|oblique', 'textTransform' => 'none|capitalize|uppercase|lowercase',
+            'textDecoration' => 'auto|underline|overline|line-through|none',
+        ];
+        $colors   = ['color' => 'color', 'bg' => 'color', 'bgType' => 'solid|gradient', 'gradient' => 'color'];
+        $border   = ['width' => 'size', 'style' => 'none|hidden|solid|dotted|dashed|double|groove|ridge|inset|outset', 'color' => 'color', 'side' => 'sides', 'radius' => 'size'];
+        $focal    = ['x' => '0..1', 'y' => '0..1'];
+        $photo    = [
+            'id' => '0..9007199254740991', 'remote' => $on, 'type' => 'image|video', 'url' => 'url', 'thumb' => 'url', 'placeholder' => 'url', 'link' => 'url',
+            'srcset' => 'srcset', 'title' => 'text', 'alt' => 'text', 'album' => 'text', 'date' => 'date', 'syncKey' => 'id',
+            'width' => '0..100000', 'height' => '0..100000', 'focalPoint' => $focal,
+        ];
+
+        return [
+            'selectedPhotos' => [$photo], 'syncUrl' => 'url', 'keepOnGoogle' => $on, 'cId' => 'id', 'sessionId' => 'id',
+            'photosType' => 'id', 'favorite' => 'id', 'layoutShow' => 'id', 'albumId' => 'id', 'albumList' => ['text'], 'mediaType' => 'all_media|photo|video',
+            'album' => ['title' => 'text', 'isTitle' => $on, 'photosList' => $on, 'albumList' => $on],
+            'layout' => 'grid|masonry|carousel|memories', 'hoverEffect' => 'none|zoom|overlay|slide',
+            'imageFilter' => 'none|grayscale|sepia|vintage|warm|cool', 'imageFilterHover' => $on, 'kenBurns' => $on, 'kenBurnsSpeed' => '1..120',
+            'metaOverlay' => $on, 'showSort' => $on, 'previewLimit' => '0..10000', 'showCountBadge' => $on, 'deepLink' => $on, 'lightboxShare' => $on,
+            'sortColors' => $colors, 'sortBorderColor' => 'color', 'sortTypo' => $typo, 'countColors' => $colors, 'countTypo' => $typo,
+            'hover' => ['zoom' => '0..100', 'overlayColor' => 'color', 'duration' => '0..10000'],
+            'caption' => ['show' => $on, 'source' => 'title|date', 'position' => 'below|overlay'],
+            'lightbox' => ['caption' => $on, 'thumbs' => $on, 'download' => $on, 'slideshow' => $on, 'slideshowSpeed' => '500..60000'],
+            'video' => ['controls' => $on, 'autoplay' => $on, 'muted' => $on, 'loop' => $on, 'fitToWindow' => $on],
+            'captionTypo' => $typo, 'captionColor' => 'color',
+            'carousel' => ['autoplay' => $on, 'autoplaySpeed' => '500..60000', 'loop' => $on, 'arrows' => $on, 'dots' => $on],
+            'paginationType' => 'none|load_more|pagination', 'perPage' => '1..1000', 'loadMoreText' => 'text',
+            'columns' => ['desktop' => '1..12', 'tablet' => '1..12', 'mobile' => '1..12'], 'columnGap' => 'size', 'rowGap' => 'size',
+            'coverImage' => ['ratio' => 'ratio'], 'focalPoint' => $focal, 'imgBorder' => $border,
+            'loadMoreBtnTypo' => $typo, 'loadMoreBtnColors' => $colors, 'loadMoreBtnBorder' => $border,
+            'loadMoreBtnPadding' => ['top' => 'size', 'right' => 'size', 'bottom' => 'size', 'left' => 'size'],
+            'showSearch' => $on, 'searchStyle' => 'classic|expandable', 'showVoiceSearch' => $on, 'searchAutocomplete' => $on, 'searchHighlight' => $on,
+            'searchResultCount' => $on, 'searchChips' => $on, 'searchIcon' => 'id', 'searchPlaceholder' => 'text', 'searchAlign' => 'left|center|right',
+            'searchWidth' => 'size', 'searchHeight' => 'size', 'searchBgColor' => 'color', 'searchTextColor' => 'color', 'searchIconColor' => 'color',
+            'searchIconSize' => '1..200', 'searchBorderColor' => 'color', 'searchBorderRadius' => 'size', 'searchBorderWidth' => 'size', 'searchTypo' => $typo,
+            // Settings WordPress adds to every block.
+            'align' => 'wide|full', 'className' => 'classes', 'lock' => ['move' => $on, 'remove' => $on],
+            'metadata' => ['name' => 'text', 'patternName' => 'text', 'categories' => ['text']],
+        ];
+    }
+
+    // The settings that have a rule, each with a value that fits it; every other one is left out, so the block's default is used.
+    private static function clean_values($values, $rules, $nested = false)
+    {
+        $clean = new stdClass();
+
+        foreach (get_object_vars($values) as $key => $value) {
+            if (!isset($rules[$key])) {
                 continue;
-            } elseif (in_array($key, ['url', 'thumb', 'placeholder', 'syncUrl'], true)) {
-                $clean = preg_match('#^https?://#i', $value) && !preg_match('/[<>"\'\s]/', $value) ? $value : '';
-            } elseif ('srcset' === $key) {
-                $clean = preg_match('/(?:^|,)\s*(?!https?:\/\/|\s)|[<>"\']/i', $value) ? '' : $value;
-            } else {
-                $clean = false !== strpos($value, '<') ? wp_kses_post($value) : $value;
             }
 
-            if ($clean !== $value) {
-                $changed = true;
-                if (is_object($values)) {
-                    $values->{$key} = $clean;
-                } else {
-                    $values[$key] = $clean;
-                }
+            $new = self::clean_value($value, $rules[$key]);
+            // The typography control saves an empty size as null.
+            if (null !== $new || ($nested && null === $value && 'size' === $rules[$key])) {
+                $clean->{$key} = $new;
             }
         }
 
-        return $values;
+        return $clean;
+    }
+
+    // One value checked against its rule. Null when it does not fit.
+    private static function clean_value($value, $rule)
+    {
+        // A font size is one value or one per device.
+        if (is_array($rule) && isset($rule['desktop']) && 'size' === $rule['desktop'] && !is_object($value)) {
+            $rule = 'size';
+        }
+
+        if (is_array($rule)) {
+            if (!isset($rule[0])) {
+                return is_object($value) ? self::clean_values($value, $rule, true) : null;
+            }
+            if (!is_array($value)) {
+                return null;
+            }
+
+            $list = [];
+            foreach ($value as $item) {
+                $item = self::clean_value($item, $rule[0]);
+                if (null !== $item) {
+                    $list[] = $item;
+                }
+            }
+            return $list;
+        }
+
+        if ('bool' === $rule) {
+            return is_bool($value) ? $value : null;
+        }
+
+        if (preg_match('/^([\d.]+?)\.\.(\d+)$/D', $rule, $range)) {
+            if (!is_int($value) && !is_float($value) && !(is_string($value) && preg_match('/^\d{1,16}(?:\.\d{1,16})?$/D', $value))) {
+                return null;
+            }
+            $number = $value + 0;
+            return $number >= $range[1] && $number <= $range[2] ? $number : null;
+        }
+
+        // Sizes and font weights are saved as numbers too.
+        if (in_array($rule, ['size', 'weight'], true) && (is_int($value) || is_float($value))) {
+            return abs($value) <= 10000 ? $value : null;
+        }
+
+        if (!is_string($value)) {
+            return null;
+        }
+
+        return '' === $value ? '' : self::clean_text($value, $rule);
+    }
+
+    // A text setting that is not empty, checked against its rule. Null when it does not fit.
+    private static function clean_text($value, $rule)
+    {
+        $patterns = [
+            'id'     => '/^[A-Za-z0-9_-]{1,256}$/D',
+            'weight' => '/^(?:normal|bold|[1-9]00i?)$/D',
+            'font'   => '/^[\p{L}\p{N} ,._-]{1,200}$/uD',
+            'sides'  => '/^(?:all|(?:top|right|bottom|left)(?:Top|Right|Bottom|Left){0,3})$/D',
+            'ratio'  => '/^\d{1,2}:\d{1,2}$/D',
+            'date'   => '/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/D',
+        ];
+        $length            = '-?(?:\d{1,5}(?:\.\d{1,10})?|\.\d{1,10})(?:px|%|r?em|v[wh]|ch|pt)?|var\(--[\w-]{1,100}\)';
+        $patterns['size']  = '/^(?:' . $length . ')(?: (?:' . $length . ')){0,3}$/D';
+
+        if (isset($patterns[$rule])) {
+            return preg_match($patterns[$rule], $value) ? $value : null;
+        }
+
+        switch ($rule) {
+            case 'text':
+                return sanitize_text_field($value);
+            case 'color':
+                return self::is_color($value) ? $value : null;
+            case 'url':
+                return self::clean_url($value);
+            case 'srcset':
+                foreach (preg_split('/,\s+/', $value) as $candidate) {
+                    if (!preg_match('/^(\S+) \d{1,6}(?:\.\d{1,3})?[wx]$/D', $candidate, $part) || self::clean_url($part[1]) !== $part[1]) {
+                        return '';
+                    }
+                }
+                return $value;
+            case 'classes':
+                return implode(' ', array_filter(array_map('sanitize_html_class', explode(' ', $value))));
+        }
+
+        // The rest are lists of the values a setting offers.
+        return in_array($value, explode('|', $rule), true) ? $value : null;
+    }
+
+    // A complete http(s) address, or an empty text.
+    private static function clean_url($url)
+    {
+        if (!preg_match('#^https?://[^/]#i', $url) || preg_match('/[<>"\'\s\\\\]/', $url)) {
+            return '';
+        }
+        return esc_url_raw($url, ['http', 'https']);
+    }
+
+    // The same check as isColor() in src/utils/safeColor.js: a color or a gradient, never something that loads a file.
+    private static function is_color($value)
+    {
+        if (preg_match('/^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+)$/iD', $value)) {
+            return true;
+        }
+        if (strlen($value) > 2000 || !preg_match('#^[\w .,%/\#()+*-]+$#D', $value) || preg_match('#/\*|\*/#', $value)) {
+            return false;
+        }
+
+        $depth = 0;
+        foreach (str_split($value) as $char) {
+            $depth += '(' === $char ? 1 : (')' === $char ? -1 : 0);
+            if ($depth < 0) {
+                return false;
+            }
+        }
+
+        if (0 !== $depth || !preg_match_all('/([\w-]*)\s*\(/', $value, $names, PREG_OFFSET_CAPTURE) || 0 !== $names[0][0][1]) {
+            return false;
+        }
+        foreach ($names[1] as $name) {
+            if (!preg_match('/^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark|calc|var|(?:repeating-)?(?:linear|radial|conic)-gradient)$/iD', $name[0])) {
+                return false;
+            }
+            if ('var' === strtolower($name[0]) && !preg_match('/^var\(\s*--[\w-]+\s*[,)]/i', substr($value, $name[1]))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // Only the template's ID comes from the request; its markup is read from the template server here.
@@ -411,7 +583,7 @@ class Bpgpb_Templates
         }
 
         foreach ($body->patterns as $template) {
-            if (self::is_pro_template($template)) {
+            if (self::is_pro_template($template) || !self::template_id($template)) {
                 continue;
             }
 

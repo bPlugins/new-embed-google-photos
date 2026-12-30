@@ -20,6 +20,28 @@ if ( '' === $bpgpb_cid ) {
 }
 $bpgpb_id  = 'bpgpbGooglePhotos-' . $bpgpb_cid;
 
+// WordPress saves "&" as "&amp;" in block settings when the author has no unfiltered_html right. Decode every text once,
+// before the checks below, so "Tom & Jerry" is shown as it was typed. The output is encoded again further down.
+array_walk_recursive(
+	$attributes,
+	static function ( &$bpgpb_value ) {
+		if ( is_string( $bpgpb_value ) ) {
+			$bpgpb_value = html_entity_decode( $bpgpb_value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		}
+	}
+);
+
+// Escapes "[" and "]" inside the text values of encoded JSON, so WordPress never runs a title such as "[gallery]".
+$bpgpb_no_shortcodes = static function ( $bpgpb_encoded ) {
+	return (string) preg_replace_callback(
+		'/"[^"]*+"/',
+		static function ( $bpgpb_match ) {
+			return str_replace( array( '[', ']' ), array( '\u005b', '\u005d' ), $bpgpb_match[0] );
+		},
+		(string) $bpgpb_encoded
+	);
+};
+
 // Enrich each photo from its Media Library attachment so the gallery can render
 // a low-res blur-up placeholder and a responsive srcset. Done here (rather than
 // only at import time) so galleries picked before these features existed get
@@ -54,7 +76,8 @@ if ( ! empty( $attributes['selectedPhotos'] ) && is_array( $attributes['selected
 		}
 		foreach ( array( 'title', 'date', 'alt' ) as $bpgpb_text_key ) {
 			if ( isset( $bpgpb_photo[ $bpgpb_text_key ] ) ) {
-				$bpgpb_photo[ $bpgpb_text_key ] = sanitize_text_field( (string) $bpgpb_scalar( $bpgpb_photo[ $bpgpb_text_key ] ) );
+				// sanitize_text_field() turns a lone "<" ("5 < 6") into "&lt;"; the text is encoded for its place on the page later.
+				$bpgpb_photo[ $bpgpb_text_key ] = wp_specialchars_decode( sanitize_text_field( (string) $bpgpb_scalar( $bpgpb_photo[ $bpgpb_text_key ] ) ), ENT_QUOTES );
 			}
 		}
 		if ( isset( $bpgpb_photo['type'] ) ) {
@@ -153,21 +176,14 @@ if ( ! empty( $attributes['selectedPhotos'] ) && is_array( $attributes['selected
 // Kept in the saved block (editor state and older versions), but the gallery on the page does not use them.
 $bpgpb_view_attributes = array_diff_key( $attributes, array_flip( array( 'syncUrl', 'keepOnGoogle', 'sessionId', 'photosType', 'favorite', 'album', 'layoutShow', 'albumList', 'albumId' ) ) );
 $bpgpb_view_attributes['cId'] = $bpgpb_cid;
-if ( isset( $bpgpb_view_attributes['selectedPhotos'] ) && ! is_array( $bpgpb_view_attributes['selectedPhotos'] ) ) {
-	$bpgpb_view_attributes['selectedPhotos'] = array();
+if ( isset( $bpgpb_view_attributes['selectedPhotos'] ) ) {
+	// Only photos: anything else in the list would stop the gallery's script.
+	$bpgpb_view_attributes['selectedPhotos'] = array_values( array_filter( (array) $bpgpb_view_attributes['selectedPhotos'], 'is_array' ) );
 }
 
 // SECURITY: esc_attr() leaves entities that are already in the text (such as &quot;) as they are, and the browser
 // would decode them into the JSON's own quotes. The hex flags keep every quote, tag and "&" out of the text.
-$bpgpb_json = wp_json_encode( $bpgpb_view_attributes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
-// "[" and "]" inside text values only: WordPress would run a title such as "[gallery]" as a shortcode.
-$bpgpb_json = preg_replace_callback(
-	'/"[^"]*+"/',
-	static function ( $bpgpb_match ) {
-		return str_replace( array( '[', ']' ), array( '\u005b', '\u005d' ), $bpgpb_match[0] );
-	},
-	(string) $bpgpb_json
-);
+$bpgpb_json = $bpgpb_no_shortcodes( wp_json_encode( $bpgpb_view_attributes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) );
 
 $bpgpb_wrapper = get_block_wrapper_attributes(
 	array(
@@ -178,7 +194,7 @@ $bpgpb_wrapper = get_block_wrapper_attributes(
 ?>
 <div
 	<?php echo wp_kses_post( $bpgpb_wrapper ); ?>
-	data-attributes='<?php echo esc_attr( (string) $bpgpb_json ); ?>'>
+	data-attributes='<?php echo esc_attr( $bpgpb_json ); ?>'>
 </div>
 <?php
 // Schema.org JSON-LD (an ItemList of ImageObject) so Google can index the
@@ -190,6 +206,9 @@ if ( ! empty( $bpgpb_schema_items ) ) {
 		'@type'           => 'ItemList',
 		'itemListElement' => $bpgpb_schema_items,
 	);
-	echo '<script type="application/ld+json">' . wp_json_encode( $bpgpb_schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . '</script>';
+	wp_print_inline_script_tag(
+		$bpgpb_no_shortcodes( wp_json_encode( $bpgpb_schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ),
+		array( 'type' => 'application/ld+json' )
+	);
 }
 ?>

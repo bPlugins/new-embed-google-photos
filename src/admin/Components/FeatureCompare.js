@@ -102,7 +102,7 @@ const FeatureCompare = () => {
 				<h2>{__('Ready to go Pro?', 'embed-google-photos')}</h2>
 				<p>{sprintf(
 					/* translators: %d: Number of days. */
-					__('Pro adds the features marked "Pro only" above, plus future updates and priority support, backed by a %d days money-back guarantee.', 'embed-google-photos'),
+					__('Pro adds the features marked "Pro only" above and priority support, backed by a %d days money-back guarantee.', 'embed-google-photos'),
 					moneyBackDays
 				)}</p>
 			</div>

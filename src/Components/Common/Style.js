@@ -1,5 +1,6 @@
 import { getBoxValue } from '../../../../bpl-tools/utils/functions';
 import { getBorderCSS, getTypoCSS } from '../../../../bpl-tools/utils/getCSS';
+import { gradient as defaultGradient } from '../../../../bpl-tools/utils/data';
 import { withSafeColors } from '../../utils/safeColor';
 
 /**
@@ -12,13 +13,13 @@ import { withSafeColors } from '../../utils/safeColor';
  * @param {Object} props.attributes Block attributes.
  * @param {string} props.cId        Stable client id shared with the Gallery.
  */
-// Block attributes are untrusted: no value may end a declaration or rule, or pull in other CSS.
+// Block attributes are untrusted: no value may end a declaration or rule, open a comment, or pull in other CSS.
 // Colors are checked first (withSafeColors); no other setting may load a file either.
 const LOADS_FILE = /(?:url|src|image|image-set|cross-fade|element)\s*\(/i;
 // Characters go first, so removing one can't put a blocked word back together.
 const cleanCSSValue = (val) => {
 	const clean = String(val).replace(/[;{}<>\\]/g, '');
-	return LOADS_FILE.test(clean) || /@import|expression\s*\(/i.test(clean) ? '' : clean;
+	return LOADS_FILE.test(clean) || /@import|expression\s*\(|\/\*/i.test(clean) ? '' : clean;
 };
 const cleanCSSValues = (val) => {
 	if ('string' === typeof val) return cleanCSSValue(val);
@@ -35,6 +36,9 @@ const BUTTON_DEFAULTS = {
 	loadMoreBtnPadding: { top: '6px', right: '12px', bottom: '6px', left: '12px' },
 	loadMoreBtnBorder: { width: '1px', style: 'solid', color: '#0575e6', side: 'all', radius: '3px' },
 };
+// The background the color control saves: a color, or a gradient when "Gradient" is chosen (the control shows this
+// default until one is picked).
+const backgroundOf = ({ bgType, bg, gradient }) => 'gradient' === bgType ? gradient || defaultGradient : bg;
 const isChanged = (attributes, key) => undefined !== attributes?.[key] && JSON.stringify(attributes[key]) !== JSON.stringify(BUTTON_DEFAULTS[key]);
 
 const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
@@ -74,7 +78,8 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 
 	const sl = `#bpgpb-${cId}`;
 	const btnColor = loadMoreBtnColors.color || '#fff';
-	const btnBg = loadMoreBtnColors.bg || '#2f5aae';
+	const btnBg = backgroundOf(loadMoreBtnColors) || '#2f5aae';
+	const isBtnGradient = 'gradient' === loadMoreBtnColors.bgType;
 
 	// Security: everything below is injected into a raw <style> via
 	// dangerouslySetInnerHTML. Block attributes are author-controlled, so a
@@ -126,12 +131,12 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 
 					${sl} .bpgpb-sort {
 						${sortColors.color ? `color: ${sortColors.color};` : ''}
-						${sortColors.bg ? `background: ${sortColors.bg};` : ''}
+						${backgroundOf(sortColors) ? `background: ${backgroundOf(sortColors)};` : ''}
 						${sortBorderColor ? `border-color: ${sortBorderColor};` : ''}
 					}
 					${sl} .bpgpb-count-badge {
 						${countColors.color ? `color: ${countColors.color};` : ''}
-						${countColors.bg ? `background: ${countColors.bg};` : ''}
+						${backgroundOf(countColors) ? `background: ${backgroundOf(countColors)};` : ''}
 					}
 
 					${sl} .bpgpb-item.bpgpb-hover--zoom .bpgpb-item__media img {
@@ -198,7 +203,7 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 					${sl} .bpgpb-page.is-active {
 						color: ${btnColor};
 						background: ${btnBg};
-						border-color: ${btnBg};
+						border-color: ${isBtnGradient ? 'transparent' : btnBg};
 					}
 
 					${showSearch ? `

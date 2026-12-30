@@ -489,8 +489,13 @@ class Bpgpb_Google_Photos_API
     /** Whether the address is on Google's own media host, over HTTPS: the only place the access token is sent for a download. */
     private static function is_media_host($url)
     {
+        // No line breaks, spaces, backslash or "user@" in an address that gets the token.
+        if (preg_match('/[\x00-\x20\x7f\\\\@]/', $url)) {
+            return false;
+        }
         $host = (string) wp_parse_url($url, PHP_URL_HOST);
-        return 'https' === wp_parse_url($url, PHP_URL_SCHEME) && 1 === preg_match('/(^|\.)googleusercontent\.com$/', $host);
+        // Not bc.googleusercontent.com: those names belong to the servers of Google Cloud customers.
+        return 'https' === wp_parse_url($url, PHP_URL_SCHEME) && 1 === preg_match('/(^|\.)googleusercontent\.com$/D', $host) && !preg_match('/(^|\.)bc\.googleusercontent\.com$/D', $host);
     }
 
     /**

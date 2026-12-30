@@ -103,11 +103,11 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
 
             <ToggleControl label={__('Show Caption', 'embed-google-photos')} checked={false !== lightbox.caption} onChange={val => setLightbox('caption', val)} />
 
-            <ToggleControl className='bpgpb-mt10' label={__('Thumbnails Bar', 'embed-google-photos')} checked={false !== lightbox.thumbs} onChange={val => setLightbox('thumbs', val)} />
+            {'memories' !== layout && <ToggleControl className='bpgpb-mt10' label={__('Thumbnails Bar', 'embed-google-photos')} checked={false !== lightbox.thumbs} onChange={val => setLightbox('thumbs', val)} />}
 
-            <ToggleControl className='bpgpb-mt10' label={__('Download Button', 'embed-google-photos')} help={__('Add a download button to the lightbox toolbar so visitors can save the original image.', 'embed-google-photos')} checked={!!lightbox.download} onChange={val => setLightbox('download', val)} />
+            {'memories' !== layout && <ToggleControl className='bpgpb-mt10' label={__('Download Button', 'embed-google-photos')} help={__('Add a download button to the lightbox toolbar so visitors can save the original image.', 'embed-google-photos')} checked={!!lightbox.download} onChange={val => setLightbox('download', val)} />}
 
-            <ToggleControl className='bpgpb-mt10' label={__('Social Share Buttons', 'embed-google-photos')} help={__('Add Facebook, X, Pinterest and Copy-link buttons to the lightbox toolbar.', 'embed-google-photos')} checked={!!lightboxShare} onChange={val => setAttributes({ lightboxShare: val })} />
+            {'memories' !== layout && <ToggleControl className='bpgpb-mt10' label={__('Social Share Buttons', 'embed-google-photos')} help={__('Add Facebook, X, Pinterest and Copy-link buttons to the lightbox toolbar.', 'embed-google-photos')} checked={!!lightboxShare} onChange={val => setAttributes({ lightboxShare: val })} />}
 
             <ToggleControl className='bpgpb-mt10' label={__('Deep-link to Photo', 'embed-google-photos')} help={__('Update the page URL when a photo opens (?photo=N) so a direct link reopens it.', 'embed-google-photos')} checked={!!deepLink} onChange={val => setAttributes({ deepLink: val })} />
 
@@ -151,7 +151,7 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
 
                 <UnitControl className='bpgpb-mt20' label={__('Column Gap:', 'embed-google-photos')} labelPosition='left' value={columnGap} onChange={val => setAttributes({ columnGap: val })} units={[pxUnit(30), perUnit(3), emUnit(2)]} isResetValueOnUnitChange={true} />
 
-                <UnitControl className='bpgpb-mt20' label={__('Row Gap:', 'embed-google-photos')} labelPosition='left' value={rowGap} onChange={val => setAttributes({ rowGap: val })} units={[pxUnit(40), perUnit(3), emUnit(2.5)]} isResetValueOnUnitChange={true} />
+                {'carousel' !== layout && <UnitControl className='bpgpb-mt20' label={__('Row Gap:', 'embed-google-photos')} labelPosition='left' value={rowGap} onChange={val => setAttributes({ rowGap: val })} units={[pxUnit(40), perUnit(3), emUnit(2.5)]} isResetValueOnUnitChange={true} />}
             </>}
             <VideoRow topic="layouts" />
         </PanelBody>

@@ -39,6 +39,7 @@ class Bpgpb_Album_Link
         }
 
         $url = isset($_POST['url']) && is_string($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
+        $url = preg_replace('#^http://#i', 'https://', $url);
         if (!$this->is_valid_album_url($url)) {
             wp_send_json_error(__('Please enter a valid Google Photos shared album link.', 'embed-google-photos'));
         }
@@ -206,16 +207,23 @@ class Bpgpb_Album_Link
         foreach ((array) $rows as $row) {
             $media = (is_array($row) && isset($row[1]) && is_array($row[1])) ? $row[1] : [];
             $img   = isset($media[0]) && is_string($media[0]) ? $media[0] : '';
-            if (!preg_match('#^https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]+$#D', $img)) {
+            // The D flag: without it, "$" also accepts an address that ends in a line break.
+            if (!preg_match('#^https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]{1,2048}$#D', $img)) {
                 continue;
             }
             $items[] = [
                 'url'    => $img,
-                'width'  => isset($media[1]) && is_scalar($media[1]) ? (int) $media[1] : 0,
-                'height' => isset($media[2]) && is_scalar($media[2]) ? (int) $media[2] : 0,
+                'width'  => self::pixels($media[1] ?? 0),
+                'height' => self::pixels($media[2] ?? 0),
             ];
         }
         return $items;
+    }
+
+    /** A width or height from Google's answer; 0 (unknown) when it is not a sensible number. */
+    private static function pixels($value)
+    {
+        return is_numeric($value) && $value >= 1 && $value <= 100000 ? (int) $value : 0;
     }
 
     /**
@@ -275,7 +283,7 @@ class Bpgpb_Album_Link
         $dims = [];
         if (preg_match_all('#"(https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]+)",(\d+),(\d+)#', $body, $dim_matches, PREG_SET_ORDER)) {
             foreach ($dim_matches as $dm) {
-                $dims[$dm[1]] = [(int) $dm[2], (int) $dm[3]];
+                $dims[$dm[1]] = [self::pixels($dm[2]), self::pixels($dm[3])];
             }
         }
 
@@ -298,7 +306,7 @@ class Bpgpb_Album_Link
     /** Whether the URL looks like a Google Photos shared-album link. */
     private function is_valid_album_url($url)
     {
-        if (!$url || !wp_http_validate_url($url)) {
+        if (!$url || !wp_http_validate_url($url) || 'https' !== wp_parse_url($url, PHP_URL_SCHEME) || wp_parse_url($url, PHP_URL_PORT)) {
             return false;
         }
         $host = wp_parse_url($url, PHP_URL_HOST);

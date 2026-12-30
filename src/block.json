@@ -24,10 +24,6 @@
 		"keepOnGoogle": {
 			"type": "boolean"
 		},
-		"align": {
-			"type": "string",
-			"default": ""
-		},
 		"cId": {
 			"type": "string",
 			"default": ""
