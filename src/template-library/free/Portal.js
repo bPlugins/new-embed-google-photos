@@ -1,7 +1,7 @@
 /**
  * The Template Library modal's container at the end of the page.
  *
- * A copy of bpl-tools v3.1.2 TemplateLibrary/Components/Portal.js (GPL-2.0-or-later) with this plugin's own ID:
+ * A copy of bpl-tools v3.2.1 TemplateLibrary/Components/Portal.js (GPL-2.0-or-later) with this plugin's own ID:
  * with the shared one, two bPlugins libraries on a page would use each other's container and colors.
  */
 

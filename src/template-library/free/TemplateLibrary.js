@@ -1,7 +1,7 @@
 /**
  * The Template Library for this free plugin: button, modal state, favorites and the Connect step.
  *
- * A copy of bpl-tools v3.1.2 TemplateLibrary/index.js (GPL-2.0-or-later) without the Free / Pro access
+ * A copy of bpl-tools v3.2.1 TemplateLibrary/index.js (GPL-2.0-or-later) without the Free / Pro access
  * state, its counts and the pricing link: the server sends only templates that work in this plugin
  * (includes/templates.php), so every listed template can be imported. Hooks and the styles
  * still come from bpl-tools, unchanged.
@@ -50,14 +50,14 @@ const TemplateLibrary = ({
 
 	const isFavorites = 'favorites' === type;
 
-	const { main, isLoading: mainLoading } = useTemplatesMain(nonce, type, ajaxActionMain, active);
-	const { templates: fTemplates, totalCount, refetchTemplates, isLoading: templatesLoading } = useTemplates(nonce, type, category, pageNumber, search, ajaxActionTemplates, perPage, active && !isFavorites);
+	const { main, isLoading: mainLoading, error: mainError, retry: retryMain } = useTemplatesMain(nonce, type, ajaxActionMain, active);
+	const { templates: fTemplates, totalCount, refetchTemplates, retry: retryList, isLoading: templatesLoading, error: listError } = useTemplates(nonce, type, category, pageNumber, search, ajaxActionTemplates, perPage, active && !isFavorites);
 
 	// { all, categories: { <cat>: { total } } }, counted on the server.
 	const counts = useTemplateCounts(nonce, type, active && !isFavorites, ajaxActionCounts);
 
-	const { favorites, toggleFavorite } = useFavorites(nonce, prefix, active);
-	const { favTemplates, isLoading: favLoading } = useFavoriteTemplates(nonce, ajaxActionTemplates, favorites, active && isFavorites);
+	const { favorites, toggleFavorite, favoritesReady, favoritesError, retryFavorites } = useFavorites(nonce, prefix, active);
+	const { favTemplates, isLoading: favLoading, error: favError, retry: retryFavTemplates } = useFavoriteTemplates(nonce, ajaxActionTemplates, favorites, active && isFavorites);
 
 	// Connects or disconnects the library. The plugin's PHP stores the choice and answers { granted }.
 	const onConsent = (allow) => {
@@ -170,7 +170,15 @@ const TemplateLibrary = ({
 				templates: isFavorites ? favVisible : templates,
 				setTemplates,
 				totalCount,
-				templatesLoading: isFavorites ? favLoading : templatesLoading,
+				// Favorites are loading until the saved favorites have loaded too (not "No Templates Found!!")
+				templatesLoading: isFavorites ? (favLoading || (!favoritesReady && !favoritesError)) : templatesLoading,
+				templatesError: isFavorites ? (favoritesError || favError) : listError,
+				// "Try again" asks for what failed: the saved favorites, the favorite templates, or the
+				// list (the same page, for Load More).
+				retryTemplates: isFavorites ? (favoritesError ? retryFavorites : retryFavTemplates) : retryList,
+				// The categories failing leaves the list and Load More alone: the sidebar says so.
+				mainError: isFavorites ? '' : mainError,
+				retryMain,
 				types,
 				type,
 				refetchTemplates,
@@ -188,7 +196,10 @@ const TemplateLibrary = ({
 				sendContent,
 				perPage,
 				favorites,
-				toggleFavorite
+				toggleFavorite,
+				favoritesReady,
+				favoritesError,
+				retryFavorites
 			}} />
 		</Portal>
 	</>;

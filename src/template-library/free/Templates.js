@@ -1,7 +1,7 @@
 /**
  * The Template Library's template grid for this free plugin: every card has an Import button.
  *
- * A copy of bpl-tools v3.1.2 TemplateLibrary/Components/Templates.js (GPL-2.0-or-later) without the
+ * A copy of bpl-tools v3.2.1 TemplateLibrary/Components/Templates.js (GPL-2.0-or-later) without the
  * access filter and the link to a pricing page. The server sends only templates that work in this
  * plugin (includes/templates.php). Used by free/Modal.js.
  */
@@ -13,6 +13,7 @@ import { parse } from '@wordpress/blocks';
 import { Spinner } from '@wordpress/components';
 
 import { sanitizeURL } from '../../../../bpl-tools/utils/common';
+import { ajaxErrorText } from '../../../../bpl-tools/TemplateLibrary/utils';
 import { externalIcon, plusIcon, heartIcon, heartFillIcon } from '../../../../bpl-tools/utils/icons';
 
 const Templates = ({
@@ -26,9 +27,15 @@ const Templates = ({
 	ajaxActionImport,
 	sendContent = true,
 	favorites,
-	toggleFavorite
+	toggleFavorite,
+	favoritesReady = true,
+	favoritesError = '',
+	retryFavorites,
+	templatesError = '',
+	retryTemplates
 }) => {
 	const [isLoading, setIsLoading] = useState(false);
+	const [importError, setImportError] = useState(null); // { id, message }
 
 	const visible = templates || [];
 
@@ -38,7 +45,9 @@ const Templates = ({
 	const isBusy = (templatesLoading || mainLoading) && !templates?.length;
 
 	const importTemplate = (ID, itemType, original_content) => {
+		if (isLoading) return;
 		setIsLoading(ID);
+		setImportError(null);
 
 		wp.ajax
 			// Only the id and type are needed: the plugin's PHP reads the markup from the template server.
@@ -66,17 +75,27 @@ const Templates = ({
 					} catch (error) {
 						// eslint-disable-next-line no-console
 						console.error(error);
+						setImportError({ id: ID, message: __('This template could not be inserted.', 'embed-google-photos') });
 					}
+				} else {
+					setImportError({ id: ID, message: __('The template came back empty. Please try again.', 'embed-google-photos') });
 				}
 			})
 			.fail((error) => {
 				// eslint-disable-next-line no-console
 				console.error(error);
 				setIsLoading(false);
+				setImportError({ id: ID, message: ajaxErrorText(error, __('Import failed. Please try again.', 'embed-google-photos')) });
 			});
 	};
 
 	return <div className='modalBodyCanvas'>
+		{/* The Favorites tab shows this error in place of its list */}
+		{favoritesError && 'favorites' !== type && <p className='templatesFavoritesError' role='alert'>
+			{favoritesError}
+			{retryFavorites && <button type='button' onClick={retryFavorites}>{__('Try again', 'embed-google-photos')}</button>}
+		</p>}
+
 		{isBusy ?
 			<div className='bPlPlaceCenter'>
 				<Spinner className='bPlSpinner' />
@@ -105,6 +124,8 @@ const Templates = ({
 										className={`templateFavoriteBtn ${isFav ? 'isFav' : ''}`}
 										aria-pressed={isFav}
 										aria-label={isFav ? __('Remove from favorites', 'embed-google-photos') : __('Add to favorites', 'embed-google-photos')}
+										// Until the saved favorites are loaded, a click could replace them
+										disabled={!favoritesReady}
 										onClick={() => toggleFavorite(itemType, ID)}
 									>
 										{isFav ? heartFillIcon : heartIcon}
@@ -138,15 +159,22 @@ const Templates = ({
 									</>}
 								</button>
 							</div>
+
+							{importError?.id === ID && <p className='templateImportError' role='alert'>{importError.message}</p>}
 						</div>
 					})}
 				</div>
 
 				{children}
 			</> :
-				<div className='bPlPlaceCenter templatesNotFound'>
-					{__('No Templates Found!!', 'embed-google-photos')}
-				</div>}
+				templatesError ?
+					<div className='bPlPlaceCenter templatesNotFound templatesError' role='alert'>
+						{templatesError}
+						{retryTemplates && <button type='button' className='templatesRetry' onClick={retryTemplates}>{__('Try again', 'embed-google-photos')}</button>}
+					</div> :
+					<div className='bPlPlaceCenter templatesNotFound'>
+						{__('No Templates Found!!', 'embed-google-photos')}
+					</div>}
 	</div>;
 };
 export default Templates;

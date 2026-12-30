@@ -205,14 +205,14 @@ class Bpgpb_Album_Link
         $items = [];
         foreach ((array) $rows as $row) {
             $media = (is_array($row) && isset($row[1]) && is_array($row[1])) ? $row[1] : [];
-            $img   = isset($media[0]) ? (string) $media[0] : '';
+            $img   = isset($media[0]) && is_string($media[0]) ? $media[0] : '';
             if (!preg_match('#^https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]+$#', $img)) {
                 continue;
             }
             $items[] = [
                 'url'    => $img,
-                'width'  => isset($media[1]) ? (int) $media[1] : 0,
-                'height' => isset($media[2]) ? (int) $media[2] : 0,
+                'width'  => isset($media[1]) && is_scalar($media[1]) ? (int) $media[1] : 0,
+                'height' => isset($media[2]) && is_scalar($media[2]) ? (int) $media[2] : 0,
             ];
         }
         return $items;

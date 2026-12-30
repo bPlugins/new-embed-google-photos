@@ -1,7 +1,7 @@
 /**
  * The Template Library's sidebar for this free plugin: search, categories and the connection line.
  *
- * A copy of bpl-tools v3.1.2 TemplateLibrary/Components/Sidebar.js (GPL-2.0-or-later) without the
+ * A copy of bpl-tools v3.2.1 TemplateLibrary/Components/Sidebar.js (GPL-2.0-or-later) without the
  * All / Free / Pro filter: every template listed here can be imported. Used by free/Modal.js.
  */
 
@@ -16,6 +16,8 @@ import { searchIcon } from '../../../../bpl-tools/utils/icons';
 const Sidebar = ({
 	main,
 	mainLoading,
+	mainError = '',
+	retryMain,
 	setTemplates,
 	type,
 	category,
@@ -72,6 +74,11 @@ const Sidebar = ({
 		</div>
 
 		<div className='sidebarHeading'>{__('Categories', 'embed-google-photos')}</div>
+
+		{mainError && !mainLoading && <div className='sidebarCategoriesError' role='alert'>
+			<p>{mainError}</p>
+			{retryMain && <button type='button' onClick={retryMain}>{__('Try again', 'embed-google-photos')}</button>}
+		</div>}
 
 		<div className='sidebarCategories'>
 			{mainLoading ? <div className='bPlPlaceCenter'>

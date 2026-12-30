@@ -4,7 +4,7 @@ Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, photos, google photos, gallery, album
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 1.5.2
+Stable tag: 1.5.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -167,26 +167,23 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 == Changelog ==
 
-= 1.5.2 - 30 December, 2026 =
+= 1.5.1 - 30 December, 2026 =
+* Security: Answers from Google and the template server are checked and cleaned before they are stored, used or shown.
 * Security: Photo text and IDs saved in a gallery can no longer add a script to its links. Update recommended.
+* Security: Colors in block settings accept only colors, so a saved value can no longer load a file from another site.
 * Security: Only users who can edit posts can list galleries in the REST API.
+* Security: The Google access token is not sent along if a photo or video download is redirected to another host.
+* Fixed: Unexpected answers from Google or the template server, and malformed requests, no longer cause a PHP error or an import that never ends.
+* Fixed: A failed Google token renewal waits five minutes before the next try.
 * Fixed: Photo titles with quotes, HTML entities or square brackets no longer leave a gallery blank.
 * Fixed: Numbered page buttons follow the button's typography, padding and border when you change them.
-* Fixed: Deleting two copies of the plugin in one bulk action.
-* Improved: The block is named "Gallery for Google Photos", like the plugin. Galleries you already made keep working.
-* Improved: The gallery's carousel and lightbox styles no longer set names shared with other plugins.
-* Removed: Padlock icons and more unused styles and code.
-
-= 1.5.1 - 24 December, 2026 =
-* Security: Colors in block settings accept only colors, so a saved value can no longer load a file from another site.
-* Security: Answers from Google and the template server are checked before they are stored or shown.
-* Fixed: Malformed requests to the album and favorites actions return an error instead of stopping PHP.
-* Fixed: A failed Google token renewal waits five minutes before the next try.
-* Fixed: Notice and console error on the Widgets screen.
-* Fixed: Right-to-left sites load the right-to-left styles for galleries, the dashboard and the Template Library.
+* Fixed: Notice and console error on the Widgets screen, right-to-left styles, and deleting two copies of the plugin in one bulk action.
 * New: The shortcode also works as [bpgpb_google_photos]; [google_photos] keeps working.
-* Improved: Plain arrows instead of lock and crown icons on the dashboard's upgrade links; unused styles and code removed.
-* Updated: bpl-tools 3.1.2; the build contains one copy of Immer (11.2.26); React Router 7.18.8.
+* Improved: The block is named "Gallery for Google Photos", like the plugin. Galleries you already made keep working.
+* Improved: The Template Library shows an error with a "Try again" button when something cannot be loaded or imported.
+* Improved: Carousel and lightbox styles no longer set names shared with other plugins; border widths below 1px are shown; new dashboard picture.
+* Removed: Lock and crown icons, unused styles and unused code.
+* Updated: bpl-tools 3.2.1, Immer 11.2.26 (one copy) and React Router 7.18.8; the readme credits the Font Awesome icons.
 
 = 1.5.0 - 13 December, 2026 =
 * New: PeekBox lightbox, replacing Fancybox.
@@ -199,7 +196,7 @@ Please report security bugs found in the source code of the Gallery for Google P
 * Fixed: Block styles no longer affect the rest of the page.
 * Fixed: Gallery posts are no longer locked to a single block.
 * Updated: Swiper 14.5.0 (security fix), Immer 11.2.14, Plyr 3.8.5, React Router 7.18.7.
-* Removed: Freemius SDK, seasonal sale notices, Font Awesome, Axios and unused code.
+* Removed: Freemius SDK, seasonal sale notices, the Font Awesome font files, Axios and unused code.
 * Requires: WordPress 6.6 or later, PHP 7.4 or later.
 
 = 1.3.3 - 2 December, 2026 =
@@ -274,11 +271,8 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 == Upgrade Notice ==
 
-= 1.5.2 =
-Security release: fixes a script injection through saved gallery text. Please update. Galleries look the same and need no changes.
-
 = 1.5.1 =
-Security release: stricter checks on block colors, template content and Google's answers. Galleries look the same and need no changes.
+Security release: fixes a script injection through saved gallery text and checks answers from Google and the template server more strictly. Please update. Galleries you already made need no changes.
 
 = 1.5.0 =
 New PeekBox lightbox, an opt-in Template Library, and a dashboard that sends no requests on its own. Plugin data is now kept on uninstall unless you turn on "Delete data on uninstall".
@@ -288,15 +282,15 @@ New PeekBox lightbox, an opt-in Template Library, and a dashboard that sends no 
 You can find the source code, report bugs, and contribute to the development of this plugin on our GitHub repository:
 [**Gallery for Google Photos on GitHub**](https://github.com/bPlugins/new-embed-google-photos)
 
-The JavaScript and CSS in `build/` are compiled from the `src/` folder, which is included in the plugin download and in the GitHub repository. [The source of this version](https://github.com/bPlugins/new-embed-google-photos/tree/v1.5.2/src) is tagged `v1.5.2`. Versions before 1.5.0 were released before releases were tagged here: the [commit history](https://github.com/bPlugins/new-embed-google-photos/commits/main) holds the source of 1.2.1 to 1.3.1, and versions 1.0.0 to 1.0.9, 1.3.2 and 1.3.3 have no matching commit. To build the files yourself (Node.js 20.19 or newer):
+The JavaScript and CSS in `build/` are compiled from the `src/` folder, which is included in the plugin download and in the GitHub repository. [The source of this version](https://github.com/bPlugins/new-embed-google-photos/tree/v1.5.1/src) is tagged `v1.5.1`. Versions before 1.5.0 were released before releases were tagged here: the [commit history](https://github.com/bPlugins/new-embed-google-photos/commits/main) holds the source of 1.2.1 to 1.3.1, and versions 1.0.0 to 1.0.9, 1.3.2 and 1.3.3 have no matching commit. To build the files yourself (Node.js 20.19 or newer):
 
-1. In an empty folder, clone [new-embed-google-photos](https://github.com/bPlugins/new-embed-google-photos) at tag `v1.5.2` into a folder named `embed-google-photos`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v3.1.2) at tag `v3.1.2` into a folder named `bpl-tools` next to it.
+1. In an empty folder, clone [new-embed-google-photos](https://github.com/bPlugins/new-embed-google-photos) at tag `v1.5.1` into a folder named `embed-google-photos`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v3.2.1) at tag `v3.2.1` into a folder named `bpl-tools` next to it.
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
 3. In the `embed-google-photos` folder, run `npm ci`, then `npm run build`. The versions of the bundled libraries come from its `package-lock.json`.
 
-The build uses [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) 35 (webpack) and needs Node.js 20.19 or later. The release contains every file the build writes.
+The build uses [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) 35 (webpack). The release contains every file the build writes.
 
-* **Shared components that `src` imports:** [bpl-tools v3.1.2](https://github.com/bPlugins/bpl-tools/tree/v3.1.2)
+* **Shared components that `src` imports:** [bpl-tools v3.2.1](https://github.com/bPlugins/bpl-tools/tree/v3.2.1)
 
 == External Services ==
 
@@ -373,7 +367,7 @@ Terms & privacy: https://schema.org/docs/terms.html
 
 == Third-Party Libraries ==
 
-This plugin bundles the following third-party JavaScript libraries.
+This plugin bundles these third-party libraries and icons.
 
 = Swiper 14.5.0 =
 * **Source:** https://swiperjs.com/
@@ -404,9 +398,14 @@ This plugin bundles the following third-party JavaScript libraries.
 * **License:** MIT – https://github.com/remix-run/react-router/blob/main/LICENSE.md
 * **Purpose:** Client-side routing for the plugin's admin "Help & Demos" dashboard.
 
-= bpl-tools v3.1.2 =
+= Font Awesome Free (icons) =
+* **Source:** https://fontawesome.com – by Fonticons, Inc.
+* **License:** CC BY 4.0 – https://creativecommons.org/licenses/by/4.0/
+* **Purpose:** Some SVG icons in the editor, dashboard and Template Library, a few of them moved or resized. No font files.
+
+= bpl-tools v3.2.1 =
 * **Source / GitHub:** https://github.com/bPlugins/bpl-tools
 * **License:** GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
 * **Purpose:** Shared utility library providing admin dashboard components and common Gutenberg editor controls.
-* **Changed here:** the Template Library is built from `src/template-library/free/`: `TemplateLibrary.js`, `Modal.js`, `Sidebar.js`, `Templates.js` and `Portal.js` are copies of bpl-tools' `TemplateLibrary/index.js` and `TemplateLibrary/Components/Modal.js`, `Sidebar.js`, `Templates.js` and `Portal.js` with this plugin's own container ID and without the Free/Pro access state and filter, the Pro badge and the pricing link, because this plugin lists only templates it can import. The build step `StripTemplateAccessCss` in `webpack.config.js` removes the matching styles (`.sidebarAccess`, `.toPricing`, `.is-pro`, `.templateProBadge`) from `build/template-library.css`, `DropUnusedCss` removes shared styles this plugin does not use, and the padlock in `Consent.js` becomes an info icon.
-* **External Services:** None on its own. The dashboard pages built with it show data and pictures that ship with this plugin; see "Plugin dashboard links" under External Services.
+* **Changed here:** the Template Library is built from `src/template-library/free/`: copies of bpl-tools' `TemplateLibrary/index.js` and its `Modal`, `Sidebar`, `Templates` and `Portal` components with this plugin's own container ID and without the Free/Pro access state and filter, the Pro badge and the pricing link, because this plugin lists only templates it can import. The build step `StripTemplateAccessCss` in `webpack.config.js` removes the matching styles (`.sidebarAccess`, `.toPricing`, `.is-pro`, `.templateProBadge`) from `build/template-library.css`, `DropUnusedCss` removes shared styles this plugin does not use, and the padlock in `Consent.js` becomes an info icon.
+* **External Services:** None on its own. See "Plugin dashboard links" under External Services.

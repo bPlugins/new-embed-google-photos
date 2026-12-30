@@ -84,7 +84,7 @@ report error pro-lock "Plan tier value" "'tier'[[:space:]]*=>" '*.php'
 report error pro-lock "Locked Pro row or badge" \
 	"bfields-row--locked|bfields-badge--pro|bfields-repeater--locked|'pro'[[:space:]]*=>[[:space:]]*(true|!empty)" '*.php' '*.js' '*.css'
 report error pro-controls-index "Pro-lock CSS (import bpl-tools ProControls per component, not the index)" \
-	'\.(bplProIdentifier|labelPro|bplProGroupBtn|bplProModal|bPlProAds|bPlAdvertiseCard|radioControlRadioControlPro)\b' '*.css'
+	'\.(bplProIdentifier|bPlLabelPro|bplProGroupBtn|bplProModal|bPlProAds|bPlAdvertiseCard|bPlRadioControlPro)\b' '*.css'
 
 section "Activation must not change other plugins"
 report error deactivate "deactivate_plugins() call" 'deactivate_plugins[[:space:]]*\(' '*.php'

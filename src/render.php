@@ -29,6 +29,10 @@ $bpgpb_id  = 'bpgpbGooglePhotos-' . $bpgpb_cid;
 // below. Building it server-side (not in the React view) means search engines
 // read the image metadata straight from the HTML, without running JavaScript.
 $bpgpb_schema_items = array();
+// A photo's fields are single values; a list where a value belongs becomes empty.
+$bpgpb_scalar = static function ( $bpgpb_value ) {
+	return is_scalar( $bpgpb_value ) ? $bpgpb_value : '';
+};
 if ( ! empty( $attributes['selectedPhotos'] ) && is_array( $attributes['selectedPhotos'] ) ) {
 	foreach ( $attributes['selectedPhotos'] as &$bpgpb_photo ) {
 		if ( ! is_array( $bpgpb_photo ) ) {
@@ -41,16 +45,16 @@ if ( ! empty( $attributes['selectedPhotos'] ) && is_array( $attributes['selected
 		// and video markup — both rendered via innerHTML — as stored XSS. Treat
 		// every field as untrusted and normalise it here, before it is output.
 		if ( isset( $bpgpb_photo['id'] ) ) {
-			$bpgpb_photo['id'] = absint( $bpgpb_photo['id'] );
+			$bpgpb_photo['id'] = absint( $bpgpb_scalar( $bpgpb_photo['id'] ) );
 		}
 		foreach ( array( 'url', 'thumb', 'placeholder' ) as $bpgpb_url_key ) {
 			if ( isset( $bpgpb_photo[ $bpgpb_url_key ] ) ) {
-				$bpgpb_photo[ $bpgpb_url_key ] = esc_url_raw( (string) $bpgpb_photo[ $bpgpb_url_key ] );
+				$bpgpb_photo[ $bpgpb_url_key ] = esc_url_raw( (string) $bpgpb_scalar( $bpgpb_photo[ $bpgpb_url_key ] ) );
 			}
 		}
 		foreach ( array( 'title', 'date', 'alt' ) as $bpgpb_text_key ) {
 			if ( isset( $bpgpb_photo[ $bpgpb_text_key ] ) ) {
-				$bpgpb_photo[ $bpgpb_text_key ] = sanitize_text_field( (string) $bpgpb_photo[ $bpgpb_text_key ] );
+				$bpgpb_photo[ $bpgpb_text_key ] = sanitize_text_field( (string) $bpgpb_scalar( $bpgpb_photo[ $bpgpb_text_key ] ) );
 			}
 		}
 		if ( isset( $bpgpb_photo['type'] ) ) {
@@ -58,13 +62,13 @@ if ( ! empty( $attributes['selectedPhotos'] ) && is_array( $attributes['selected
 		}
 		foreach ( array( 'width', 'height' ) as $bpgpb_int_key ) {
 			if ( isset( $bpgpb_photo[ $bpgpb_int_key ] ) ) {
-				$bpgpb_photo[ $bpgpb_int_key ] = (int) $bpgpb_photo[ $bpgpb_int_key ];
+				$bpgpb_photo[ $bpgpb_int_key ] = (int) $bpgpb_scalar( $bpgpb_photo[ $bpgpb_int_key ] );
 			}
 		}
 		if ( isset( $bpgpb_photo['srcset'] ) ) {
 			// srcset is only ever used as a DOM attribute (React srcSet), but strip
 			// any angle brackets/quotes as defence in depth.
-			$bpgpb_photo['srcset'] = preg_replace( '/[<>"\']/', '', (string) $bpgpb_photo['srcset'] );
+			$bpgpb_photo['srcset'] = preg_replace( '/[<>"\']/', '', (string) $bpgpb_scalar( $bpgpb_photo['srcset'] ) );
 		}
 
 		// Shared-album photos kept on Google carry their own placeholder/srcset and
@@ -149,6 +153,9 @@ if ( ! empty( $attributes['selectedPhotos'] ) && is_array( $attributes['selected
 // Kept in the saved block (editor state and older versions), but the gallery on the page does not use them.
 $bpgpb_view_attributes = array_diff_key( $attributes, array_flip( array( 'syncUrl', 'keepOnGoogle', 'sessionId', 'photosType', 'favorite', 'album', 'layoutShow', 'albumList', 'albumId' ) ) );
 $bpgpb_view_attributes['cId'] = $bpgpb_cid;
+if ( isset( $bpgpb_view_attributes['selectedPhotos'] ) && ! is_array( $bpgpb_view_attributes['selectedPhotos'] ) ) {
+	$bpgpb_view_attributes['selectedPhotos'] = array();
+}
 
 // SECURITY: esc_attr() leaves entities that are already in the text (such as &quot;) as they are, and the browser
 // would decode them into the JSON's own quotes. The hex flags keep every quote, tag and "&" out of the text.

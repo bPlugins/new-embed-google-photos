@@ -35,7 +35,7 @@ export const dashboardInfo = (info) => {
         displayOurPlugins: false,
         media: {
             logo: `${imagesUrl}icon-128x128.png`,
-            thumbnail: `${imagesUrl}thumbnail.png`,
+            thumbnail: `${imagesUrl}thumbnail.svg`,
             video: 'https://www.youtube.com/watch?v=ufKMktJm1ho'
         },
         pages: {

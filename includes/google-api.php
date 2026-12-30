@@ -15,6 +15,11 @@ class Bpgpb_Google_Photos_API
 {
     const PICKER_BASE = 'https://photospicker.googleapis.com/v1';
 
+    // 100 items per page, so far more than the 2000 items one import takes.
+    const MAX_PICKER_PAGES = 100;
+
+    const MAX_REDIRECTS = 5;
+
     public function __construct()
     {
         // OAuth connect (admin enters their own Google credentials).
@@ -96,8 +101,9 @@ class Bpgpb_Google_Photos_API
     /** Get a fresh, valid access token from the server-side stored credentials. */
     private function get_access_token()
     {
-        $token = (new Bpgpb_Google_Photos())->get_client_token();
-        return isset($token['access_token']) ? $token['access_token'] : '';
+        // Checked here too: versions before 1.5.1 stored Google's answer as it came.
+        $token = Bpgpb_Google_Photos::clean_token((new Bpgpb_Google_Photos())->get_client_token());
+        return $token ? $token['access_token'] : '';
     }
 
     /**
@@ -250,9 +256,7 @@ class Bpgpb_Google_Photos_API
 
         // pollingConfig.pollInterval looks like "5s"; (int) cast yields 5.
         $poll_seconds = isset($body['pollingConfig']['pollInterval']) ? (int) $body['pollingConfig']['pollInterval'] : 3;
-        if ($poll_seconds < 2) {
-            $poll_seconds = 2;
-        }
+        $poll_seconds = min(30, max(2, $poll_seconds));
 
         wp_send_json_success([
             'sessionId'      => $session_id,
@@ -302,12 +306,13 @@ class Bpgpb_Google_Photos_API
         // List every picked media item (paginated).
         $items      = [];
         $page_token = '';
+        $pages      = 0;
         do {
             $url = add_query_arg(
                 array_filter([
                     'sessionId' => $session_id,
                     'pageSize'  => 100,
-                    'pageToken' => $page_token,
+                    'pageToken' => rawurlencode($page_token), // add_query_arg() does not encode values
                 ]),
                 self::PICKER_BASE . '/mediaItems'
             );
@@ -325,10 +330,12 @@ class Bpgpb_Google_Photos_API
             if (!empty($body['mediaItems']) && is_array($body['mediaItems'])) {
                 $items = array_merge($items, $body['mediaItems']);
             }
+            $last_token = $page_token;
             $page_token = self::text($body, 'nextPageToken');
-            // Safety ceiling so a runaway session can't loop forever; well above
-            // any realistic single-gallery pick.
-        } while ($page_token && count($items) < 2000);
+            $pages++;
+            // Safety ceilings so a runaway session can't loop forever, even when Google keeps
+            // sending empty pages; well above any realistic single-gallery pick.
+        } while ($page_token && $page_token !== $last_token && $pages < self::MAX_PICKER_PAGES && count($items) < 2000);
 
         // Download + sideload each picked item into the Media Library.
         $photos = [];
@@ -439,21 +446,7 @@ class Bpgpb_Google_Photos_API
             return 0;
         }
 
-        // The access token is sent only to Google's own media host over HTTPS, never to an address the API response could point elsewhere.
-        $host = (string) wp_parse_url($download_url, PHP_URL_HOST);
-        if ('https' !== wp_parse_url($download_url, PHP_URL_SCHEME) || !preg_match('/(^|\.)googleusercontent\.com$/', $host)) {
-            return 0;
-        }
-
-        $response = wp_safe_remote_get($download_url, [
-            'user-agent' => self::user_agent(),
-            'timeout' => $timeout,
-            'headers' => ['Authorization' => 'Bearer ' . $access_token],
-        ]);
-        if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {
-            return 0;
-        }
-        $bytes = wp_remote_retrieve_body($response);
+        $bytes = self::is_media_host($download_url) ? self::download($download_url, $access_token, $timeout) : '';
         if ('' === $bytes) {
             return 0;
         }
@@ -477,6 +470,49 @@ class Bpgpb_Google_Photos_API
             return 0;
         }
         return (int) $attachment_id;
+    }
+
+    /** Whether the address is on Google's own media host, over HTTPS: the only place the access token is sent for a download. */
+    private static function is_media_host($url)
+    {
+        $host = (string) wp_parse_url($url, PHP_URL_HOST);
+        return 'https' === wp_parse_url($url, PHP_URL_SCHEME) && 1 === preg_match('/(^|\.)googleusercontent\.com$/', $host);
+    }
+
+    /**
+     * The bytes at a media address, or '' on failure. Redirects are followed here, one by one, because WordPress
+     * would send the Authorization header along to whatever host a redirect names.
+     */
+    private static function download($url, $access_token, $timeout)
+    {
+        for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
+            if ('https' !== wp_parse_url($url, PHP_URL_SCHEME)) {
+                return '';
+            }
+
+            $response = wp_safe_remote_get($url, [
+                'user-agent'  => self::user_agent(),
+                'timeout'     => $timeout,
+                'redirection' => 0,
+                'headers'     => self::is_media_host($url) ? ['Authorization' => 'Bearer ' . $access_token] : [],
+            ]);
+            if (is_wp_error($response)) {
+                return '';
+            }
+
+            $code = (int) wp_remote_retrieve_response_code($response);
+            if (200 === $code) {
+                return wp_remote_retrieve_body($response);
+            }
+
+            $location = wp_remote_retrieve_header($response, 'location');
+            if (!in_array($code, [301, 302, 303, 307, 308], true) || !is_string($location) || '' === $location) {
+                return '';
+            }
+            $url = WP_Http::make_absolute_url($location, $url);
+        }
+
+        return '';
     }
 
     /**

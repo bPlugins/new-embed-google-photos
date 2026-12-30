@@ -102,13 +102,56 @@ class Bpgpb_Templates
             return $response;
         }
 
-        return json_decode(wp_remote_retrieve_body($response));
+        $body = json_decode(wp_remote_retrieve_body($response));
+
+        // An error page or anything else that is not a JSON object is a failed request, never an answer.
+        if (200 !== (int) wp_remote_retrieve_response_code($response) || !is_object($body)) {
+            return new WP_Error('bpgpb_template_server', self::unreachable());
+        }
+
+        return $body;
+    }
+
+    // An answer with a template list. Only list items in the expected form are kept, so the code below can rely on it.
+    private static function get_templates($url)
+    {
+        $body = self::get_json($url);
+
+        if (is_wp_error($body)) {
+            return $body;
+        }
+
+        if (!isset($body->patterns) || !is_array($body->patterns)) {
+            return new WP_Error('bpgpb_template_server', self::unreachable());
+        }
+
+        $body->patterns = array_values(array_filter($body->patterns, 'is_object'));
+
+        return $body;
+    }
+
+    // A text from the template server, cleaned; anything that is not text becomes empty.
+    private static function text($value)
+    {
+        return is_string($value) ? sanitize_text_field($value) : '';
+    }
+
+    // A list of texts from the template server, cleaned.
+    private static function texts($values)
+    {
+        return is_array($values) ? array_values(array_filter(array_map([self::class, 'text'], $values), 'strlen')) : [];
+    }
+
+    // A web address from the template server: http(s) only, otherwise empty.
+    private static function web_url($value)
+    {
+        return is_string($value) ? esc_url_raw($value, ['http', 'https']) : '';
     }
 
     // Every template of this plugin, with only the requested fields.
     private static function all_templates($type, $fields)
     {
-        return self::get_json(add_query_arg([
+        return self::get_templates(add_query_arg([
             'type'   => $type,
             'plugin' => self::PLUGIN_SLUG,
             'fields' => $fields,
@@ -127,9 +170,7 @@ class Bpgpb_Templates
     // A template's categories without the server's free / pro tier label.
     private static function content_categories($item)
     {
-        $cats = isset($item->category) && is_array($item->category) ? $item->category : [];
-
-        return array_values(array_diff($cats, ['free', 'pro']));
+        return array_values(array_diff(self::texts($item->category ?? []), ['free', 'pro']));
     }
 
     // Category list, limited to the categories this plugin's templates use.
@@ -147,22 +188,33 @@ class Bpgpb_Templates
             wp_send_json_error(self::unreachable());
         }
 
-        if ($body && isset($body->{$typeFilter})) {
+        $categories = [];
+
+        if (isset($body->{$typeFilter}) && is_array($body->{$typeFilter})) {
             $mine = $this->plugin_categories($type);
 
-            $body->{$typeFilter} = array_values(array_filter($body->{$typeFilter}, function ($cat) use ($mine) {
-                return isset($cat->name) && in_array($cat->name, $mine, true);
-            }));
+            // Only the fields the library shows, each cleaned; the rest of the answer is not passed on.
+            foreach ($body->{$typeFilter} as $cat) {
+                $name = is_object($cat) ? self::text($cat->name ?? '') : '';
+
+                if ('' !== $name && in_array($name, $mine, true)) {
+                    $categories[] = [
+                        'name'  => $name,
+                        'label' => self::text($cat->label ?? ''),
+                        'count' => is_scalar($cat->count ?? 0) ? absint($cat->count ?? 0) : 0,
+                    ];
+                }
+            }
         }
 
-        wp_send_json_success($body);
+        wp_send_json_success([$typeFilter => $categories]);
     }
 
     private function plugin_categories($type)
     {
         $body = self::all_templates($type, 'category');
 
-        if (is_wp_error($body) || !$body || !isset($body->patterns)) {
+        if (is_wp_error($body)) {
             return [];
         }
 
@@ -188,7 +240,7 @@ class Bpgpb_Templates
         $perPage = min(100, max(1, absint(wp_unslash($_POST['perPage'] ?? 9))));
         $search = sanitize_text_field(wp_unslash($_POST['search'] ?? ''));
         // Fetch every match and page it here, so Pro-plugin templates can be left out before paging.
-        $body = self::get_json(add_query_arg([
+        $body = self::get_templates(add_query_arg([
             'type'     => $type,
             'start'    => 0,
             'end'      => 10000,
@@ -196,7 +248,7 @@ class Bpgpb_Templates
             'plugin'   => self::PLUGIN_SLUG,
             'category' => rawurlencode($category),
             'keywords' => rawurlencode($search),
-            'fields'   => 'ID,category,keywords,original_content,thumbnail,title,type,url,preview_url',
+            'fields'   => 'ID,category,keywords,original_content,thumbnail,title,preview_url',
         ], self::API . '/blocks'));
 
         if (is_wp_error($body)) {
@@ -208,39 +260,43 @@ class Bpgpb_Templates
 
     /**
      * Only the templates that work in this plugin; the Pro plugin's are left out before paging.
-     * Titles arrive HTML-encoded ("&amp;"); the modal prints them as text.
+     * Only the fields the library uses are passed on, each cleaned for what it holds.
      */
     private static function free_only($body, $pageNumber, $perPage)
     {
-        if (!$body || !isset($body->patterns) || !is_array($body->patterns)) {
-            return $body;
-        }
-
         $free = [];
         foreach ($body->patterns as $item) {
             if (self::is_pro_template($item)) {
                 continue;
             }
 
-            if (isset($item->title)) {
-                $item->title = html_entity_decode($item->title, ENT_QUOTES, 'UTF-8');
-            }
-
-            $item->category = self::content_categories($item);
-
-            $free[] = $item;
-        }
-
-        $body->count = count($free);
-        $body->patterns = array_slice($free, ($pageNumber - 1) * $perPage, $perPage);
-
-        foreach ($body->patterns as $item) {
-            if (isset($item->original_content)) {
-                $item->original_content = self::clean_markup($item->original_content);
+            if (self::template_id($item)) {
+                $free[] = $item;
             }
         }
 
-        return $body;
+        $patterns = [];
+        foreach (array_slice($free, ($pageNumber - 1) * $perPage, $perPage) as $item) {
+            $title = $item->title ?? '';
+
+            $patterns[] = [
+                'ID'               => self::template_id($item),
+                // Titles arrive HTML-encoded ("&amp;"); the modal prints them as text.
+                'title'            => is_string($title) ? sanitize_text_field(html_entity_decode($title, ENT_QUOTES, 'UTF-8')) : '',
+                'category'         => self::content_categories($item),
+                'keywords'         => self::texts($item->keywords ?? []),
+                'thumbnail'        => self::web_url($item->thumbnail ?? ''),
+                'preview_url'      => self::web_url($item->preview_url ?? ''),
+                'original_content' => self::clean_markup($item->original_content ?? ''),
+            ];
+        }
+
+        return ['count' => count($free), 'patterns' => $patterns];
+    }
+
+    private static function template_id($item)
+    {
+        return isset($item->ID) && is_scalar($item->ID) ? absint($item->ID) : 0;
     }
 
     /**
@@ -318,9 +374,9 @@ class Bpgpb_Templates
         $template = null;
         $body = $id ? self::all_templates($type, 'ID,category,original_content') : null;
 
-        if ($body && !is_wp_error($body) && isset($body->patterns) && is_array($body->patterns)) {
+        if ($body && !is_wp_error($body)) {
             foreach ($body->patterns as $item) {
-                if (isset($item->ID) && absint($item->ID) === $id) {
+                if (self::template_id($item) === $id) {
                     $template = $item;
                     break;
                 }
@@ -352,10 +408,6 @@ class Bpgpb_Templates
 
         if (is_wp_error($body)) {
             wp_send_json_error(self::unreachable());
-        }
-
-        if (!$body || !isset($body->patterns)) {
-            wp_send_json_success($counts);
         }
 
         foreach ($body->patterns as $template) {
@@ -391,8 +443,7 @@ class Bpgpb_Templates
         $userId = get_current_user_id();
 
         if (isset($_POST['favorites'])) {
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON string; every decoded value is cast through absint() in favorite_ids().
-            $raw = is_string($_POST['favorites']) ? json_decode(wp_unslash($_POST['favorites']), true) : null;
+            $raw = is_string($_POST['favorites']) ? json_decode(sanitize_text_field(wp_unslash($_POST['favorites'])), true) : null;
 
             if (!is_array($raw)) {
                 wp_send_json_error('Invalid Request');
@@ -410,7 +461,11 @@ class Bpgpb_Templates
 
         // Until a user saves their own, they see the shared list that earlier versions kept in an option.
         if (!is_array($favorites)) {
-            $favorites = get_option(self::FAVORITES_OPTION, ['patterns' => [], 'pages' => []]);
+            $favorites = (array) get_option(self::FAVORITES_OPTION, []);
+            $favorites = [
+                'patterns' => self::favorite_ids($favorites['patterns'] ?? []),
+                'pages'    => self::favorite_ids($favorites['pages'] ?? []),
+            ];
         }
 
         wp_send_json_success($favorites);

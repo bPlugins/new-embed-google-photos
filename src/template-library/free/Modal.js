@@ -1,7 +1,7 @@
 /**
  * The Template Library's modal for this free plugin: header tabs, the Connect step, sidebar, grid and Load More.
  *
- * A copy of bpl-tools v3.1.2 TemplateLibrary/Components/Modal.js (GPL-2.0-or-later) without the Free / Pro
+ * A copy of bpl-tools v3.2.1 TemplateLibrary/Components/Modal.js (GPL-2.0-or-later) without the Free / Pro
  * access filter: Load More compares with the category's total. It uses this plugin's free sidebar and grid.
  */
 
@@ -32,7 +32,10 @@ const Modal = (props) => {
 		setPageNumber,
 		modalTitle = __('Templates Library', 'embed-google-photos'),
 		perPage = 9,
-		counts
+		counts,
+		templates = [],
+		templatesError = '',
+		retryTemplates
 	} = props;
 
 	// Mobile only: the sidebar collapses into an overlay behind a toggle bar.
@@ -136,7 +139,14 @@ const Modal = (props) => {
 				{sidebarOpen && <div className='sidebarBackdrop' onClick={closeSidebar} />}
 
 				<Templates {...props} {...{ setShow, perPage }}>
-					{'favorites' !== type && (templatesLoading || (perPage * pageNumber) < getFilteredTotal()) ?
+					{/* A failed request while templates are already listed (Load More): the error and a
+						retry of the same page go under the list, and nothing already listed goes away. */}
+					{templatesError && !templatesLoading && templates.length ?
+						<div className='modalBodyBottom templatesLoadError' role='alert'>
+							<p>{templatesError}</p>
+							{retryTemplates && <button className='templatesLoadMore' onClick={retryTemplates}>{__('Try again', 'embed-google-photos')}</button>}
+						</div> :
+					'favorites' !== type && (templatesLoading || (perPage * pageNumber) < getFilteredTotal()) ?
 						<div className='modalBodyBottom'>
 							{templatesLoading ?
 								<Spinner className='bPlSpinner' /> :

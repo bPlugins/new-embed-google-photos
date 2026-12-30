@@ -1,5 +1,4 @@
 const path = require('path');
-const { NormalModuleReplacementPlugin } = require('webpack');
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 const ESLintPlugin = require('eslint-webpack-plugin');
 
@@ -31,9 +30,9 @@ class StripGoogleFontsImport {
 /**
  * Keeps the shared editor styles (bpl-tools, read-only here) inside this plugin's own controls.
  *
- * bpl-tools ships spacing helpers such as `.mt20` and a few rules for the whole editor. In the
+ * bpl-tools ships spacing helpers such as `.bPlMT20`. In the
  * editor stylesheet (`index.css`) the helpers are limited to this plugin's panels and the pop-overs
- * its controls open (never every `.components-popover`), the full-width rule to this block, and the editor width override is dropped.
+ * its controls open (never every `.components-popover`).
  * `:where()` keeps each rule's specificity as it was.
  */
 class ScopeSharedEditorCss {
@@ -41,16 +40,12 @@ class ScopeSharedEditorCss {
 		const { Compilation, sources } = compiler.webpack;
 		const postcss = require('postcss');
 		const scope = ':where(.bPlPanelBody, .bPlTabPanel, .bpgpbPanelBody, .bPlDropdownPopover, .bPlColorPopover)';
-		const isHelper = selector => /^\.(mt|mb|ml|mr|gap)\d+$/.test(selector.trim());
+		const isHelper = selector => /^\.bPl(?:MT|MB|ML|MR|Gap)\d+$/.test(selector.trim());
 
 		const scopeRule = rule => {
 			const selectors = rule.selectors.map(s => s.trim());
 
-			if ('.edit-post-visual-editor .editor-styles-wrapper' === selectors.join(',')) {
-				rule.remove();
-			} else if (selectors.every(s => /\[data-align=full\]$/.test(s) && /^\.(block-editor-block-list__block|wp-block)\[/.test(s))) {
-				rule.selectors = ['.wp-block-bpgpb-google-photos[data-align=full]'];
-			} else if (selectors.every(isHelper) || '.components-button.has-icon .dashicon' === selectors.join(',')) {
+			if (selectors.every(isHelper)) {
 				rule.selectors = selectors.map(s => `${scope} ${s}`);
 			}
 		};
@@ -201,13 +196,6 @@ class ScopeLibraryCss {
 	}
 }
 
-// The dashboard's two upgrade links use a plain arrow, not the shared library's padlock and crown.
-const neutralUpgradeIcons = new NormalModuleReplacementPlugin(/^(?:\.\.\/)+utils\/icons$/, resource => {
-	if (/[\\/]bpl-tools[\\/]Admin[\\/](?:Header|Welcome[\\/]Overview)[\\/]Free\.js$/.test(resource.contextInfo.issuer)) {
-		resource.request = path.resolve(__dirname, 'src/admin/utils/upgradeIcons.js');
-	}
-});
-
 module.exports = {
 	...defaultConfig,
 	entry: {
@@ -220,8 +208,8 @@ module.exports = {
 		...defaultConfig.resolve,
 		alias: {
 			...defaultConfig.resolve?.alias,
-			// One copy of each, at the version in this plugin's package-lock.json. bpl-tools has no lock file, so its
-			// own copies would change from one install to the next.
+			// One copy of each, at the version in this plugin's package-lock.json. bpl-tools has its
+			// own copies, which would add a second one to the build.
 			immer: path.resolve(__dirname, 'node_modules/immer'),
 			'react-router-dom': path.resolve(__dirname, 'node_modules/react-router-dom')
 		}
@@ -305,7 +293,6 @@ module.exports = {
 		new StripTemplateAccessCss(),
 		new DropUnusedCss(),
 		new ScopeLibraryCss(),
-		neutralUpgradeIcons,
 		new AssetPhpAbspathGuard()
 	],
 	optimization: {},
