@@ -33,7 +33,7 @@ const IconPicker = ({ value, onChange, label }) => {
 					className="bpgpb-icon-picker-modal"
 				>
 					<div className="bpgpb-icon-picker-grid">
-						{Object.entries(searchIcons).map(([key, Icon]) => {
+						{Object.entries(searchIcons).filter(([key]) => 'search-28' !== key || key === currentVal).map(([key, Icon]) => {
 							const isActive = currentVal === key;
 							return (
 								<button

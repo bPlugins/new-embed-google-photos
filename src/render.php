@@ -1,6 +1,6 @@
 <?php
 /**
- * Frontend markup for the Embed Google Photos block.
+ * Frontend markup for the Gallery for Google Photos block.
  *
  * Renders an empty wrapper carrying the block attributes as JSON. The view
  * script (view.js) rehydrates the shared Gallery React component from it, so
@@ -13,7 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$bpgpb_cid = ! empty( $attributes['cId'] ) ? $attributes['cId'] : wp_unique_id();
+// The ID goes into HTML ids, CSS and JavaScript selectors, so only letters, digits, "_" and "-" stay.
+$bpgpb_cid = isset( $attributes['cId'] ) && is_scalar( $attributes['cId'] ) ? preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $attributes['cId'] ) : '';
+if ( '' === $bpgpb_cid ) {
+	$bpgpb_cid = wp_unique_id();
+}
 $bpgpb_id  = 'bpgpbGooglePhotos-' . $bpgpb_cid;
 
 // Enrich each photo from its Media Library attachment so the gallery can render
@@ -144,6 +148,19 @@ if ( ! empty( $attributes['selectedPhotos'] ) && is_array( $attributes['selected
 
 // Kept in the saved block (editor state and older versions), but the gallery on the page does not use them.
 $bpgpb_view_attributes = array_diff_key( $attributes, array_flip( array( 'syncUrl', 'keepOnGoogle', 'sessionId', 'photosType', 'favorite', 'album', 'layoutShow', 'albumList', 'albumId' ) ) );
+$bpgpb_view_attributes['cId'] = $bpgpb_cid;
+
+// SECURITY: esc_attr() leaves entities that are already in the text (such as &quot;) as they are, and the browser
+// would decode them into the JSON's own quotes. The hex flags keep every quote, tag and "&" out of the text.
+$bpgpb_json = wp_json_encode( $bpgpb_view_attributes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+// "[" and "]" inside text values only: WordPress would run a title such as "[gallery]" as a shortcode.
+$bpgpb_json = preg_replace_callback(
+	'/"[^"]*+"/',
+	static function ( $bpgpb_match ) {
+		return str_replace( array( '[', ']' ), array( '\u005b', '\u005d' ), $bpgpb_match[0] );
+	},
+	(string) $bpgpb_json
+);
 
 $bpgpb_wrapper = get_block_wrapper_attributes(
 	array(
@@ -154,7 +171,7 @@ $bpgpb_wrapper = get_block_wrapper_attributes(
 ?>
 <div
 	<?php echo wp_kses_post( $bpgpb_wrapper ); ?>
-	data-attributes='<?php echo esc_attr( wp_json_encode( $bpgpb_view_attributes ) ); ?>'>
+	data-attributes='<?php echo esc_attr( (string) $bpgpb_json ); ?>'>
 </div>
 <?php
 // Schema.org JSON-LD (an ItemList of ImageObject) so Google can index the

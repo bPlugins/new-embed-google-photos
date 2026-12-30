@@ -55,6 +55,13 @@ extra_source() {
 	guard includes/GooglePhotos.php '\$new_token = self::clean_token\(' "the renewed Google token is stored unchecked again"
 	guard includes/google-api.php 'Bpgpb_Google_Photos::clean_token\(\$answer\)' "the first Google token is stored unchecked again"
 	guard src/Components/Common/Style.js 'withSafeColors\(styleAttributes\)' "block colors reach the CSS unchecked again (SEC-4)"
+	# 1.5.2 (review of 1.5.1): saved text cannot leave the JSON, saved IDs cannot break the selector, links open only http(s) (SEC-3).
+	guard src/render.php 'wp_json_encode\( \$bpgpb_view_attributes, JSON_HEX_TAG \| JSON_HEX_AMP \| JSON_HEX_APOS \| JSON_HEX_QUOT \)' "the gallery's JSON is printed without the hex flags again: stored XSS (SEC-3)"
+	guard src/render.php "preg_replace\( '/\[\^A-Za-z0-9_-\]/', '', \(string\) \\\$attributes\['cId'\]" "the gallery ID is no longer cleaned (SEC-3)"
+	guard src/Components/Frontend/Gallery.js 'CSS\.escape\(group\)' "the lightbox selector uses the saved ID unescaped again (SEC-3)"
+	report error link-url "a gallery link takes a saved address unchecked again (SEC-3)" 'href=\{media\}' 'src/Components/Frontend/*.js'
+	guard includes/custom-post.php "'rest_controller_class' => 'Bpgpb_Gallery_REST_Controller'" "visitors can list galleries over REST again (SEC-5)"
+	report error uninstall-function "uninstall.php declares a named function: deleting two copies at once is fatal" '^\s*function\s+\w' 'uninstall.php'
 	# Uninstall cleans every site of a network, not only the first 100.
 	guard uninstall.php "get_sites\(\['fields' => 'ids', 'number' => 0\]\)" "uninstall stops after 100 sites again"
 }
@@ -65,6 +72,9 @@ extra_build() {
 	report error trl-4 "Pro filter or pricing link in the built Template Library (TRL-4)" 'sidebarAccess|toPricing|pricingUrl|Get Access|canImport|setAccess|accessCounts|templateProBadge' 'build/template-library.js' 'build/template-library.css'
 	# 1.5.1: no sale CSS or other plugins' icon color, and no wp-edit-post or wp-editor in the block's own script (Widgets screen).
 	report error unused-css "unused shared styles are back in the build (TRL-4, STD-7)" 'onSale|bPlNowEditing|bPlVideoModal|bPlBlockIcon' 'build/*.css'
+	# 1.5.2: no padlock in the dashboard or Template Library; library variables and keyframes stay scoped (TRL-4, STD-7).
+	report error padlock "a padlock icon is back in the build (TRL-4)" '1[01]V7a[45] [45] 0 0 ?1' 'build/admin-dashboard.js' 'build/template-library.js'
+	report error global-library-css "a library's :root variables or unprefixed keyframes are back (STD-7)" ':root\{--swiper|@(-webkit-)?keyframes (swiper|plyr|peekbox)' 'build/view*.css' 'build/index*.css'
 	report error widgets-editor "the block's script needs wp-editor or wp-edit-post again; the Widgets screen warns (STD-1)" "wp-edit(or|-post)'" 'build/index.asset.php'
 	# 2026-12-13: Plyr's and PeekBox's unused CDN, YouTube, Vimeo, Maps and ad addresses stay out of the bundles (webpack.config.js).
 	report error remote-media "an unused Plyr or PeekBox address is back in the bundle (see webpack.config.js)" 'cdn\.plyr\.io|i\.ytimg\.com|youtube-nocookie\.com|player\.vimeo\.com|google\.com/maps|noembed\.com|imasdk\.googleapis\.com|go\.aniview\.com' 'build/*.js'

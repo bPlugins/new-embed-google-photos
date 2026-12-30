@@ -74,17 +74,6 @@ $primaryColor: #4527a4;
 		color: #6b7280;
 	}
 
-	&__docsLink {
-		margin-top: 10px;
-		font-size: 12.5px;
-		font-weight: 600;
-		color: #2f5aae;
-		text-decoration: none;
-
-		&:hover {
-			text-decoration: underline;
-		}
-	}
 }
 
 // Primary button used across the block UI
@@ -262,35 +251,10 @@ $primaryColor: #4527a4;
 			}
 		}
 
-		.bpgpb-auth-hint {
-			margin: 2px 0 0;
-			font-size: 11.5px;
-			color: #8b8f98;
-			font-style: italic;
-		}
 	}
 }
 
-// Picker MVP editor UI
-.bpgpb-editor-grid {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 8px;
-	margin-bottom: 16px;
 
-	.bpgpb-editor-item {
-		aspect-ratio: 1 / 1;
-		overflow: hidden;
-		border-radius: 4px;
-
-		img {
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			display: block;
-		}
-	}
-}
 
 .bpgpb-picker-status {
 	display: flex;
@@ -371,15 +335,6 @@ $primaryColor: #4527a4;
 		white-space: nowrap;
 	}
 
-	&__storage {
-		align-self: center;
-		margin: 0 !important;
-
-		.components-toggle-control__label {
-			font-size: 13px;
-			color: #50575e;
-		}
-	}
 }
 
 // No Google credentials: shared albums still work; only the picker needs keys.
@@ -963,8 +918,8 @@ $primaryColor: #4527a4;
 }
 
 // Spacing between this plugin's own controls.
-@each $prop, $prefix in (margin-top: mt, margin-bottom: mb) {
-	@each $value in (5, 10, 15, 20) {
+@each $prop, $prefix, $values in (margin-top mt (5, 10, 15, 20)), (margin-bottom mb (10,)) {
+	@each $value in $values {
 		.bpgpb-#{$prefix}#{$value} {
 			#{$prop}: #{$value}px !important;
 		}

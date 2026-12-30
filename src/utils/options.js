@@ -1,7 +1,5 @@
 import { __ } from '@wordpress/i18n';
 
-import { verticalLineIcon, horizontalLineIcon } from './icons';
-
 export const ratioOpt = [
 	{ label: __('16:9 - Landscape', 'embed-google-photos'), value: '16:9' },
 	{ label: __('4:3 - Horizontal', 'embed-google-photos'), value: '4:3' },
@@ -54,11 +52,6 @@ export const paginationOpt = [
 	{ label: __('Load More', 'embed-google-photos'), value: 'load_more' },
 	{ label: __('Pagination', 'embed-google-photos'), value: 'pagination' }
 ]
-
-export const layouts = [
-	{ label: __('Vertical', 'embed-google-photos'), value: 'vertical', icon: verticalLineIcon },
-	{ label: __('Horizontal', 'embed-google-photos'), value: 'horizontal', icon: horizontalLineIcon }
-];
 
 export const generalStyleTabs = [
 	{ name: 'general', title: __('General', 'embed-google-photos') },

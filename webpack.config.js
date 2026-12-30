@@ -162,6 +162,45 @@ class AssetPhpAbspathGuard {
 	}
 }
 
+/**
+ * Keeps the gallery libraries' global CSS names (Swiper, Plyr, PeekBox) to this plugin.
+ *
+ * Swiper sets its variables on `:root`, where they would reach another Swiper on the page: here they are set on
+ * the block. Keyframe names are global too, so each gets a `bpgpb-` prefix, with the `animation` that uses it.
+ */
+class ScopeLibraryCss {
+	apply(compiler) {
+		const { Compilation, sources } = compiler.webpack;
+		const postcss = require('postcss');
+		const isLibrary = /^(?:swiper|plyr|peekbox)-/;
+
+		compiler.hooks.thisCompilation.tap('ScopeLibraryCss', compilation => {
+			compilation.hooks.processAssets.tap({ name: 'ScopeLibraryCss', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 5 }, assets => {
+				Object.keys(assets).filter(name => /^(?:view|index)(?:-rtl)?\.css$/.test(name)).forEach(name => {
+					const root = postcss.parse(assets[name].source().toString());
+					const names = new Set();
+
+					root.walkAtRules(/keyframes$/, at => {
+						if (isLibrary.test(at.params)) {
+							names.add(at.params);
+							at.params = `bpgpb-${at.params}`;
+						}
+					});
+					root.walkDecls(/^(?:-webkit-)?animation(?:-name)?$/, decl => {
+						decl.value = decl.value.replace(/(^|[\s,])([\w-]+)(?=[\s,]|$)/g, (all, before, word) => names.has(word) ? `${before}bpgpb-${word}` : all);
+					});
+					root.walkRules(':root', rule => {
+						if (rule.nodes.every(node => 'decl' === node.type && node.prop.startsWith('--swiper-'))) {
+							rule.selector = '.wp-block-bpgpb-google-photos';
+						}
+					});
+					compilation.updateAsset(name, new sources.RawSource(root.toString()));
+				});
+			});
+		});
+	}
+}
+
 // The dashboard's two upgrade links use a plain arrow, not the shared library's padlock and crown.
 const neutralUpgradeIcons = new NormalModuleReplacementPlugin(/^(?:\.\.\/)+utils\/icons$/, resource => {
 	if (/[\\/]bpl-tools[\\/]Admin[\\/](?:Header|Welcome[\\/]Overview)[\\/]Free\.js$/.test(resource.contextInfo.issuer)) {
@@ -199,6 +238,17 @@ module.exports = {
 				options: {
 					search: 'https://fonts.googleapis.com/css2?family=',
 					replace: '',
+					strict: true
+				}
+			},
+			{
+				// The Template Library's "Only an administrator can connect" note: an info icon, not a padlock,
+				// because nothing in this plugin is locked.
+				test: /bpl-tools[\\/]TemplateLibrary[\\/]Components[\\/]Consent\.js$/,
+				loader: 'string-replace-loader',
+				options: {
+					search: "<rect x='4' y='11' width='16' height='10' rx='2' /><path d='M8 11V7a4 4 0 0 1 8 0v4' />",
+					replace: "<circle cx='12' cy='12' r='9' /><path d='M12 11v5M12 8h.01' />",
 					strict: true
 				}
 			},
@@ -254,6 +304,7 @@ module.exports = {
 		new ScopeSharedEditorCss(),
 		new StripTemplateAccessCss(),
 		new DropUnusedCss(),
+		new ScopeLibraryCss(),
 		neutralUpgradeIcons,
 		new AssetPhpAbspathGuard()
 	],

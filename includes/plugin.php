@@ -48,6 +48,7 @@ class bpgpb_Embed_Google_Photos {
     public function load_classes () {
         require_once BPGPB_DIR_PATH . 'includes/google-api.php';
         require_once BPGPB_DIR_PATH . 'includes/GooglePhotos.php';
+        require_once BPGPB_DIR_PATH . 'includes/gallery-rest-controller.php';
         require_once BPGPB_DIR_PATH . 'includes/custom-post.php';
         require_once BPGPB_DIR_PATH . 'includes/album-link.php';
         require_once BPGPB_DIR_PATH . 'includes/admin-menu.php';

@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import '../../../../bpl-tools/Admin/Pricing/style.scss';
 
-import { pricing, proOnlyFeatures, moneyBackDays, checkoutUrl, formatPrice, planLabels, checkIcon, chevronIcon, shieldIcon, refreshIcon, chatIcon, lockIcon } from '../utils/plans';
+import { pricing, proOnlyFeatures, moneyBackDays, checkoutUrl, formatPrice, planLabels, checkIcon, chevronIcon, shieldIcon, refreshIcon, chatIcon } from '../utils/plans';
 
 // The Pricing page, drawn from the data bundled with the plugin (no remote request).
 const Pricing = () => {
@@ -21,10 +21,10 @@ const Pricing = () => {
 
 	const trust = [
 		/* translators: %d: Number of days. */
-		{ icon: shieldIcon, title: sprintf(__('%d days money back', 'embed-google-photos'), moneyBackDays), text: __('Risk-free purchase', 'embed-google-photos') },
+		{ icon: checkIcon, title: sprintf(__('%d days money back', 'embed-google-photos'), moneyBackDays), text: __('Risk-free purchase', 'embed-google-photos') },
 		{ icon: refreshIcon, title: __('Lifetime updates', 'embed-google-photos'), text: __('On every plan', 'embed-google-photos') },
 		{ icon: chatIcon, title: __('Priority support', 'embed-google-photos'), text: __('Get help when you need it', 'embed-google-photos') },
-		{ icon: lockIcon, title: __('Secure checkout', 'embed-google-photos'), text: __('Powered by Freemius', 'embed-google-photos') }
+		{ icon: shieldIcon, title: __('Secure checkout', 'embed-google-photos'), text: __('Powered by Freemius', 'embed-google-photos') }
 	];
 
 	return <div className='bPlDashboardPricing'>

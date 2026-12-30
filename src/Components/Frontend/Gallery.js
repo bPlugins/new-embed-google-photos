@@ -13,6 +13,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
 import BlurImage from './BlurImage';
+import { httpUrl } from '../../utils/httpUrl';
 import { searchIcons, micIcon } from '../../utils/icons';
 
 // Browser Speech Recognition constructor (Chrome/Edge/Safari ship it prefixed).
@@ -153,6 +154,8 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 	// Lightbox grouping key — scopes the lightbox to this block instance so
 	// multiple galleries on a page don't merge into one gallery.
 	const group = `bpgpb-${cId || ''}`;
+	// Escaped, because a quote in a saved ID would make the selector invalid and stop the click handler.
+	const triggerSelector = `[data-bpgpb-lightbox="${CSS.escape(group)}"]`;
 
 	// Filter the imported media by the chosen Media Type (items without an
 	// explicit type were imported before video support, so treat them as images).
@@ -332,7 +335,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			// The lightbox renders the caption as HTML, so escape it — the text
 			// originates from author-controlled block attributes (photo title/date).
 			const caption = false === lightbox.caption ? '' : escAttr(a.getAttribute('data-caption') || '');
-			const href = a.getAttribute('href');
+			const href = a.getAttribute('href') || '';
 			const img = a.querySelector('img');
 			const thumb = a.getAttribute('data-poster') || img?.currentSrc || img?.getAttribute('src') || undefined;
 			// `download` powers the toolbar download button.
@@ -543,7 +546,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		}
 
 		const onClick = (e) => {
-			const anchor = e.target.closest(`[data-bpgpb-lightbox="${group}"]`);
+			const anchor = e.target.closest(triggerSelector);
 			if (!anchor || !root.contains(anchor) || anchor.closest('.swiper-slide-duplicate')) {
 				return;
 			}
@@ -553,7 +556,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 
 			// Build the slide list from every gallery anchor (skipping carousel
 			// loop clones), then open the clicked one.
-			const anchors = Array.from(root.querySelectorAll(`[data-bpgpb-lightbox="${group}"]`)).filter(
+			const anchors = Array.from(root.querySelectorAll(triggerSelector)).filter(
 				(a) => !a.closest('.swiper-slide-duplicate')
 			);
 
@@ -582,7 +585,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		mediaType,
 		isCarousel,
 		isMemories,
-		group,
+		triggerSelector,
 		lightbox.caption,
 		lightbox.thumbs,
 		lightbox.download,
@@ -610,7 +613,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		}
 		const timer = setTimeout(() => {
 			if (!wrapRef.current) return;
-			const anchors = Array.from(wrapRef.current.querySelectorAll(`[data-bpgpb-lightbox="${group}"]`))
+			const anchors = Array.from(wrapRef.current.querySelectorAll(triggerSelector))
 				.filter((a) => !a.closest('.swiper-slide-duplicate'));
 			const target = anchors[p - 1];
 			if (target) {
@@ -618,7 +621,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			}
 		}, 400);
 		return () => clearTimeout(timer);
-	}, [deepLink, lightboxShare, group, isBackend]);
+	}, [deepLink, lightboxShare, triggerSelector, isBackend]);
 
 	if (!visiblePhotos.length) {
 		// The user picked a specific Media Type but nothing in the gallery
@@ -787,7 +790,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			<a
 				className={itemClass}
 				key={photo.id || index}
-				href={media}
+				href={httpUrl(media)}
 				data-bpgpb-lightbox={group}
 				data-caption={lbCaption}
 				data-poster={isVideo ? poster : undefined}
@@ -825,7 +828,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			<a
 				className={itemClass}
 				key={photo.id || index}
-				href={media}
+				href={httpUrl(media)}
 				data-bpgpb-lightbox={group}
 				data-caption={lbCaption}
 				data-poster={isVideo ? poster : undefined}

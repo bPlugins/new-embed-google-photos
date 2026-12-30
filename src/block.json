@@ -2,10 +2,10 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "bpgpb/google-photos",
-	"title": "Embed Google Photos",
+	"title": "Gallery for Google Photos",
 	"description": "Embed stunning Google Photos galleries directly into your WordPress site with Gallery for Google Photos.",
 	"category": "widgets",
-	"version": "1.5.1",
+	"version": "1.5.2",
 	"keywords": [
 		"photos",
 		"gallery",

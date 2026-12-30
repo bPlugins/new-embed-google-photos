@@ -25,6 +25,14 @@ const cleanCSSValues = (val) => {
 	return val;
 };
 
+// The button settings' defaults in block.json, in the same order.
+const BUTTON_DEFAULTS = {
+	loadMoreBtnTypo: { fontSize: { desktop: 16, tablet: 16, mobile: 14 }, fontFamily: 'Open Sans', fontWeight: 500, lineHeight: '135%' },
+	loadMoreBtnPadding: { top: '6px', right: '12px', bottom: '6px', left: '12px' },
+	loadMoreBtnBorder: { width: '1px', style: 'solid', color: '#0575e6', side: 'all', radius: '3px' },
+};
+const isChanged = (attributes, key) => undefined !== attributes?.[key] && JSON.stringify(attributes[key]) !== JSON.stringify(BUTTON_DEFAULTS[key]);
+
 const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 	// The photo list is not used here, so it isn't copied on every render.
 	const { selectedPhotos, ...styleAttributes } = rawAttributes || {}; // eslint-disable-line no-unused-vars
@@ -73,6 +81,11 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 	// element, neutralising the injection while leaving legitimate styling intact.
 	const hardenCSS = (css) => css.replace(/\s+/g, ' ').replace(/[<>]/g, '');
 	const typo = getTypoCSS(`${sl} .bpgpb-load-more`, loadMoreBtnTypo) || {};
+	// Numbered page buttons keep their own compact look until one of the button settings is changed.
+	const isPageTypo = isChanged(rawAttributes, 'loadMoreBtnTypo');
+	const isPagePadding = isChanged(rawAttributes, 'loadMoreBtnPadding');
+	const isPageBorder = isChanged(rawAttributes, 'loadMoreBtnBorder');
+	const pageTypo = isPageTypo ? getTypoCSS(`${sl} .bpgpb-page`, loadMoreBtnTypo) || {} : {};
 	const capTypo = getTypoCSS(`${sl} .bpgpb-caption`, captionTypo) || {};
 	const searchTypoCSS = getTypoCSS(`${sl} .bpgpb-search-input`, searchTypo) || {};
 	const sortTypoCSS = getTypoCSS(`${sl} .bpgpb-sort`, sortTypo) || {};
@@ -166,6 +179,17 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 						${getBorderCSS(loadMoreBtnBorder)}
 						padding: ${getBoxValue(loadMoreBtnPadding)};
 					}
+
+					${isPageTypo || isPagePadding || isPageBorder ? `
+						${sl} .bpgpb-page {
+							height: auto;
+							min-height: 34px;
+							line-height: 1.35;
+							${isPagePadding ? `padding: ${getBoxValue(loadMoreBtnPadding)};` : ''}
+							${isPageBorder ? getBorderCSS(loadMoreBtnBorder) : ''}
+						}
+					` : ''}
+					${pageTypo.styles || ''}
 
 					${sl} .bpgpb-page.is-active {
 						color: ${btnColor};

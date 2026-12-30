@@ -139,6 +139,7 @@ class bpgpb_Custom_Post_Type {
             'public'              => false,
             'show_ui'             => true,
             'show_in_rest'        => true,
+            'rest_controller_class' => 'Bpgpb_Gallery_REST_Controller',
             'publicly_queryable'  => false,
             'exclude_from_search' => true,
             'menu_icon'           => 'data:image/svg+xml;base64,' . base64_encode($menuIcon),

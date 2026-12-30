@@ -11,7 +11,6 @@ export const authDocsUrl = `${docsUrl}#google-authorization`;
 const yt = (id) => `https://www.youtube.com/watch?v=${id}`;
 export const videos = {
     keepOnGoogle: yt('bCVATx0aCN4'),
-    reusePromo: yt('aQnGQH1QP34'),
     layouts: yt('7HSCQyEcj4Q'),
     lightbox: yt('iqEEWkPLGhg'),
     search: yt('Xhtj8BHlCis'),
@@ -29,7 +28,7 @@ export const dashboardInfo = (info) => {
 
     return {
         name: 'Gallery For Google Photos',
-        displayName: 'Gallery For Google Photos - Embed Google Photos Galleries',
+        displayName: 'Gallery for Google Photos',
         description: 'Embed stunning Google Photos galleries directly into your WordPress site — grid, masonry and carousel layouts, captions, hover effects and a built-in lightbox.',
         slug,
         version,
@@ -87,8 +86,8 @@ export const welcomeInfo = (adminUrl) => ({
                 steps: [
                     {
                         num: 1,
-                        title: 'Add the Embed Google Photos block',
-                        body: 'Open the block editor on any post or page. Click the <strong>+</strong> icon or type <strong>/google-photos</strong> to insert the Embed Google Photos block.',
+                        title: 'Add the Gallery for Google Photos block',
+                        body: 'Open the block editor on any post or page. Click the <strong>+</strong> icon or type <strong>/google-photos</strong> to insert the Gallery for Google Photos block.',
                         link: { url: `${adminUrl}post-new.php`, label: 'Open Editor' },
                     },
                     {
