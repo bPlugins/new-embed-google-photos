@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Gallery for Google Photos – share your albums right on your site
  * Description: Embed stunning Google Photos galleries directly into your WordPress site with Gallery for Google Photos.
- * Version: 1.5.1
+ * Version: 1.6.0
  * Plugin URI: https://bplugins.com/products/embed-google-photos/
  * Author: bPlugins
  * Author URI: https://bplugins.com/
@@ -22,7 +22,7 @@ if (function_exists('bpgpb_fs')) {
     return;
 }
 
-define('BPGPB_PLUGIN_VERSION', '1.5.1');
+define('BPGPB_PLUGIN_VERSION', '1.6.0');
 define('BPGPB_PLUGIN_FILE', __FILE__);
 define('BPGPB_DIR_URL', plugin_dir_url(__FILE__));
 define('BPGPB_DIR_PATH', plugin_dir_path(__FILE__));

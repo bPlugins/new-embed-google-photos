@@ -101,7 +101,7 @@ class Bpgpb_Google_Photos_API
     /** Get a fresh, valid access token from the server-side stored credentials. */
     private function get_access_token()
     {
-        // Checked here too: versions before 1.5.1 stored Google's answer as it came.
+        // Checked here too: versions before 1.6.0 stored Google's answer as it came.
         $token = Bpgpb_Google_Photos::clean_token((new Bpgpb_Google_Photos())->get_client_token());
         return $token ? $token['access_token'] : '';
     }
