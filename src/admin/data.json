@@ -5,16 +5,22 @@
 	"pricing": [
 		{
 			"licenses": 1,
-			"price": 149.99
+			"monthly": 4.99,
+			"annual": 47.88,
+			"lifetime": 149.99
 		},
 		{
 			"licenses": 3,
-			"price": 3259,
-			"featured": true
+			"monthly": 8.99,
+			"annual": 83.88,
+			"lifetime": 3259
 		},
 		{
 			"licenses": null,
-			"price": 499
+			"monthly": 33.99,
+			"annual": 323.88,
+			"lifetime": 499,
+			"featured": true
 		}
 	],
 	"features": [

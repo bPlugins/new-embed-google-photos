@@ -27,7 +27,7 @@ export const dashboardInfo = (info) => {
     const { version, adminUrl, imagesUrl = '' } = info;
 
     return {
-        name: 'Gallery For Google Photos',
+        name: 'Gallery for Google Photos',
         displayName: 'Gallery for Google Photos',
         description: 'Embed stunning Google Photos galleries directly into your WordPress site — grid, masonry and carousel layouts, captions, hover effects and a built-in lightbox.',
         slug,
@@ -180,15 +180,15 @@ export const welcomeInfo = (adminUrl) => ({
     changelogsReadMoreLabel: 'View More Changelogs',
     changelogs: [
         {
-            version: '1.1.0',
+            version: '1.6.0',
             type: 'new',
             list: [
-                'New: Modern admin dashboard.',
-                'New: Shortcode support — [google_photos id=..].',
-                'New: Hover effects (zoom, overlay, caption slide-in) with Style-tab controls.',
-                'New: Lightbox extras — caption, thumbnails bar and slideshow autoplay.',
-                'New: Caption typography and color controls.',
-                'Fix: Caption date now reads the Picker API createTime.',
+                'Security: Answers from Google and the template server are checked and cleaned.',
+                'Security: Saved gallery text, IDs and colors can no longer add a script or load a file from another site.',
+                'Fixed: Photo titles with quotes or square brackets no longer leave a gallery blank.',
+                'Fixed: Numbered page buttons follow the button styles.',
+                'New: The shortcode also works as [bpgpb_google_photos].',
+                'Improved: The Template Library shows errors with a "Try again" button.',
             ],
         },
     ],

@@ -249,7 +249,7 @@ class Bpgpb_Google_Photos_API
 
         if (200 !== (int) $code || !$picker_uri || !$session_id) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
-                error_log('bpgpb create_picker_session failed: ' . wp_json_encode(['status' => $code, 'body' => $body])); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+                error_log('bpgpb create_picker_session failed: ' . wp_json_encode(['status' => $code, 'error' => self::text(isset($body['error']) ? $body['error'] : [], 'status')])); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
             }
             wp_send_json_error(__('Could not start a Google Photos picker session. Please reconnect your account and try again.', 'embed-google-photos'));
         }

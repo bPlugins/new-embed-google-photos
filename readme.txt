@@ -181,9 +181,9 @@ Please report security bugs found in the source code of the Gallery for Google P
 * New: The shortcode also works as [bpgpb_google_photos]; [google_photos] keeps working.
 * Improved: The block is named "Gallery for Google Photos", like the plugin. Galleries you already made keep working.
 * Improved: The Template Library shows an error with a "Try again" button when something cannot be loaded or imported.
-* Improved: Carousel and lightbox styles no longer set names shared with other plugins; border widths below 1px are shown; new dashboard picture.
+* Improved: Carousel and lightbox styles no longer set names shared with other plugins; border widths below 1px are shown; new dashboard picture and Pricing page.
 * Removed: Lock and crown icons, unused styles and unused code.
-* Updated: bpl-tools 3.2.1, Immer 11.2.26 (one copy) and React Router 7.18.8; the readme credits the Font Awesome icons.
+* Updated: bpl-tools 3.2.1, Immer 11.2.26 (one copy) and React Router 7.18.8; the readme credits the bundled icons.
 
 = 1.5.0 - 13 December, 2026 =
 * New: PeekBox lightbox, replacing Fancybox.
@@ -288,9 +288,7 @@ The JavaScript and CSS in `build/` are compiled from the `src/` folder, which is
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
 3. In the `embed-google-photos` folder, run `npm ci`, then `npm run build`. The versions of the bundled libraries come from its `package-lock.json`.
 
-The build uses [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) 35 (webpack). The release contains every file the build writes.
-
-* **Shared components that `src` imports:** [bpl-tools v3.2.1](https://github.com/bPlugins/bpl-tools/tree/v3.2.1)
+The build uses [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) 35 (webpack).
 
 == External Services ==
 
@@ -339,7 +337,7 @@ What it is and why it is used: The "Gallery Templates" button in the block edito
 Used only on the plugin's own dashboard page (Gallery for Google Photos > Help & Demos) and the editor's help links, while an administrator has them open. Nothing is loaded on your site's front end.
 
 * No request is sent on its own: the dashboard's pictures, and the plans, prices and features on the Pricing and Feature Comparison pages, all ship with the plugin.
-* A site is contacted only when you click a link to it: the documentation and the demos on bplugins.com, and tutorial videos on youtube.com, each opening in a new tab. The tutorial video on the Welcome page shows a picture that ships with the plugin; clicking it opens the video on youtube.com. Like any web page you open, this tells that site your IP address and browser. Nothing about your posts, your users or your visitors is sent.
+* A site is contacted only when you click a link to it: the documentation, demos, support and refund policy on bplugins.com, and tutorial videos on youtube.com, each opening in a new tab. The tutorial video on the Welcome page shows a picture that ships with the plugin; clicking it opens the video on youtube.com. Like any web page you open, this tells that site your IP address and browser. Nothing about your posts, your users or your visitors is sent.
 * Checkout: nothing loads until you click a Buy button. Each Buy button is a plain link that opens the Freemius checkout at `https://checkout.freemius.com` in a new tab; the link carries only the plan, the number of sites and the billing cycle. What you type there goes to Freemius and the payment provider you choose.
 * Terms: https://bplugins.com/terms-of-service/, https://www.youtube.com/t/terms and https://freemius.com/terms/ — Privacy: https://bplugins.com/privacy-policy/, https://policies.google.com/privacy and https://freemius.com/privacy/
 
@@ -361,13 +359,11 @@ Used only when "Voice Search" is turned on for a gallery's search bar and a visi
 
 What it is and why it is used: On the frontend the plugin outputs Schema.org "ImageObject" structured data (JSON-LD) for each gallery image so search engines such as Google can better understand and index your images (Google Images / rich results, improving SEO).
 
-What data is sent: None. The address "https://schema.org" appears only as the standard `@context` identifier inside the JSON-LD markup — it is a vocabulary name, not a network request. The plugin does not connect to, load anything from, or send any data to schema.org. All image data stays on your own server.
+What data is sent: None. The address "https://schema.org" appears only as the standard `@context` identifier inside the JSON-LD markup — it is a vocabulary name, not a network request. All image data stays on your own server.
 
 Terms & privacy: https://schema.org/docs/terms.html
 
 == Third-Party Libraries ==
-
-This plugin bundles these third-party libraries and icons.
 
 = Swiper 14.5.0 =
 * **Source:** https://swiperjs.com/
@@ -379,7 +375,7 @@ This plugin bundles these third-party libraries and icons.
 * **Source:** https://plyr.io/
 * **GitHub:** https://github.com/sampotts/plyr
 * **License:** MIT – https://github.com/sampotts/plyr/blob/master/LICENSE.md
-* **Purpose:** A simple, accessible HTML5 media player used to play gallery videos inside the lightbox. Its icon sprite and blank video ship in `assets/plyr/`, so nothing loads from cdn.plyr.io. The plugin only plays video files from your gallery with it, so Plyr's default addresses (its files on `cdn.plyr.io`, the YouTube and Vimeo players, its YouTube title lookup on `noembed.com` and its advertising add-ons) are taken out of the bundle when it is built.
+* **Purpose:** A simple, accessible HTML5 media player used to play gallery videos inside the lightbox. Its icon sprite and blank video ship in `assets/plyr/`, so nothing loads from cdn.plyr.io. Plyr's default addresses (its files on `cdn.plyr.io`, the YouTube and Vimeo players, its YouTube title lookup on `noembed.com` and its advertising add-ons) are taken out of the bundle when it is built.
 
 = PeekBox 1.1.1 =
 * **Source / GitHub:** https://github.com/bPlugins/peekbox (docs: https://bplugins.github.io/peekbox/)
@@ -402,6 +398,12 @@ This plugin bundles these third-party libraries and icons.
 * **Source:** https://fontawesome.com – by Fonticons, Inc.
 * **License:** CC BY 4.0 – https://creativecommons.org/licenses/by/4.0/
 * **Purpose:** Some SVG icons in the editor, dashboard and Template Library, a few of them moved or resized. No font files.
+
+= Feather, Lucide and Material Design Icons =
+* **Feather:** https://github.com/feathericons/feather – Copyright (c) 2013-2023 Cole Bemis – MIT – https://github.com/feathericons/feather/blob/main/LICENSE
+* **Lucide:** https://github.com/lucide-icons/lucide – Copyright (c) Lucide Icons and Contributors – ISC – https://github.com/lucide-icons/lucide/blob/main/LICENSE
+* **Material Design Icons:** https://github.com/google/material-design-icons – Google – Apache 2.0 – https://github.com/google/material-design-icons/blob/master/LICENSE
+* **Purpose:** Some SVG icons, a few of them changed.
 
 = bpl-tools v3.2.1 =
 * **Source / GitHub:** https://github.com/bPlugins/bpl-tools
