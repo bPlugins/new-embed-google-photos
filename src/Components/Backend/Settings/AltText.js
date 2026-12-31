@@ -37,6 +37,9 @@ const AltText = ({ selectedPhotos = [], setAttributes }) => {
 
 			<div className="bpgpb-alt-list">
 				{selectedPhotos.map((photo, index) => {
+					if (!photo) {
+						return null;
+					}
 					const thumb = photo.placeholder || photo.thumb || photo.url;
 					return (
 						<div className="bpgpb-alt-row" key={photo.id || index}>

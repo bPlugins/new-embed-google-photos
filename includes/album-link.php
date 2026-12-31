@@ -283,14 +283,14 @@ class Bpgpb_Album_Link
      */
     private function scan_album_html($body)
     {
-        if (!preg_match_all('#https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]+#', $body, $matches)) {
+        if (!preg_match_all('#https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]{1,2048}(?![A-Za-z0-9_-])#', $body, $matches)) {
             return [];
         }
 
-        $cover = preg_match('#property="og:image" content="(https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]+)#', $body, $cm) ? $cm[1] : '';
+        $cover = preg_match('#property="og:image" content="(https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]{1,2048}(?![A-Za-z0-9_-]))#', $body, $cm) ? $cm[1] : '';
 
         $dims = [];
-        if (preg_match_all('#"(https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]+)",(\d+),(\d+)#', $body, $dim_matches, PREG_SET_ORDER)) {
+        if (preg_match_all('#"(https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]{1,2048})",(\d+),(\d+)#', $body, $dim_matches, PREG_SET_ORDER)) {
             foreach ($dim_matches as $dm) {
                 $dims[$dm[1]] = [self::pixels($dm[2]), self::pixels($dm[3])];
             }

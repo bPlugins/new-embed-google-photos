@@ -88,6 +88,10 @@ extra_source() {
 	report error raw-reject "a rejected request is shown without errorText(); React stops on an object" 'err\.message \|\| err|\(e && e\.message\)' 'src/*.js'
 	report error raw-gap "the carousel gap loses its unit again" 'parseInt\(columnGap' 'src/*.js'
 	report error uninstall-function "uninstall.php declares a named function: deleting two copies at once is fatal" '^\s*function\s+\w' 'uninstall.php'
+	# 1.6.0 (31 December, second report).
+	report error corner-radius "the Pro list names the corner radius, which free has (RDM-1)" 'Corner Radius' 'src/admin/*.js'
+	report error album-id-length "the spare album reader accepts an ID of any length again" 'pw/\[A-Za-z0-9_-\]\+' 'includes/album-link.php'
+	guard src/Components/Common/Style.js 'limited\(searchIconSize' "a typed search icon size can make the page extremely wide again"
 	# Uninstall cleans every site of a network, not only the first 100.
 	guard uninstall.php "get_sites\(\['fields' => 'ids', 'number' => 0\]\)" "uninstall stops after 100 sites again"
 }
@@ -98,6 +102,7 @@ extra_build() {
 	report error trl-4 "Pro filter or pricing link in the built Template Library (TRL-4)" 'sidebarAccess|toPricing|pricingUrl|Get Access|canImport|setAccess|accessCounts|templateProBadge' 'build/template-library.js' 'build/template-library.css'
 	# 1.6.0: no sale CSS or other plugins' icon color, and no wp-edit-post or wp-editor in the block's own script (Widgets screen).
 	report error unused-css "unused shared styles are back in the build (TRL-4, STD-7)" 'onSale|bPlNowEditing|bPlVideoModal|bPlBlockIcon' 'build/*.css'
+	report error unused-shared "unused shared code or styles are back in the build (LIB-4)" 'sanitizeFile|bPlColorPopover|components-datetime' 'build/*.css' 'build/*.js'
 	# 1.6.0: no padlock in the dashboard or Template Library; library variables and keyframes stay scoped (TRL-4, STD-7).
 	report error padlock "a padlock icon is back in the build (TRL-4)" '1[01]V7a[45] [45] 0 0 ?1' 'build/admin-dashboard.js' 'build/template-library.js'
 	report error global-library-css "a library's :root variables or unprefixed keyframes are back (STD-7)" ':root\{--swiper|@(-webkit-)?keyframes (swiper|plyr|peekbox)' 'build/view*.css' 'build/index*.css'

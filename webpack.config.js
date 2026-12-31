@@ -92,6 +92,7 @@ class DropUnusedCss {
 			'onSale', 'bPlNowEditing', 'bPlVideoModal\\w*', 'bPlBlockIcon',
 			// Editor. The spacing helpers in use are bPlMT5, bPlMT10, bPlMT20 and bPlMB5.
 			'bPl(?:Gap|ML|MR)\\d+', 'bPlMT(?:0|3|15|30|35)', 'bPlMB(?:0|3|10|15|20|30|35)', 'flex[1-6]',
+			'bPlColorPopover', 'components-datetime(?:__[\\w-]+)?',
 			'bPlInspectorInfo', 'bPlAutoTab', 'bPlToolbar', 'helpTooltip', 'DayPickerNavigation_button__horizontalDefault', 'CalendarDay\\w*',
 			'bplItemTitle', 'addItem', 'itemAction', 'duplicateItem', 'helpItem', 'mini', 'rateUs', 'bPlCustomPopover(?:Wrapper|Children)', 'bpgpb-notice--error',
 			// Dashboard.
@@ -268,6 +269,28 @@ module.exports = {
 				options: {
 					search: 'https://fonts.googleapis.com/css2?family=',
 					replace: '',
+					strict: true
+				}
+			},
+			{
+				// The device buttons of the typography control (bpl-tools) have English names only: these can be translated.
+				test: /bpl-tools[\\/]Components[\\/]Deprecated[\\/]BDevice[\\/]BDevice\.js$/,
+				loader: 'string-replace-loader',
+				options: {
+					multiple: [
+						{ search: "import './BDevice.scss';", replace: "import { __ } from '@wordpress/i18n';\nimport './BDevice.scss';\nconst deviceName = name => 'desktop' === name ? __('Desktop', 'embed-google-photos') : 'tablet' === name ? __('Tablet', 'embed-google-photos') : __('Mobile', 'embed-google-photos');", strict: true },
+						{ search: 'device[0].toUpperCase() + device.slice(1)', replace: 'deviceName(device)', strict: true },
+						{ search: 'value[0].toUpperCase() + value.slice(1)', replace: 'deviceName(value)', strict: true }
+					]
+				}
+			},
+			{
+				// The shared SVG cleaner (bpl-tools) is not used here: marked as free of side effects, the build leaves it out.
+				test: /bpl-tools[\\/]utils[\\/]common\.js$/,
+				loader: 'string-replace-loader',
+				options: {
+					search: 'export const svgSanitizer = new SVGSanitizer();',
+					replace: 'export const svgSanitizer = /* @__PURE__ */ new SVGSanitizer();',
 					strict: true
 				}
 			},

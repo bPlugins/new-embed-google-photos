@@ -121,7 +121,7 @@ const FocalPoint = ({ selectedPhotos = [], focalPoint = { x: 0.5, y: 0.5 }, cove
 				<div className="bpgpb-focal-list bpgpb-mt10">
 					{selectedPhotos.map((photo, index) => {
 						// Videos are letterboxed (object-fit: contain) — no crop effect.
-						if ('video' === photo.type) {
+						if (!photo || 'video' === photo.type) {
 							return null;
 						}
 						const url = photo.thumb || photo.url || photo.placeholder;

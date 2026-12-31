@@ -58,6 +58,11 @@ const backgroundOf = ({ bgType, bg, gradient }) => 'gradient' === bgType ? gradi
 const boxValue = (box) => ['top', 'right', 'bottom', 'left'].map((side) => box?.[side] || 0).join(' ');
 // The chosen border only: width 0, or a border on some sides, also removes the one in style.scss.
 const borderCSS = (border) => `${border && undefined !== border.width && '' !== border.width ? 'border: 0;' : ''}${getBorderCSS(border)}`;
+// A saved number within the limits of its control; typed block code can hold any number.
+const limited = (value, min, max, fallback) => {
+	const number = Number(value ?? fallback);
+	return Math.min(max, Math.max(min, Number.isNaN(number) ? fallback : number));
+};
 const isChanged = (attributes, key) => undefined !== attributes?.[key] && JSON.stringify(attributes[key]) !== JSON.stringify(BUTTON_DEFAULTS[key]);
 
 const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
@@ -96,7 +101,7 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 	} = attributes;
 
 	const sl = `#bpgpb-${cId}`;
-	const iconSize = Number(searchIconSize) || 18;
+	const iconSize = limited(searchIconSize || 18, 12, 30, 18);
 	const btnColor = loadMoreBtnColors.color || '#fff';
 	const btnBg = backgroundOf(loadMoreBtnColors) || '#2f5aae';
 	const isBtnGradient = 'gradient' === loadMoreBtnColors.bgType;
@@ -121,9 +126,9 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 	const countTypoCSS = getTypoCSS(`${sl} .bpgpb-count-badge`, countTypo) || {};
 
 	// Hover-effect tuning (all scoped per instance).
-	const zoomScale = 1 + (Number(hover.zoom ?? 8) / 100);
+	const zoomScale = 1 + (limited(hover.zoom, 0, 50, 8) / 100);
 	const overlayColor = hover.overlayColor || 'rgba(0,0,0,0.4)';
-	const dur = Number(hover.duration ?? 450);
+	const dur = limited(hover.duration, 0, 2000, 450);
 
 	const alignJustify = searchAlign === 'left' ? 'flex-start' : (searchAlign === 'right' ? 'flex-end' : 'center');
 

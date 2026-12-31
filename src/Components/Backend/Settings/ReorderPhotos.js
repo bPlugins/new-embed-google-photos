@@ -51,6 +51,9 @@ const ReorderPhotos = ({ selectedPhotos = [], setAttributes }) => {
 
 			<div className="bpgpb-reorder-grid">
 				{selectedPhotos.map((photo, index) => {
+					if (!photo) {
+						return null;
+					}
 					const thumb = photo.placeholder || photo.thumb || photo.url;
 					const isVideo = 'video' === photo.type;
 					const classes = [

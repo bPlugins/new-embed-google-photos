@@ -198,7 +198,7 @@ Please report security bugs found in the source code of the Gallery for Google P
 * New: The shortcode also works as [bpgpb_google_photos]; [google_photos] keeps working.
 * Improved: The block is named "Gallery for Google Photos", like the plugin. Galleries you already made keep working.
 * Improved: The Template Library shows an error with a "Try again" button when something cannot be loaded or imported.
-* Improved: Lightbox, video player and "Load More" texts can be translated.
+* Improved: Lightbox, video player and "Load More" texts, and the names of the device buttons in the editor, can be translated.
 * Improved: Carousel, lightbox and video player styles no longer reach other plugins' elements; border widths below 1px are shown; new block and menu icon, dashboard picture and Pricing page.
 * Removed: Lock and crown icons, unused styles and unused code.
 * Updated: Swiper 14.6.0, bpl-tools 3.2.1, Immer 11.2.26 (one copy) and React Router 7.18.8; the readme credits the bundled icons.
