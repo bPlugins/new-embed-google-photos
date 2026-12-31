@@ -9,7 +9,7 @@
  * @param {string[]} existing syncKeys already in the gallery.
  * @param {Function} onBatch  Called with all photos added so far.
  * @param {Function} stopped  Returns true to stop after the current request.
- * @return {Promise<Array>} New photos.
+ * @return {Promise<Array>} New photos. The list has `isPartial` set when Google sent only a part of the album.
  */
 export const syncAlbum = async (data, existing = [], onBatch = () => {}, stopped = () => false) => {
 	const known = [...existing];
@@ -26,11 +26,15 @@ export const syncAlbum = async (data, existing = [], onBatch = () => {}, stopped
 			if (!added.length) {
 				throw err;
 			}
+			added.isPartial = true;
 			break;
 		}
 		const photos = (res && res.photos) || [];
 		added.push(...photos);
 		known.push(...photos.map((p) => p.syncKey).filter(Boolean));
+		if (res && false === res.complete) {
+			added.isPartial = true;
+		}
 		if (photos.length) {
 			onBatch(added);
 		}
@@ -48,11 +52,11 @@ export const syncAlbum = async (data, existing = [], onBatch = () => {}, stopped
  *
  * @param {Array} current     selectedPhotos.
  * @param {Array} albumPhotos Every photo of the album (synced with no existing keys).
- * @return {Object} { photos, added, removed }.
+ * @return {Object} { photos, added, removed }. Nothing is removed when only a part of the album could be read.
  */
 export const mirrorAlbum = (current, albumPhotos) => {
 	const inAlbum = new Set(albumPhotos.map((p) => p.syncKey));
-	const kept = current.filter((p) => p && (!p.syncKey || inAlbum.has(p.syncKey)));
+	const kept = current.filter((p) => p && (albumPhotos.isPartial || !p.syncKey || inAlbum.has(p.syncKey)));
 	const have = new Set(kept.map((p) => p.syncKey).filter(Boolean));
 	const added = albumPhotos.filter((p) => !have.has(p.syncKey));
 	return { photos: [...kept, ...added], added: added.length, removed: current.length - kept.length };

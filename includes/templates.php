@@ -41,11 +41,11 @@ class Bpgpb_Templates
     private static function guard($verified)
     {
         if (!$verified) {
-            wp_send_json_error('Invalid Request');
+            wp_send_json_error(__('This page is out of date. Please reload it and try again.', 'embed-google-photos'));
         }
 
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error('Insufficient Permissions');
+            wp_send_json_error(__('Sorry, you are not allowed to do that.', 'embed-google-photos'));
         }
     }
 
@@ -338,7 +338,7 @@ class Bpgpb_Templates
     {
         $on       = 'bool';
         $typo     = [
-            'fontFamily' => 'font', 'fontCategory' => 'font', 'fontVariant' => 'weight', 'fontWeight' => 'weight', 'isUploadFont' => $on,
+            'fontFamily' => 'font', 'fontCategory' => 'font', 'fontVariant' => 'variant', 'fontWeight' => 'weight', 'isUploadFont' => $on,
             'fontSize'   => ['desktop' => 'size', 'tablet' => 'size', 'mobile' => 'size'], 'lineHeight' => 'size', 'letterSpace' => 'size',
             'fontStyle'  => 'normal|italic|oblique', 'textTransform' => 'none|capitalize|uppercase|lowercase',
             'textDecoration' => 'auto|underline|overline|line-through|none',
@@ -347,13 +347,14 @@ class Bpgpb_Templates
         $border   = ['width' => 'size', 'style' => 'none|hidden|solid|dotted|dashed|double|groove|ridge|inset|outset', 'color' => 'color', 'side' => 'sides', 'radius' => 'size'];
         $focal    = ['x' => '0..1', 'y' => '0..1'];
         $photo    = [
-            'id' => '0..9007199254740991', 'remote' => $on, 'type' => 'image|video', 'url' => 'url', 'thumb' => 'url', 'placeholder' => 'url', 'link' => 'url',
+            'id' => '0..9007199254740991', 'remote' => $on, 'type' => 'image|video', 'url' => 'photo', 'thumb' => 'photo', 'placeholder' => 'photo', 'link' => 'url',
             'srcset' => 'srcset', 'title' => 'text', 'alt' => 'text', 'album' => 'text', 'date' => 'date', 'syncKey' => 'id',
             'width' => '0..100000', 'height' => '0..100000', 'focalPoint' => $focal,
         ];
 
         return [
-            'selectedPhotos' => [$photo], 'syncUrl' => 'url', 'keepOnGoogle' => $on, 'cId' => 'id', 'sessionId' => 'id',
+            // No cId: it belongs to one gallery, and the editor gives each new one its own.
+            'selectedPhotos' => [$photo], 'syncUrl' => 'url', 'keepOnGoogle' => $on, 'sessionId' => 'id',
             'photosType' => 'id', 'favorite' => 'id', 'layoutShow' => 'id', 'albumId' => 'id', 'albumList' => ['text'], 'mediaType' => 'all_media|photo|video',
             'album' => ['title' => 'text', 'isTitle' => $on, 'photosList' => $on, 'albumList' => $on],
             'layout' => 'grid|masonry|carousel|memories', 'hoverEffect' => 'none|zoom|overlay|slide',
@@ -419,8 +420,9 @@ class Bpgpb_Templates
 
             $list = [];
             foreach ($value as $item) {
-                $item = self::clean_value($item, $rule[0]);
-                if (null !== $item) {
+                $saved = $item;
+                $item  = self::clean_value($item, $rule[0]);
+                if (null !== $item && !self::is_refused_photo($saved, $item, $rule[0])) {
                     $list[] = $item;
                 }
             }
@@ -440,7 +442,7 @@ class Bpgpb_Templates
         }
 
         // Sizes and font weights are saved as numbers too.
-        if (in_array($rule, ['size', 'weight'], true) && (is_int($value) || is_float($value))) {
+        if (in_array($rule, ['size', 'weight', 'variant'], true) && (is_int($value) || is_float($value))) {
             return abs($value) <= 10000 ? $value : null;
         }
 
@@ -457,6 +459,7 @@ class Bpgpb_Templates
         $patterns = [
             'id'     => '/^[A-Za-z0-9_-]{1,256}$/D',
             'weight' => '/^(?:normal|bold|[1-9]00i?)$/D',
+            'variant' => '/^(?:normal|bold|regular|italic|[1-9]00i?)$/D',
             'font'   => '/^[\p{L}\p{N} ,._-]{1,200}$/uD',
             'sides'  => '/^(?:all|(?:top|right|bottom|left)(?:Top|Right|Bottom|Left){0,3})$/D',
             'ratio'  => '/^\d{1,2}:\d{1,2}$/D',
@@ -476,9 +479,11 @@ class Bpgpb_Templates
                 return self::is_color($value) ? $value : null;
             case 'url':
                 return self::clean_url($value);
+            case 'photo':
+                return self::clean_photo_url($value);
             case 'srcset':
                 foreach (preg_split('/,\s+/', $value) as $candidate) {
-                    if (!preg_match('/^(\S+) \d{1,6}(?:\.\d{1,3})?[wx]$/D', $candidate, $part) || self::clean_url($part[1]) !== $part[1]) {
+                    if (!preg_match('/^(\S+) \d{1,6}(?:\.\d{1,3})?[wx]$/D', $candidate, $part) || self::clean_photo_url($part[1]) !== $part[1]) {
                         return '';
                     }
                 }
@@ -498,6 +503,21 @@ class Bpgpb_Templates
             return '';
         }
         return esc_url_raw($url, ['http', 'https']);
+    }
+
+    // Photos in templates come from Google albums only, as the readme says.
+    private static function clean_photo_url($url)
+    {
+        return preg_match('#^https://[a-z0-9-]+\.googleusercontent\.com/#i', $url) ? self::clean_url($url) : '';
+    }
+
+    // A photo whose address was not accepted would be an empty box in the gallery: the whole photo is left out.
+    private static function is_refused_photo($saved, $clean, $rule)
+    {
+        if (!isset($rule['url']) || 'photo' !== $rule['url']) {
+            return false;
+        }
+        return empty($clean->url) && (!empty($saved->url) || empty($clean->thumb));
     }
 
     // The same check as isColor() in src/utils/safeColor.js: a color or a gradient, never something that loads a file.
@@ -618,7 +638,7 @@ class Bpgpb_Templates
             $raw = is_string($_POST['favorites']) ? json_decode(sanitize_text_field(wp_unslash($_POST['favorites'])), true) : null;
 
             if (!is_array($raw)) {
-                wp_send_json_error('Invalid Request');
+                wp_send_json_error(__('This page is out of date. Please reload it and try again.', 'embed-google-photos'));
             }
 
             $favorites = [

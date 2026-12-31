@@ -195,6 +195,7 @@ $bpgpb_wrapper = get_block_wrapper_attributes(
 <div
 	<?php echo wp_kses_post( $bpgpb_wrapper ); ?>
 	data-attributes='<?php echo esc_attr( $bpgpb_json ); ?>'>
+	<noscript><?php esc_html_e( 'Please turn on JavaScript to see this photo gallery.', 'embed-google-photos' ); ?></noscript>
 </div>
 <?php
 // Schema.org JSON-LD (an ItemList of ImageObject) so Google can index the

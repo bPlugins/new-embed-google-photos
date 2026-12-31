@@ -85,23 +85,24 @@ class Bpgpb_Google_Photos {
         return $clean;
     }
 
-    /** After an update: clean the option an earlier version left, once, without waiting for the next gallery to be edited. */
+    /** Cleans what earlier versions left, without waiting for the next gallery to be edited. Writes only when something is unclean. */
     public static function clean_stored_token()
     {
-        $options = (array) get_option('bpgpb_options', []);
-        if (!empty($options['token_cleaned'])) {
-            return;
+        // Versions 1.0.1 to 1.0.7 saved an access token here as it came. Nothing reads it any more.
+        if (false !== get_option('bbb_access_token')) {
+            delete_option('bbb_access_token');
         }
-
         self::stored_token();
-        $options['token_cleaned'] = true;
-        update_option('bpgpb_options', $options);
     }
 
     public function get_client_token()
     {
         $token = self::stored_token();
-        $is_not_expired = get_transient(self::FRESH_TRANSIENT) || get_transient(self::FAILED_TRANSIENT);
+        $failed = get_transient(self::FAILED_TRANSIENT);
+        if ('revoked' === $failed && !get_transient(self::FRESH_TRANSIENT)) {
+            return null;
+        }
+        $is_not_expired = get_transient(self::FRESH_TRANSIENT) || $failed;
         if (!$is_not_expired && isset($token['refresh_token']) && $token['refresh_token'] != '') {
             $info = get_option('bpgpb_auth_info');
             if (!is_array($info) || empty($info['client_id']) || empty($info['client_secret']) || empty($info['refresh_token'])) {
@@ -110,6 +111,7 @@ class Bpgpb_Google_Photos {
 
             $response = wp_safe_remote_post('https://oauth2.googleapis.com/token', [
                 'method' => 'POST',
+                'redirection' => 0,
                 'user-agent' => Bpgpb_Google_Photos_API::user_agent(),
                 'body' => array(
                     "client_id" => $info['client_id'],
@@ -119,12 +121,15 @@ class Bpgpb_Google_Photos {
                 ),
             ]);
 
-            $new_token = self::clean_token(json_decode(wp_remote_retrieve_body($response), true));
+            $answer    = json_decode(wp_remote_retrieve_body($response), true);
+            $new_token = self::clean_token($answer);
 
             if (!$new_token) {
                 // A revoked token or no answer: every opened gallery block would ask again, so wait first.
-                set_transient(self::FAILED_TRANSIENT, 1, 5 * MINUTE_IN_SECONDS);
-                return $token;
+                // With these answers the saved credentials no longer work: then the site is not connected.
+                $is_revoked = is_array($answer) && isset($answer['error']) && in_array($answer['error'], ['invalid_grant', 'invalid_client', 'deleted_client', 'unauthorized_client'], true);
+                set_transient(self::FAILED_TRANSIENT, $is_revoked ? 'revoked' : 1, 5 * MINUTE_IN_SECONDS);
+                return $is_revoked ? null : $token;
             }
 
             $token = [

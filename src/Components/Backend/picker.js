@@ -41,7 +41,7 @@ const isPickerUri = (uri) => {
  * @param {Function} onStatus        Optional progress callback (receives a string).
  * @param {Object}   [options]       Extra options.
  * @param {AbortSignal} [options.signal] Abort the wait/poll loop (Cancel button).
- * @return {Promise<Array>} Imported photos: [{ id, url, thumb, width, height }].
+ * @return {Promise<Array>} Imported photos: [{ id, url, thumb, width, height }], with `failed` (a number) and `isPartial`.
  */
 export async function runPicker(nonce, onStatus = () => {}, { signal } = {}) {
 	onStatus(__('Creating a Google Photos session…', 'embed-google-photos'));
@@ -60,12 +60,16 @@ export async function runPicker(nonce, onStatus = () => {}, { signal } = {}) {
 	}
 
 	const popup = window.open(pickerUri, 'bpgpbPicker', 'width=1024,height=768');
+	if (!popup) {
+		throw new Error(__('Your browser blocked the Google Photos window. Allow pop-ups for this site and try again.', 'embed-google-photos'));
+	}
 
 	onStatus(__('Waiting for you to pick photos in Google Photos…', 'embed-google-photos'));
 	const startedAt = Date.now();
-	// Poll roughly once a second (never faster than Google's suggested interval).
+	// Every one or two seconds while most people pick, then as often as Google suggests.
 	const interval = Math.max(1000, Math.min(pollIntervalMs, 2000));
 	let picked = false;
+	let misses = 0;
 
 	// The only reliable signal that the user finished picking is the server-side
 	// `mediaItemsSet` flag. We deliberately do NOT treat `popup.closed` as a
@@ -79,13 +83,22 @@ export async function runPicker(nonce, onStatus = () => {}, { signal } = {}) {
 			break;
 		}
 
-		await wait(interval, signal);
+		await wait(Date.now() - startedAt < 300000 ? interval : Math.max(interval, pollIntervalMs), signal);
 
 		if (signal?.aborted) {
 			break;
 		}
 
-		const status = await ajax('bpgpb_poll_picker_session', { nonce, sessionId });
+		let status;
+		try {
+			status = await ajax('bpgpb_poll_picker_session', { nonce, sessionId });
+			misses = 0;
+		} catch (error) {
+			// One lost answer does not end the picking; several in a row do.
+			if (++misses >= 4) {
+				throw error;
+			}
+		}
 		if (status && status.mediaItemsSet) {
 			picked = true;
 			break;
@@ -111,14 +124,22 @@ export async function runPicker(nonce, onStatus = () => {}, { signal } = {}) {
 		}
 	}, 2500);
 
-	// Nothing was selected (cancelled, closed, or timed out). Return empty so the
-	// caller can keep the current gallery instead of surfacing an error.
-	if (!picked) {
+	// Cancelled: return empty, so the caller keeps the current gallery without an error.
+	if (signal?.aborted) {
 		return [];
+	}
+	if (!picked) {
+		throw new Error(__('No photos were chosen in time. Please try again.', 'embed-google-photos'));
 	}
 
 	onStatus(__('Importing photos into your Media Library…', 'embed-google-photos'));
 	const result = await ajax('bpgpb_import_picked_photos', { nonce, sessionId });
 
-	return result && result.photos ? result.photos : [];
+	const photos = result && Array.isArray(result.photos) ? [...result.photos] : [];
+	if (!photos.length) {
+		throw new Error(__('No photos came back from Google. Please try again.', 'embed-google-photos'));
+	}
+	photos.failed = Number(result.failed) || 0;
+	photos.isPartial = false === result.complete;
+	return photos;
 }

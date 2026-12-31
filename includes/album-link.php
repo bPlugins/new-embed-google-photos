@@ -32,10 +32,10 @@ class Bpgpb_Album_Link
     public function ajax_sync_album()
     {
         if (!current_user_can('manage_options')) {
-            wp_send_json_error('unauthorized');
+            wp_send_json_error(__('Sorry, you are not allowed to do that.', 'embed-google-photos'));
         }
         if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'wp_rest')) {
-            wp_send_json_error('invalid request');
+            wp_send_json_error(__('This page is out of date. Please reload it and try again.', 'embed-google-photos'));
         }
 
         $url = isset($_POST['url']) && is_string($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
@@ -58,8 +58,12 @@ class Bpgpb_Album_Link
             wp_send_json_error($photos->get_error_message());
         }
 
-        wp_send_json_success(['photos' => $photos, 'added' => count($photos), 'more' => false]);
+        // "complete" is false when Google sent only a part of the album: the editor then removes no photo.
+        wp_send_json_success(['photos' => $photos, 'added' => count($photos), 'more' => false, 'complete' => $this->is_complete]);
     }
+
+    // Whether the last scrape_album() read the album to its end.
+    private $is_complete = false;
 
     private function sync_album($url, array $existing_keys)
     {
@@ -131,6 +135,8 @@ class Bpgpb_Album_Link
      */
     private function scrape_album($url)
     {
+        $this->is_complete = false;
+
         // wp_safe_remote_get validates the URL (and every redirect hop), rejecting
         // private/reserved IPs, so the link can't be used to reach internal hosts.
         $response = wp_safe_remote_get($url, [
@@ -171,6 +177,9 @@ class Bpgpb_Album_Link
                 $pages++;
             }
         }
+
+        // A page token that is left means that more photos follow.
+        $this->is_complete = '' === $token;
 
         // A photo can repeat across pages; keep the first.
         $seen = [];
@@ -309,7 +318,7 @@ class Bpgpb_Album_Link
         if (!$url || !wp_http_validate_url($url) || 'https' !== wp_parse_url($url, PHP_URL_SCHEME) || wp_parse_url($url, PHP_URL_PORT)) {
             return false;
         }
-        $host = wp_parse_url($url, PHP_URL_HOST);
+        $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
         // Only Google Photos' own share hosts. The generic goo.gl shortener is
         // deliberately excluded — it can redirect anywhere.
         return in_array($host, ['photos.app.goo.gl', 'photos.google.com'], true);

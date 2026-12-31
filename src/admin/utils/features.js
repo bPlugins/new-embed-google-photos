@@ -43,7 +43,7 @@ export const proOnlyFeatures = [
 	__('Frontend Filtering by Media Type & Tags', 'embed-google-photos'),
 	__('EXIF Display in the Lightbox', 'embed-google-photos'),
 	__('Per-Image Custom Link & Advanced Hover Style', 'embed-google-photos'),
-	__('Image Shadow, Advanced Radius & Gradients', 'embed-google-photos'),
+	__('Image Shadow and Separate Corner Radius', 'embed-google-photos'),
 	__('Album Auto-Sync: Photos Appear via Cron', 'embed-google-photos'),
 	__('Disable Right-Click & Download Protection', 'embed-google-photos'),
 	__('Automatic Watermark Overlay on All Images', 'embed-google-photos'),

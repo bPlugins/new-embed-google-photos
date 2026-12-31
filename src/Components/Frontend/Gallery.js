@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import Peekbox from 'peekbox';
 import Plyr from 'plyr';
@@ -15,6 +15,7 @@ import 'swiper/css/pagination';
 import BlurImage from './BlurImage';
 import { httpUrl } from '../../utils/httpUrl';
 import { searchIcons, micIcon } from '../../utils/icons';
+import { lightboxTexts, playerTexts } from '../../utils/libraryTexts';
 
 // Browser Speech Recognition constructor (Chrome/Edge/Safari ship it prefixed).
 // Resolved once at module load; null where the browser has no support.
@@ -31,6 +32,15 @@ const playIcon = (
 	</svg>
 );
 
+// The Column Gap for Swiper, which takes pixels or a percentage: "30px" is 30, "3%" stays, 1em is 16 pixels.
+const swiperGap = (gap) => {
+	const number = parseFloat(gap) || 0;
+	if (/%$/.test(gap)) {
+		return `${number}%`;
+	}
+	return Math.round(/em$/.test(gap) ? number * 16 : number);
+};
+
 /**
  * Shared gallery rendered in BOTH the editor preview and the frontend.
  *
@@ -42,7 +52,7 @@ const playIcon = (
  */
 const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 	const {
-		selectedPhotos = [],
+		selectedPhotos: savedPhotos = [],
 		columns = {},
 		columnGap,
 		rowGap,
@@ -77,6 +87,8 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		deepLink = false,
 		lightboxShare = false,
 	} = attributes;
+	// Hand-written markup may hold anything in the list; only photos are used.
+	const selectedPhotos = useMemo(() => (Array.isArray(savedPhotos) ? savedPhotos : []).filter((photo) => photo && 'object' === typeof photo), [savedPhotos]);
 	const [sortOrder, setSortOrder] = useState('default');
 	const [showAll, setShowAll] = useState(false);
 	const [searchQuery, setSearchQuery] = useState('');
@@ -140,7 +152,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			recognitionRef.current = null;
 		}
 	};
-	const searchIconRender = searchIcons[searchIcon || 'search-1'] || searchIcons['search-1'];
+	const searchIconRender = Object.prototype.hasOwnProperty.call(searchIcons, searchIcon) ? searchIcons[searchIcon] : searchIcons['search-1'];
 	const wrapRef = useRef();
 	const prevRef = useRef();
 	const nextRef = useRef();
@@ -166,6 +178,13 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		photoKeys.set(photo, key);
 	});
 	const photoKey = (photo) => photoKeys.get(photo);
+
+	// The photo links in the order of the gallery. A looping carousel moves its slides around in the page.
+	const triggersOf = (root) => Array.from(root.querySelectorAll(triggerSelector))
+		.filter((a) => !a.closest('.swiper-slide-duplicate'))
+		.map((a, index) => ({ a, order: Number(a.closest('[data-swiper-slide-index]')?.dataset.swiperSlideIndex ?? index) }))
+		.sort((one, two) => one.order - two.order)
+		.map(({ a }) => a);
 
 	// Filter the imported media by the chosen Media Type (items without an
 	// explicit type were imported before video support, so treat them as images).
@@ -363,12 +382,16 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 			...(assetsUrl
 				? { iconUrl: `${assetsUrl}plyr/plyr.svg`, blankVideo: `${assetsUrl}plyr/blank.mp4` }
 				: { loadSprite: false, blankVideo: '' }),
+			i18n: playerTexts(),
 			autoplay: false,
 			muted: !!video.muted || !!video.autoplay,
 			loop: { active: !!video.loop },
+			// The volume is not kept in the visitor's browser: a video starts as the author set it.
+			storage: { enabled: false },
 			controls:
 				false === video.controls
-					? []
+					// Without autoplay, the big play button stays: a touch screen could not start the video otherwise.
+					? (video.autoplay ? [] : ['play-large'])
 					: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'fullscreen'],
 		};
 
@@ -503,6 +526,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		const options = {
 			// Scopes our CSS overrides to this plugin's lightbox only.
 			className: 'bpgpb-lightbox',
+			labels: lightboxTexts(),
 			imageClick: 'zoom',
 			// Videos are started by syncCurrent() (only when the Autoplay option is on).
 			autoplay: false,
@@ -609,9 +633,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 
 			// Build the slide list from every gallery anchor (skipping carousel
 			// loop clones), then open the clicked one.
-			const anchors = Array.from(root.querySelectorAll(triggerSelector)).filter(
-				(a) => !a.closest('.swiper-slide-duplicate')
-			);
+			const anchors = triggersOf(root);
 
 			const items = anchors.map(buildItem);
 			slideIds = anchors.map((a) => a.getAttribute('data-photo') || '');
@@ -665,7 +687,8 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		const params = new URLSearchParams(window.location.search);
 		const wanted = params.get('photo');
 		const gallery = params.get('bpgpb');
-		if (!wanted || (gallery && gallery !== String(cId))) {
+		// A second gallery with the same saved ID is drawn as "<ID>-2" (src/view.js); links made before that name only the ID.
+		if (!wanted || (gallery && gallery !== String(cId) && gallery !== String(cId).replace(/-\d+$/, ''))) {
 			return undefined;
 		}
 		const index = gallery ? sortedPhotos.findIndex((photo) => String(photo.id) === wanted) : parseInt(wanted, 10) - 1;
@@ -682,8 +705,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		const timer = setTimeout(() => {
 			// A link without a gallery name fits every gallery on the page: only the first one opens.
 			if (!wrapRef.current || document.querySelector('dialog.bpgpb-lightbox[open]')) return;
-			const anchors = Array.from(wrapRef.current.querySelectorAll(triggerSelector))
-				.filter((a) => !a.closest('.swiper-slide-duplicate'));
+			const anchors = triggersOf(wrapRef.current);
 			const target = id ? anchors.find((a) => a.getAttribute('data-photo') === id) : anchors[index];
 			if (target) {
 				target.click();
@@ -765,6 +787,16 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		return photo.title || '';
 	};
 
+	// Alt text: the photo's own, else its title, else the label shown or its position, so every link has a name.
+	const altText = (photo, label = '') => photo.alt || photo.title || label || sprintf(
+		'video' === photo.type
+			/* translators: %d: Position of the video in the gallery. */
+			? __('Video %d', 'embed-google-photos')
+			/* translators: %d: Position of the photo in the gallery. */
+			: __('Photo %d', 'embed-google-photos'),
+		selectedPhotos.indexOf(photo) + 1
+	);
+
 	// Wrap the part of `text` that matches the active search query in a <mark>
 	// so visitors see why a result matched. Returns the plain string untouched
 	// when search is off, the query is empty, or nothing matches.
@@ -831,7 +863,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 				<span className="bpgpb-item__media">
 					<BlurImage
 						src={poster}
-						alt={photo.alt || text || ''}
+						alt={altText(photo, text)}
 						placeholder={photo.placeholder}
 						srcSet={photo.srcset}
 						sizes={sizesAttr}
@@ -863,7 +895,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 				data-bpgpb-lightbox={group}
 				data-photo={photo.id || undefined}
 				data-caption={lbCaption}
-				data-poster={isVideo ? poster : undefined}
+				data-poster={isVideo ? httpUrl(poster) : undefined}
 			>
 				{inner}
 			</a>
@@ -902,13 +934,13 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 				data-bpgpb-lightbox={group}
 				data-photo={photo.id || undefined}
 				data-caption={lbCaption}
-				data-poster={isVideo ? poster : undefined}
+				data-poster={isVideo ? httpUrl(poster) : undefined}
 			>
 				<div className="bpgpb-memory-circle">
 					<div className="bpgpb-memory-circle-inner">
 						<BlurImage
 							src={poster}
-							alt={photo.alt || labelText}
+							alt={altText(photo, labelText)}
 							placeholder={photo.placeholder}
 							srcSet={photo.srcset}
 							sizes="80px"
@@ -992,7 +1024,15 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		};
 
 		return (
-			<div className={`bpgpb-search-container bpgpb-search-align--${searchAlign} bpgpb-search-style--${searchStyle || 'classic'}`}>
+			<div
+				className={`bpgpb-search-container bpgpb-search-align--${searchAlign} bpgpb-search-style--${searchStyle || 'classic'}`}
+				// An empty bar closes when the focus leaves it, not when it moves on to the microphone or a year.
+				onBlur={(e) => {
+					if (isExpandable && !searchQuery && !activeYear && !e.currentTarget.contains(e.relatedTarget)) {
+						setIsSearchExpanded(false);
+					}
+				}}
+			>
 				<div className={`bpgpb-search-input-wrap ${isExpanded ? 'is-expanded' : ''}`}>
 					<span 
 						className="bpgpb-search-icon"
@@ -1029,20 +1069,24 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 						aria-expanded={suggestionsOpen}
 						aria-controls={suggestionsId}
 						aria-autocomplete="list"
+						aria-activedescendant={suggestionsOpen && activeSuggestion >= 0 ? `${suggestionsId}-${activeSuggestion}` : undefined}
 						autoComplete="off"
 						onChange={(e) => {
 							setSearchQuery(e.target.value);
 							setShowSuggestions(true);
 							setActiveSuggestion(-1);
 						}}
-						onFocus={() => setShowSuggestions(true)}
+						onFocus={() => {
+							setShowSuggestions(true);
+							// Reached with the Tab key, a closed bar opens.
+							if (isExpandable) {
+								setIsSearchExpanded(true);
+							}
+						}}
 						onKeyDown={onSearchKeyDown}
 						onBlur={() => {
 							setShowSuggestions(false);
 							setActiveSuggestion(-1);
-							if (isExpandable && !searchQuery) {
-								setIsSearchExpanded(false);
-							}
 						}}
 					/>
 					{searchQuery && (
@@ -1053,6 +1097,8 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 								setSearchQuery('');
 								if (isExpandable) {
 									setIsSearchExpanded(false);
+								} else {
+									searchInputRef.current?.focus();
 								}
 							}}
 							aria-label={__('Clear search', 'embed-google-photos')}
@@ -1064,6 +1110,8 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 						<button
 							type="button"
 							className={`bpgpb-search-mic ${isListening ? 'is-listening' : ''}`}
+							// Keeps the focus in the search field, so an empty expandable bar does not close before the click.
+							onMouseDown={(e) => e.preventDefault()}
 							onClick={toggleVoiceSearch}
 							aria-label={isListening
 								? __('Stop voice search', 'embed-google-photos')
@@ -1079,6 +1127,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 							{suggestions.map((text, i) => (
 								<li
 									key={text}
+									id={`${suggestionsId}-${i}`}
 									role="option"
 									aria-selected={i === activeSuggestion}
 									className={`bpgpb-search-suggestion ${i === activeSuggestion ? 'is-active' : ''}`}
@@ -1099,6 +1148,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 					<div className="bpgpb-search-chips" role="group" aria-label={__('Filter by year', 'embed-google-photos')}>
 						<button
 							type="button"
+							onMouseDown={(e) => e.preventDefault()}
 							className={`bpgpb-search-chip ${!activeYear ? 'is-active' : ''}`}
 							aria-pressed={!activeYear}
 							onClick={() => setActiveYear(null)}
@@ -1109,6 +1159,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 							<button
 								key={year}
 								type="button"
+								onMouseDown={(e) => e.preventDefault()}
 								className={`bpgpb-search-chip ${activeYear === year ? 'is-active' : ''}`}
 								aria-pressed={activeYear === year}
 								onClick={() => setActiveYear(activeYear === year ? null : year)}
@@ -1167,7 +1218,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 
 	// ---- Carousel (Swiper) — same component in editor + frontend ----
 	if (isCarousel) {
-		const spaceBetween = parseInt(columnGap, 10) || 0;
+		const spaceBetween = swiperGap(columnGap);
 
 		// Re-init cleanly when a structural setting changes.
 		const swiperKey = [
@@ -1329,6 +1380,12 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 
 	const hasResults = !showSearch || !searchQuery.trim() || searchedPhotos.length > 0;
 
+	// A button that goes away after its click hands the keyboard focus to the first photo it added.
+	const focusPhoto = (button, index) => {
+		const container = button.closest('.bpgpb-gallery-container');
+		setTimeout(() => container?.querySelectorAll(triggerSelector)[index]?.focus({ preventScroll: true }), 0);
+	};
+
 	// Numbered pagination: change the page
 	const goToPage = (nextPage) => {
 		if (nextPage === activePage) {
@@ -1357,7 +1414,10 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 							<button
 								type="button"
 								className="bpgpb-load-more"
-								onClick={() => setShowAll(true)}
+								onClick={(e) => {
+									setShowAll(true);
+									focusPhoto(e.currentTarget, limit);
+								}}
 							>
 								{sprintf(
 									/* translators: %d: total number of photos */
@@ -1374,16 +1434,14 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 								type="button"
 								className="bpgpb-load-more"
 								onClick={(e) => {
-									// The button goes away after the last photos: keep the keyboard focus in the gallery.
-									const grid = e.currentTarget.closest('.bpgpb-gallery-container');
-									const isLast = visibleCount + per >= sortedPhotos.length;
 									setVisibleCount((count) => count + per);
-									if (isLast) {
-										setTimeout(() => grid?.querySelectorAll(triggerSelector)[visibleCount]?.focus({ preventScroll: true }), 0);
+									if (visibleCount + per >= sortedPhotos.length) {
+										focusPhoto(e.currentTarget, visibleCount);
 									}
 								}}
 							>
-								{loadMoreText || 'Load More'}
+								{/* The default of block.json is English: only a text of the author's own is shown as it is. */}
+								{!loadMoreText || 'Load More' === loadMoreText ? __('Load More', 'embed-google-photos') : loadMoreText}
 							</button>
 						</div>
 					)}

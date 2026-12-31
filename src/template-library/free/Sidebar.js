@@ -5,7 +5,7 @@
  * All / Free / Pro filter: every template listed here can be imported. Used by free/Modal.js.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { Spinner } from '@wordpress/components';
 
@@ -30,7 +30,12 @@ const Sidebar = ({
 	onConsent,
 	consentBusy
 }) => {
+	const lastSearch = useRef('');
 	const handleSearch = useMemo(() => debounce((sq) => {
+		// The same text again: nothing would load the emptied list.
+		if (sq === lastSearch.current) return;
+		lastSearch.current = sq;
+
 		setSearch(sq);
 		setPageNumber(1);
 		setTemplates([]);
@@ -68,7 +73,7 @@ const Sidebar = ({
 
 	return <aside className={`modalBodySidebar ${sidebarOpen ? 'isOpen' : ''}`}>
 		<div className='sidebarSearch'>
-			<div onClick={handleInputChange} className='searchIconWrapper'>{searchIcon}</div>
+			<div className='searchIconWrapper'>{searchIcon}</div>
 
 			<input type='text' placeholder={__('Search templates…', 'embed-google-photos')} onChange={handleInputChange} />
 		</div>

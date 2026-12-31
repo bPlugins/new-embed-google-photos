@@ -39,7 +39,7 @@ class ScopeSharedEditorCss {
 	apply(compiler) {
 		const { Compilation, sources } = compiler.webpack;
 		const postcss = require('postcss');
-		const scope = ':where(.bPlPanelBody, .bPlTabPanel, .bpgpbPanelBody, .bPlDropdownPopover, .bPlColorPopover)';
+		const scope = ':where(.bPlPanelBody, .bPlTabPanel, .bpgpbPanelBody, .bPlDropdownPopover)';
 		const isHelper = selector => /^\.bPl(?:MT|MB|ML|MR|Gap)\d+$/.test(selector.trim());
 
 		const scopeRule = rule => {
@@ -93,23 +93,26 @@ class DropUnusedCss {
 			// Editor. The spacing helpers in use are bPlMT5, bPlMT10, bPlMT20 and bPlMB5.
 			'bPl(?:Gap|ML|MR)\\d+', 'bPlMT(?:0|3|15|30|35)', 'bPlMB(?:0|3|10|15|20|30|35)', 'flex[1-6]',
 			'bPlInspectorInfo', 'bPlAutoTab', 'bPlToolbar', 'helpTooltip', 'DayPickerNavigation_button__horizontalDefault', 'CalendarDay\\w*',
-			'bplItemTitle', 'addItem', 'itemAction', 'duplicateItem', 'rateUs', 'bPlCustomPopover(?:Wrapper|Children)', 'bpgpb-notice--error',
+			'bplItemTitle', 'addItem', 'itemAction', 'duplicateItem', 'helpItem', 'mini', 'rateUs', 'bPlCustomPopover(?:Wrapper|Children)', 'bpgpb-notice--error',
 			// Dashboard.
+			'white', 'outline', 'size-(?:small|medium)', 'variant-(?:danger|secondary)',
 			'bPlDashboard(?:Container|Buttons|DemosGallery|PricingLoading|FeatureCompareLoading)', 'fc(?:Spinner|CycleWrap|Cycle|Save)',
 			'pricing(?:LoadingSpinner|CycleWrap|Cycle|Save|Suffix|LicenseSwitcher|LicenseBtn|MultiPlanFeatures|FeatureCheck|Empty)'
 		];
-		const isUnused = selector => new RegExp(`\\.(?:${unused.join('|')})(?![\\w-])`).test(selector);
+		// Plyr plays only this site's own video files here: no audio, captions, YouTube, Vimeo or ads.
+		const isUnusedPlayer = selector => !/:not\([^)]*\.plyr/.test(selector) && /\.plyr(?:--(?:audio|youtube|vimeo)|__(?:ads|cues|captions?|video-embed(?:__container)?))(?![\w-])/.test(selector);
+		const isUnused = selector => isUnusedPlayer(selector) || new RegExp(`\\.(?:${unused.join('|')})(?![\\w-])`).test(selector);
 
 		compiler.hooks.thisCompilation.tap('DropUnusedCss', compilation => {
 			compilation.hooks.processAssets.tap({ name: 'DropUnusedCss', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 4 }, assets => {
-				Object.keys(assets).filter(name => /^(?:index|admin-dashboard)(?:-rtl)?\.css$/.test(name)).forEach(name => {
+				Object.keys(assets).filter(name => /^(?:index|admin-dashboard|view)(?:-rtl)?\.css$/.test(name)).forEach(name => {
 					const root = postcss.parse(assets[name].source().toString());
 					root.walkAtRules(/keyframes$/, at => {
 						if (/^bPlVideo(?:FadeIn|Pop)$/.test(at.params)) {
 							at.remove();
 						}
 					});
-					dropSelectors(root, isUnused);
+					dropSelectors(root, name.startsWith('view') ? isUnusedPlayer : isUnused);
 					compilation.updateAsset(name, new sources.RawSource(root.toString()));
 				});
 			});
@@ -205,6 +208,22 @@ class ScopeLibraryCss {
 								return selector.replace(/\.peekbox(?![\w-])/, '.peekbox:where(dialog.bpgpb-lightbox)');
 							}
 							return /^\.peekbox-/.test(selector) ? `:where(dialog.bpgpb-lightbox) ${selector}` : selector;
+						});
+					});
+					// The players live in the lightbox and the sliders in the gallery: the rules of Plyr and Swiper reach no other
+					// player or slider on the page. Rules nested in another rule already follow their parent.
+					root.walkRules(/\.plyr|\.swiper/, rule => {
+						if ('rule' === rule.parent.type || 'atrule' === rule.parent.type && /keyframes$/.test(rule.parent.name)) {
+							return;
+						}
+						rule.selectors = rule.selectors.map(selector => {
+							if (/:where\(|\.(?:wp-block-)?bpgpb/.test(selector)) {
+								return selector;
+							}
+							if (/^(?:[a-z]+)?\.plyr/.test(selector)) {
+								return `:where(dialog.bpgpb-lightbox) ${selector}`;
+							}
+							return /^\.swiper/.test(selector) ? `:where(.bpgpb-gallery-inner) ${selector}` : selector;
 						});
 					});
 					root.walkRules(':root', rule => {

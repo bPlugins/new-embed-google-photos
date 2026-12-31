@@ -6,6 +6,7 @@ import { PluginSidebar, PluginSidebarMoreMenuItem } from '@wordpress/editor';
 import useWPAjax from '../../hooks/useWPAjax';
 import { blockIcon, googleIcon } from '../../utils/icons';
 import { authDocsUrl } from '../../admin/utils/data';
+import { errorText } from '../../utils/errorText';
 
 const bpgpbEvent = new CustomEvent('bpgpbEventEdit');
 
@@ -18,6 +19,8 @@ const RenderPlugin = () => {
 	const { client_id = '', client_secret = '', refresh_token = '' } = fields;
 
 	const [connected, setConnected] = useState(false);
+	// Credentials are stored, even when Google no longer accepts them: they can be kept, replaced or removed.
+	const [hasSaved, setHasSaved] = useState(false);
 	const [errors, setErrors] = useState({});
 	const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text }
 	const [pending, setPending] = useState(false);
@@ -33,6 +36,7 @@ const RenderPlugin = () => {
 	useEffect(() => {
 		if (!isLoading && status && typeof status.connected !== 'undefined') {
 			setConnected(!!status.connected);
+			setHasSaved(!!(status.saved ?? status.connected));
 		}
 	}, [isLoading, status]);
 
@@ -51,8 +55,7 @@ const RenderPlugin = () => {
 		setPending(false);
 		if (isError) {
 			const text =
-				(typeof error === 'string' && error) ||
-				error?.message ||
+				errorText(error) ||
 				__('We could not verify your credentials. Please double-check them and try again.', 'embed-google-photos');
 			setNotice({ type: 'error', text });
 			return;
@@ -60,6 +63,7 @@ const RenderPlugin = () => {
 		// Success: clear the entered secrets from memory and update the UI.
 		setFields({ client_id: '', client_secret: '', refresh_token: '' });
 		setConnected(!!(status && status.connected));
+		setHasSaved(!!(status && (status.saved ?? status.connected)));
 		setNotice({
 			type: 'success',
 			text: wasDisconnect.current
@@ -67,6 +71,8 @@ const RenderPlugin = () => {
 				: __('Connected! Your Google Photos account is ready.', 'embed-google-photos'),
 		});
 	}, [isLoading, pending]);
+
+	const saved = `•••••• ${__('(saved)', 'embed-google-photos')}`;
 
 	const setField = (key) => (val) => {
 		setFields((prev) => ({ ...prev, [key]: val || '' }));
@@ -92,10 +98,10 @@ const RenderPlugin = () => {
 
 		const nextErrors = {};
 
-		// When already connected, blank fields mean "keep the stored value", so
-		// only validate the fields the admin actually filled in. When not yet
-		// connected, all three are required.
-		if (!connected) {
+		// When credentials are stored, blank fields mean "keep the stored value", so
+		// only validate the fields the admin actually filled in. Otherwise
+		// all three are required.
+		if (!hasSaved) {
 			if (!cid) {
 				nextErrors.client_id = __('Client ID is required.', 'embed-google-photos');
 			}
@@ -172,6 +178,12 @@ const RenderPlugin = () => {
 							</div>
 						)}
 
+						{hasSaved && !connected && !isLoading && !notice && (
+							<div className="bpgpb-notice bpgpb-notice--error">
+								{__('Google no longer accepts the saved credentials, or could not be reached. Enter a new Refresh Token (blank fields keep their saved value), or disconnect the account.', 'embed-google-photos')}
+							</div>
+						)}
+
 						{notice && (
 							<div className={`bpgpb-notice bpgpb-notice--${notice.type}`}>
 								{notice.text}
@@ -186,9 +198,9 @@ const RenderPlugin = () => {
 							</div>
 						)}
 
-						{field('client_id', __('Client ID', 'embed-google-photos'), connected ? '•••••• (saved)' : 'xxxxxx.apps.googleusercontent.com')}
-						{field('client_secret', __('Client Secret', 'embed-google-photos'), connected ? '•••••• (saved)' : 'GOCSPX-…')}
-						{field('refresh_token', __('Refresh Token', 'embed-google-photos'), connected ? '•••••• (saved)' : '1//0…')}
+						{field('client_id', __('Client ID', 'embed-google-photos'), hasSaved ? saved : 'xxxxxx.apps.googleusercontent.com')}
+						{field('client_secret', __('Client Secret', 'embed-google-photos'), hasSaved ? saved : 'GOCSPX-…')}
+						{field('refresh_token', __('Refresh Token', 'embed-google-photos'), hasSaved ? saved : '1//0…')}
 
 						<Button
 							variant="primary"
@@ -202,14 +214,14 @@ const RenderPlugin = () => {
 									<Spinner />
 									{__('Saving…', 'embed-google-photos')}
 								</>
-							) : connected ? (
+							) : hasSaved ? (
 								__('Update Credentials', 'embed-google-photos')
 							) : (
 								__('Save Information', 'embed-google-photos')
 							)}
 						</Button>
 
-						{connected && (
+						{hasSaved && (
 							<Button
 								variant="secondary"
 								isDestructive

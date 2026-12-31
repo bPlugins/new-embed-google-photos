@@ -6,6 +6,7 @@ import './style.scss';
 
 // Each block wrapper carries its attributes as JSON. We rehydrate the same
 // Gallery component used in the editor so every setting renders identically.
+const usedIds = new Set();
 const start = () => {
 	const blocks = document.querySelectorAll('.wp-block-bpgpb-google-photos');
 
@@ -25,10 +26,31 @@ const start = () => {
 			return;
 		}
 
+		// The same for a single setting: without a value, its default is used.
+		Object.keys(attributes).forEach((key) => {
+			if (null === attributes[key]) {
+				delete attributes[key];
+			}
+		});
+
+		// Two galleries with one ID (the same template or shortcode twice) would share their styles and photo links: the
+		// second one gets its own. The first keeps the saved ID, and with it its links and any custom CSS.
+		if (!['string', 'number'].includes(typeof attributes.cId)) {
+			attributes.cId = '';
+		}
+		let cId = String(attributes.cId);
+		for (let n = 2; cId && usedIds.has(cId); n++) {
+			cId = `${attributes.cId}-${n}`;
+		}
+		if (cId !== String(attributes.cId)) {
+			block.id = `bpgpbGooglePhotos-${cId}`;
+		}
+		usedIds.add(cId);
+
 		createRoot(block).render(
 			<>
-				<Style attributes={attributes} cId={attributes.cId} />
-				<Gallery attributes={attributes} cId={attributes.cId} />
+				<Style attributes={attributes} cId={cId} />
+				<Gallery attributes={attributes} cId={cId} />
 			</>
 		);
 

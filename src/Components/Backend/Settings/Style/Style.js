@@ -14,10 +14,13 @@ const pixels = (value, fallback) => {
     return Number.isNaN(number) ? fallback : number;
 };
 
-const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, imageFilter = 'none', imageFilterHover = false, kenBurns = false, kenBurnsSpeed = 12, metaOverlay = false, hover = {}, caption = {}, captionTypo, captionColor, loadMoreBtnTypo, loadMoreBtnColors, loadMoreBtnBorder, loadMoreBtnPadding, showSearch, searchBgColor, searchTextColor, searchBorderColor, searchBorderRadius, searchBorderWidth, searchTypo, searchIconColor, searchIconSize, searchHeight, showSort, showCountBadge, sortColors, sortBorderColor, sortTypo, countColors, countTypo }) => {
-    const btnPanelTitle = 'pagination' === paginationType
-        ? __('Pagination', 'embed-google-photos')
-        : __('Load More Button', 'embed-google-photos');
+const Style = ({ setAttributes, layout, paginationType, previewLimit = 0, imgBorder, hoverEffect, imageFilter = 'none', imageFilterHover = false, kenBurns = false, kenBurnsSpeed = 12, metaOverlay = false, hover = {}, caption = {}, captionTypo, captionColor, loadMoreBtnTypo, loadMoreBtnColors, loadMoreBtnBorder, loadMoreBtnPadding, showSearch, searchBgColor, searchTextColor, searchBorderColor, searchBorderRadius, searchBorderWidth, searchTypo, searchIconColor, searchIconSize, searchHeight, showSort, showCountBadge, sortColors, sortBorderColor, sortTypo, countColors, countTypo }) => {
+    // With a Preview Limit the gallery shows only the "View all" button, in the same style.
+    const btnPanelTitle = previewLimit > 0
+        ? __('View All Button', 'embed-google-photos')
+        : 'pagination' === paginationType
+            ? __('Pagination', 'embed-google-photos')
+            : __('Load More Button', 'embed-google-photos');
 
     const setHover = (key, val) => setAttributes({ hover: { ...hover, [key]: val } });
     const effect = hoverEffect || 'none';
@@ -29,6 +32,8 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
                 onChange={(val) => setAttributes({ imgBorder: val })} />
 
             <SelectControl className='bpgpb-mt10' label={__('Hover Effect', 'embed-google-photos')} labelPosition='side' value={effect} options={'memories' === layout ? hoverEffectOpt.filter(({ value }) => ['none', 'zoom', effect].includes(value)) : hoverEffectOpt} onChange={(val) => setAttributes({ hoverEffect: val })} />
+
+            {'slide' === effect && 'memories' !== layout && !(caption.show && 'below' !== caption.position) && <p className='bpgpb-alt-hint'>{__('Caption Slide-in needs "Show Caption" with the position "Overlay" (General tab).', 'embed-google-photos')}</p>}
 
             <SelectControl className='bpgpb-mt10' label={__('Photo Filter', 'embed-google-photos')} labelPosition='side' value={imageFilter || 'none'} options={imageFilterOpt} onChange={(val) => setAttributes({ imageFilter: val })} />
 
@@ -62,13 +67,13 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
         {showSearch && <PanelBody className='bPlPanelBody' title={__('Search Bar', 'embed-google-photos')} initialOpen={false}>
             <Typography className='bpgpb-mt10' label={__('Typography', 'embed-google-photos')} value={searchTypo} onChange={val => setAttributes({ searchTypo: val })} produce={produce} googleFontsNote={fontNote} />
 
-            <ColorControl className='bpgpb-mt10' label={__('Text Color', 'embed-google-photos')} value={searchTextColor} onChange={val => setAttributes({ searchTextColor: val })} />
+            <ColorControl className='bpgpb-mt10' label={__('Text Color', 'embed-google-photos')} value={searchTextColor} fallback='#3c4043' onChange={val => setAttributes({ searchTextColor: val })} />
 
-            <ColorControl className='bpgpb-mt10' label={__('Background Color', 'embed-google-photos')} value={searchBgColor} onChange={val => setAttributes({ searchBgColor: val })} />
+            <ColorControl className='bpgpb-mt10' label={__('Background Color', 'embed-google-photos')} value={searchBgColor} fallback='#f1f3f4' onChange={val => setAttributes({ searchBgColor: val })} />
 
-            <ColorControl className='bpgpb-mt10' label={__('Border Color', 'embed-google-photos')} value={searchBorderColor} onChange={val => setAttributes({ searchBorderColor: val })} />
+            <ColorControl className='bpgpb-mt10' label={__('Border Color', 'embed-google-photos')} value={searchBorderColor} fallback='#e0e0e0' onChange={val => setAttributes({ searchBorderColor: val })} />
 
-            <ColorControl className='bpgpb-mt10' label={__('Icon Color', 'embed-google-photos')} value={searchIconColor} onChange={val => setAttributes({ searchIconColor: val })} />
+            <ColorControl className='bpgpb-mt10' label={__('Icon Color', 'embed-google-photos')} value={searchIconColor} fallback={searchTextColor || '#5f6368'} onChange={val => setAttributes({ searchIconColor: val })} />
 
             <RangeControl className='bpgpb-mt10' label={__('Icon Size (px)', 'embed-google-photos')} value={searchIconSize || 18} onChange={val => setAttributes({ searchIconSize: val })} min={12} max={30} step={1} />
 
@@ -79,7 +84,7 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
             <RangeControl className='bpgpb-mt10' label={__('Border Radius (px)', 'embed-google-photos')} value={pixels(searchBorderRadius, 8)} onChange={val => setAttributes({ searchBorderRadius: `${val}px` })} min={0} max={50} step={1} />
         </PanelBody>}
 
-        {'none' !== paginationType && !['memories', 'carousel'].includes(layout) && <PanelBody className='bPlPanelBody' title={btnPanelTitle} initialOpen={false}>
+        {('none' !== paginationType || previewLimit > 0) && !['memories', 'carousel'].includes(layout) && <PanelBody className='bPlPanelBody' title={btnPanelTitle} initialOpen={false}>
             <Typography className='bpgpb-mt10' label={__('Typography', 'embed-google-photos')} value={loadMoreBtnTypo} onChange={val => setAttributes({ loadMoreBtnTypo: val })} produce={produce} googleFontsNote={fontNote} />
 
             <ColorsControl className='bpgpb-mt10 bpgpb-mb10' label={__('Colors', 'embed-google-photos')} value={loadMoreBtnColors} onChange={val => setAttributes({ loadMoreBtnColors: val })} defaults={{ color: '#fff', bg: '#2f5aae' }} />
@@ -95,7 +100,7 @@ const Style = ({ setAttributes, layout, paginationType, imgBorder, hoverEffect, 
                 <p className='bpgpb-style-subhead'>{__('Sort Dropdown', 'embed-google-photos')}</p>
                 <Typography className='bpgpb-mt10' label={__('Typography', 'embed-google-photos')} value={sortTypo} onChange={val => setAttributes({ sortTypo: val })} produce={produce} googleFontsNote={fontNote} />
                 <ColorsControl className='bpgpb-mt10 bpgpb-mb10' label={__('Colors', 'embed-google-photos')} value={sortColors} onChange={val => setAttributes({ sortColors: val })} defaults={{ color: '#3c4043', bg: '#ffffff' }} />
-                <ColorControl className='bpgpb-mt10' label={__('Border Color', 'embed-google-photos')} value={sortBorderColor} onChange={val => setAttributes({ sortBorderColor: val })} />
+                <ColorControl className='bpgpb-mt10' label={__('Border Color', 'embed-google-photos')} value={sortBorderColor} defaultColor='#e0e0e0' onChange={val => setAttributes({ sortBorderColor: val })} />
             </>}
 
             {showCountBadge && <>

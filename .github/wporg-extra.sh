@@ -32,6 +32,11 @@ extra_source() {
 	guard src/template-library/free/Templates.js 'parse\(markup\)' "template markup is changed after the PHP check again (SEC-15)"
 	guard includes/GooglePhotos.php "add_action\('admin_init', \['Bpgpb_Google_Photos', 'clean_stored_token'\]\)" "the raw Google answer saved by 1.5.0 stays in the database again (SEC-15)"
 	guard embed-google-photos.php 'foreach \(wp_get_active_and_valid_plugins\(\)' "the search for Pro builds a plugin path by itself again (STD-5)"
+	guard includes/album-link.php "'complete' => \\\$this->is_complete" "an album read only in part removes photos and alt texts again (1.6.0)"
+	guard src/utils/syncAlbum.js 'albumPhotos\.isPartial \|\|' "an album read only in part removes photos and alt texts again (1.6.0)"
+	report error raw-translation "a translated text reaches the dashboard's HTML unchecked; wrap it in safeText() (SEC-3)" 'body: __\(|^\s+__\(.(Security|Fixed|New|Improved)' 'src/admin/utils/data.js'
+	guard src/Components/Frontend/Gallery.js 'labels: lightboxTexts\(\)' "the lightbox texts are English only again (STD-4)"
+	guard includes/templates.php "case 'photo':\s*return self::clean_photo_url" "template photos from any host are accepted again (PRV-3)"
 	guard src/Components/Backend/Edit.js 'if \(!cId \|\| isTaken\)' "opening a post gives its galleries a new ID again (1.6.0)"
 	guard includes/google-api.php "'redirection' => 0,\s*'headers'\s*=> self::is_media_host" "a redirected photo download sends the access token to another host again (1.6.0)"
 	guard includes/google-api.php "'stream'\s*=> true" "photo downloads are held in memory and need WP_Filesystem again: fatal on hosts without direct file access (1.6.0)"
@@ -69,13 +74,19 @@ extra_source() {
 	guard includes/GooglePhotos.php "'access_token' => sanitize_text_field\(\\\$access_token\)" "Google's access token is stored without sanitizing again"
 	guard includes/GooglePhotos.php '\$new_token = self::clean_token\(' "the renewed Google token is stored unchecked again"
 	guard includes/google-api.php 'Bpgpb_Google_Photos::clean_token\(\$answer\)' "the first Google token is stored unchecked again"
-	guard src/Components/Common/Style.js 'withSafeColors\(styleAttributes\)' "block colors reach the CSS unchecked again (SEC-4)"
+	guard src/Components/Common/Style.js 'withSafeColors\(withTextSettings\(styleAttributes\)\)' "block colors reach the CSS unchecked again (SEC-4)"
 	# 1.6.0: saved text cannot leave the JSON, saved IDs cannot break the selector, links open only http(s) (SEC-3).
 	guard src/render.php 'wp_json_encode\( \$bpgpb_view_attributes, JSON_HEX_TAG \| JSON_HEX_AMP \| JSON_HEX_APOS \| JSON_HEX_QUOT \)' "the gallery's JSON is printed without the hex flags again: stored XSS (SEC-3)"
 	guard src/render.php "preg_replace\( '/\[\^A-Za-z0-9_-\]/', '', \(string\) \\\$attributes\['cId'\]" "the gallery ID is no longer cleaned (SEC-3)"
 	guard src/Components/Frontend/Gallery.js 'CSS\.escape\(group\)' "the lightbox selector uses the saved ID unescaped again (SEC-3)"
 	report error link-url "a gallery link takes a saved address unchecked again (SEC-3)" 'href=\{media\}' 'src/Components/Frontend/*.js'
 	guard includes/custom-post.php "'rest_controller_class' => 'Bpgpb_Gallery_REST_Controller'" "visitors can list galleries over REST again (SEC-5)"
+	# 1.6.0 (31 December): the same mistakes, everywhere they could come back.
+	guard includes/GooglePhotos.php "delete_option\('bbb_access_token'\)" "the raw token of versions 1.0.1 to 1.0.7 stays in the database again"
+	guard includes/google-api.php "strtolower\(\(string\) wp_parse_url\(\\\$url, PHP_URL_HOST\)\)" "the media host check depends on upper and lower case again"
+	guard includes/google-api.php "'saved' => \\\$is_connected" "Disconnect disappears after Google ended the access again"
+	report error raw-reject "a rejected request is shown without errorText(); React stops on an object" 'err\.message \|\| err|\(e && e\.message\)' 'src/*.js'
+	report error raw-gap "the carousel gap loses its unit again" 'parseInt\(columnGap' 'src/*.js'
 	report error uninstall-function "uninstall.php declares a named function: deleting two copies at once is fatal" '^\s*function\s+\w' 'uninstall.php'
 	# Uninstall cleans every site of a network, not only the first 100.
 	guard uninstall.php "get_sites\(\['fields' => 'ids', 'number' => 0\]\)" "uninstall stops after 100 sites again"
@@ -90,6 +101,7 @@ extra_build() {
 	# 1.6.0: no padlock in the dashboard or Template Library; library variables and keyframes stay scoped (TRL-4, STD-7).
 	report error padlock "a padlock icon is back in the build (TRL-4)" '1[01]V7a[45] [45] 0 0 ?1' 'build/admin-dashboard.js' 'build/template-library.js'
 	report error global-library-css "a library's :root variables or unprefixed keyframes are back (STD-7)" ':root\{--swiper|@(-webkit-)?keyframes (swiper|plyr|peekbox)' 'build/view*.css' 'build/index*.css'
+	report error library-selector "a Plyr or Swiper rule reaches other players or sliders on the page again (STD-7)" '(^|[},])\.(plyr|swiper\{)' 'build/view*.css' 'build/index*.css'
 	report error widgets-editor "the block's script needs wp-editor or wp-edit-post again; the Widgets screen warns (STD-1)" "wp-edit(or|-post)'" 'build/index.asset.php'
 	# 2026-12-13: Plyr's and PeekBox's unused CDN, YouTube, Vimeo, Maps and ad addresses stay out of the bundles (webpack.config.js).
 	report error remote-media "an unused Plyr or PeekBox address is back in the bundle (see webpack.config.js)" 'cdn\.plyr\.io|i\.ytimg\.com|youtube-nocookie\.com|player\.vimeo\.com|google\.com/maps|noembed\.com|imasdk\.googleapis\.com|go\.aniview\.com' 'build/*.js'

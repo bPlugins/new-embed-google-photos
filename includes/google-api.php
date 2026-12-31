@@ -63,10 +63,10 @@ class Bpgpb_Google_Photos_API
     private function verify_admin_request()
     {
         if (!current_user_can('manage_options')) {
-            wp_send_json_error('unauthorized');
+            wp_send_json_error(__('Sorry, you are not allowed to do that.', 'embed-google-photos'));
         }
         if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'wp_rest')) {
-            wp_send_json_error('invalid request');
+            wp_send_json_error(__('This page is out of date. Please reload it and try again.', 'embed-google-photos'));
         }
     }
 
@@ -79,7 +79,7 @@ class Bpgpb_Google_Photos_API
         // Nonce + capability already verified in verify_admin_request() by the caller.
         $session_id = isset($_POST['sessionId']) ? sanitize_text_field(wp_unslash($_POST['sessionId'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
         if (!self::is_session_id($session_id)) {
-            wp_send_json_error('missing_session');
+            wp_send_json_error(__('Could not start a Google Photos session.', 'embed-google-photos'));
         }
         return $session_id;
     }
@@ -121,10 +121,10 @@ class Bpgpb_Google_Photos_API
     public function retrieve_refresh_token()
     {
         if (!current_user_can('manage_options')) {
-            wp_send_json_error('unauthorized');
+            wp_send_json_error(__('Sorry, you are not allowed to do that.', 'embed-google-photos'));
         }
         if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'wp_rest')) {
-            wp_send_json_error('invalid request');
+            wp_send_json_error(__('This page is out of date. Please reload it and try again.', 'embed-google-photos'));
         }
 
         $existing     = get_option('bpgpb_auth_info');
@@ -136,7 +136,9 @@ class Bpgpb_Google_Photos_API
         // Client Secret and Refresh Token are secrets — they are stored and used
         // strictly server-side and are never sent back to the browser.
         if (!$should_i_save) {
-            wp_send_json_success(['connected' => $is_connected]);
+            // Not connected either when Google has taken the access back. The saved credentials stay.
+            // "saved" keeps Disconnect and "leave a field blank to keep it" available then.
+            wp_send_json_success(['connected' => $is_connected && '' !== $this->get_access_token(), 'saved' => $is_connected]);
         }
 
         // Explicit disconnect: wipe every stored credential + token.
@@ -145,7 +147,7 @@ class Bpgpb_Google_Photos_API
             delete_option('bpgpb_auth_info');
             delete_option('bpgpb-google-photos');
             Bpgpb_Google_Photos::forget_state();
-            wp_send_json_success(['connected' => false]);
+            wp_send_json_success(['connected' => false, 'saved' => false]);
         }
 
         $client_id     = isset($_POST['client_id']) ? sanitize_text_field(wp_unslash($_POST['client_id'])) : '';
@@ -155,15 +157,11 @@ class Bpgpb_Google_Photos_API
         // Write-only fields: because the browser never receives the saved secrets,
         // a blank field on save means "keep the value already stored".
         if ($is_connected) {
-            if ('' === $client_id) {
-                $client_id = isset($existing['client_id']) ? $existing['client_id'] : '';
-            }
-            if ('' === $client_secret) {
-                $client_secret = $existing['client_secret'];
-            }
-            if ('' === $refresh_token) {
-                $refresh_token = $existing['refresh_token'];
-            }
+            // Cleaned again, like the new values above, before they are stored.
+            $kept          = array_map('sanitize_text_field', array_filter($existing, 'is_string'));
+            $client_id     = '' === $client_id ? ($kept['client_id'] ?? '') : $client_id;
+            $client_secret = '' === $client_secret ? ($kept['client_secret'] ?? '') : $client_secret;
+            $refresh_token = '' === $refresh_token ? ($kept['refresh_token'] ?? '') : $refresh_token;
         }
 
         if (!$client_id || !$client_secret || !$refresh_token) {
@@ -174,6 +172,7 @@ class Bpgpb_Google_Photos_API
 
         $response = wp_safe_remote_post('https://oauth2.googleapis.com/token', [
             'user-agent' => self::user_agent(),
+            'redirection' => 0,
             'body' => [
                 'client_id'     => $client_id,
                 'client_secret' => $client_secret,
@@ -208,7 +207,7 @@ class Bpgpb_Google_Photos_API
         Bpgpb_Google_Photos::mark_fresh($token['expires_in']);
 
         // Return ONLY the connection status — never echo the credentials back.
-        wp_send_json_success(['connected' => true]);
+        wp_send_json_success(['connected' => true, 'saved' => true]);
     }
 
     /**
@@ -233,11 +232,12 @@ class Bpgpb_Google_Photos_API
 
         $access_token = $this->get_access_token();
         if (!$access_token) {
-            wp_send_json_error('not_connected');
+            wp_send_json_error(__('Google Photos is not connected. Please connect your account in the Authorization sidebar.', 'embed-google-photos'));
         }
 
         $response = wp_safe_remote_post(self::PICKER_BASE . '/sessions', [
             'user-agent' => self::user_agent(),
+            'redirection' => 0,
             'timeout' => 30,
             'headers' => [
                 'Authorization' => 'Bearer ' . $access_token,
@@ -266,12 +266,15 @@ class Bpgpb_Google_Photos_API
         // pollingConfig.pollInterval looks like "5s"; (int) cast yields 5.
         $poll_seconds = isset($body['pollingConfig']['pollInterval']) ? (int) $body['pollingConfig']['pollInterval'] : 3;
         $poll_seconds = min(30, max(2, $poll_seconds));
+        // How long Google keeps the session open for picking ("1800s"): 5 to 30 minutes.
+        $wait_seconds = isset($body['pollingConfig']['timeoutIn']) ? (int) $body['pollingConfig']['timeoutIn'] : 0;
+        $wait_seconds = min(30 * MINUTE_IN_SECONDS, max(5 * MINUTE_IN_SECONDS, $wait_seconds));
 
         wp_send_json_success([
             'sessionId'      => $session_id,
             'pickerUri'      => $picker_uri,
             'pollIntervalMs' => $poll_seconds * 1000,
-            'timeoutMs'      => 5 * 60 * 1000,
+            'timeoutMs'      => $wait_seconds * 1000,
         ]);
     }
 
@@ -285,12 +288,16 @@ class Bpgpb_Google_Photos_API
         $access_token = $this->get_access_token();
         $response = wp_safe_remote_get(self::PICKER_BASE . '/sessions/' . rawurlencode($session_id), [
             'user-agent' => self::user_agent(),
+            'redirection' => 0,
             'timeout' => 30,
             'headers' => ['Authorization' => 'Bearer ' . $access_token],
         ]);
 
         if (is_wp_error($response)) {
             self::fail_request('poll_picker_session', $response->get_error_message());
+        }
+        if (200 !== (int) wp_remote_retrieve_response_code($response)) {
+            self::fail_request('poll_picker_session', wp_remote_retrieve_response_code($response));
         }
 
         $body = json_decode(wp_remote_retrieve_body($response), true);
@@ -309,13 +316,14 @@ class Bpgpb_Google_Photos_API
 
         $access_token = $this->get_access_token();
         if (!$access_token) {
-            wp_send_json_error('not_connected');
+            wp_send_json_error(__('Google Photos is not connected. Please connect your account in the Authorization sidebar.', 'embed-google-photos'));
         }
 
         // List every picked media item (paginated).
         $items      = [];
         $page_token = '';
         $pages      = 0;
+        $is_all     = true; // Google listed every picked item.
         do {
             $url = add_query_arg(
                 array_filter([
@@ -328,6 +336,7 @@ class Bpgpb_Google_Photos_API
 
             $response = wp_safe_remote_get($url, [
                 'user-agent' => self::user_agent(),
+                'redirection' => 0,
                 'timeout' => 30,
                 'headers' => ['Authorization' => 'Bearer ' . $access_token],
             ]);
@@ -335,6 +344,7 @@ class Bpgpb_Google_Photos_API
                 if (!$items) {
                     self::fail_import(is_wp_error($response) ? $response->get_error_message() : wp_remote_retrieve_response_code($response));
                 }
+                $is_all = false;
                 break;
             }
 
@@ -348,6 +358,9 @@ class Bpgpb_Google_Photos_API
             // Safety ceilings so a runaway session can't loop forever, even when Google keeps
             // sending empty pages; well above any realistic single-gallery pick.
         } while ($page_token && $page_token !== $last_token && $pages < self::MAX_PICKER_PAGES && count($items) < 2000);
+
+        // A next page that was not read: the ceiling was reached.
+        $is_all = $is_all && !$page_token;
 
         // Download + sideload each picked item into the Media Library.
         $photos = [];
@@ -434,6 +447,7 @@ class Bpgpb_Google_Photos_API
         // Best-effort session cleanup.
         wp_safe_remote_request(self::PICKER_BASE . '/sessions/' . rawurlencode($session_id), [
             'user-agent' => self::user_agent(),
+            'redirection' => 0,
             'method'  => 'DELETE',
             'timeout' => 15,
             'headers' => ['Authorization' => 'Bearer ' . $access_token],
@@ -443,7 +457,8 @@ class Bpgpb_Google_Photos_API
             self::fail_import('no picked item could be saved');
         }
 
-        wp_send_json_success(['photos' => $photos]);
+        // The editor says when something is missing.
+        wp_send_json_success(['photos' => $photos, 'failed' => count($items) - count($photos), 'complete' => $is_all]);
     }
 
     /**
@@ -493,7 +508,7 @@ class Bpgpb_Google_Photos_API
         if (preg_match('/[\x00-\x20\x7f\\\\@]/', $url)) {
             return false;
         }
-        $host = (string) wp_parse_url($url, PHP_URL_HOST);
+        $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
         // Not bc.googleusercontent.com: those names belong to the servers of Google Cloud customers.
         return 'https' === wp_parse_url($url, PHP_URL_SCHEME) && 1 === preg_match('/(^|\.)googleusercontent\.com$/D', $host) && !preg_match('/(^|\.)bc\.googleusercontent\.com$/D', $host);
     }

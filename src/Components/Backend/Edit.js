@@ -13,6 +13,7 @@ import Style from '../Common/Style';
 import ClipBoard from './ShortcodeCopy';
 import { googleIcon } from '../../utils/icons';
 import { syncAlbum, mirrorAlbum } from '../../utils/syncAlbum';
+import { errorText } from '../../utils/errorText';
 import { authDocsUrl, videos } from '../../admin/utils/data';
 import { VideoTip } from './VideoLink';
 
@@ -83,21 +84,28 @@ const Edit = (props) => {
 			const photos = await runPicker(window.wpApiSettings?.nonce, setStatus, {
 				signal: controller.signal,
 			});
-			if (photos.length) {
+			if (controller.signal.aborted) {
+				// Cancelled, maybe while the photos were being imported: the gallery stays as it is.
+				setStatus(photos.length ? __('Cancelled. The photos already imported are in your Media Library.', 'embed-google-photos') : '');
+			} else if (photos.length) {
 				setAttributes({ selectedPhotos: photos });
-				// Clear the progress message; the gallery preview is the feedback.
-				setStatus('');
+				// Clear the progress message; the gallery preview is the feedback, unless something is missing.
+				setIsError(photos.failed > 0 || !!photos.isPartial);
+				setStatus(
+					photos.failed > 0
+						? sprintf(/* translators: 1: photos imported, 2: photos that failed */ __('%1$d photo(s) imported, %2$d could not be imported. Pick the missing ones again.', 'embed-google-photos'), photos.length, photos.failed)
+						: photos.isPartial
+						? sprintf(/* translators: %d: photos imported */ __('Google sent only a part of your selection: %d photo(s) imported.', 'embed-google-photos'), photos.length)
+						: ''
+				);
 			} else {
 				// No new selection — keep the existing gallery if there is one,
 				// otherwise fall back to the current select screen. No error shown.
 				setStatus('');
 			}
 		} catch (e) {
-			setIsError(true);
-			setStatus(
-				(e && e.message) ||
-				__('Something went wrong. Please try again.', 'embed-google-photos')
-			);
+			setIsError(!controller.signal.aborted);
+			setStatus(controller.signal.aborted ? '' : errorText(e) || __('Something went wrong. Please try again.', 'embed-google-photos'));
 		}
 		abortRef.current = null;
 		setBusy(false);
@@ -125,30 +133,45 @@ const Edit = (props) => {
 		setStatus(__('Adding album photos from Google Photos…', 'embed-google-photos'));
 
 		stopSyncRef.current = false;
+		// The list as it is now, not as it was at the click: photos can be edited while the album loads.
+		const currentPhotos = () => registry.select('core/block-editor').getBlockAttributes(clientId)?.selectedPhotos || [];
+		const before = currentPhotos();
 		try {
 			const photos = await syncAlbum(
 				// The gallery shows this album: an older link's (or a template's demo) photos go.
 				{ url },
 				[],
-				(added) => {
-					setAttributes({ selectedPhotos: mirrorAlbum(selectedPhotos, added).photos });
+				(soFar) => {
+					if (stopSyncRef.current) {
+						return;
+					}
+					// Only adds: which photos left the album is known at the end.
+					const added = Object.assign([...soFar], { isPartial: true });
+					setAttributes({ selectedPhotos: mirrorAlbum(currentPhotos(), added).photos });
 					setStatus(sprintf(/* translators: %d: number of photos */ __('Adding… %d photos so far', 'embed-google-photos'), added.length));
 				},
 				() => stopSyncRef.current
 			);
-			const { photos: next, added, removed } = mirrorAlbum(selectedPhotos, photos);
-			setAttributes({ selectedPhotos: next });
-			setIsError(false);
+			if (stopSyncRef.current) {
+				setStatus(__('Cancelled.', 'embed-google-photos'));
+				setBusy(false);
+				return;
+			}
+			setAttributes({ selectedPhotos: mirrorAlbum(currentPhotos(), photos).photos });
+			const { added, removed } = mirrorAlbum(before, photos);
+			setIsError(!!photos.isPartial);
 			setStatus(
-				removed
+				photos.isPartial
+					? sprintf(/* translators: %d: photos added */ __('Google sent only a part of the album: %d photo(s) added, none removed. Please try again later.', 'embed-google-photos'), added)
+					: removed
 					? sprintf(/* translators: 1: photos added, 2: photos removed */ __('%1$d new photo(s) added, %2$d old photo(s) removed.', 'embed-google-photos'), added, removed)
 					: added
 					? sprintf(/* translators: %d: number of photos */ __('%d photo(s) added from the album.', 'embed-google-photos'), added)
 					: __('No new photos in this album.', 'embed-google-photos')
 			);
 		} catch (err) {
-			setIsError(true);
-			setStatus((err && (err.message || err)) || __('Could not add the album. Check the link.', 'embed-google-photos'));
+			setIsError(!stopSyncRef.current);
+			setStatus(stopSyncRef.current ? __('Cancelled.', 'embed-google-photos') : errorText(err) || __('Could not add the album. Check the link.', 'embed-google-photos'));
 		}
 		setBusy(false);
 	};

@@ -42,13 +42,13 @@ Use it for photography portfolios, travel blogs, event recaps, real-estate listi
 **Search and navigation**
 
 - Live search by title or date (imported photos), always visible or expandable, with voice search, suggestions, highlighted matches, a result count and year chips.
-- Sort dropdown (newest, oldest, random), photo count badge, preview limit with a "View all" button.
+- Sort dropdown (random; newest or oldest for imported photos), photo count badge, preview limit with a "View all" button.
 - Show all, Load More or numbered pagination, with button styling.
 
 **Lightbox**
 
 - Full-screen PeekBox lightbox for photos and videos: captions, keyboard navigation, slideshow, thumbnails, zoom and full screen.
-- Optional download button, share buttons (Facebook, X, Pinterest, copy link) and a link to the open photo (?photo=N).
+- Optional download button, share buttons (Facebook, X, Pinterest, copy link) and a link to the open photo.
 - Video controls, autoplay, muted, loop and fit to window.
 
 **Performance and SEO**
@@ -171,29 +171,37 @@ Please report security bugs found in the source code of the Gallery for Google P
 
 == Changelog ==
 
-= 1.6.0 - 30 December, 2026 =
+= 1.6.0 - 31 December, 2026 =
 * Security: Answers from Google and the template server are checked and cleaned before they are stored, used or shown.
 * Security: Photo text and IDs saved in a gallery can no longer add a script to its links. Update recommended.
 * Security: Colors in block settings accept only colors, so a saved value can no longer load a file from another site.
 * Security: Only users who can edit posts can list galleries in the REST API.
 * Security: The Google access token is not sent along if a photo or video download is redirected to another host.
+* Security: Translations of the dashboard texts can no longer add a script.
 * Fixed: Unexpected answers from Google or the template server, and malformed requests, no longer cause a PHP error or an import that never ends.
 * Fixed: Importing photos no longer stops with an error on hosts where WordPress cannot write files directly, and long videos use less memory.
-* Fixed: An import that fails now shows a message.
+* Fixed: Save & Sync no longer removes photos and their alt texts when Google sends only a part of a big shared album.
+* Fixed: An import that fails, or brings only some of the photos, now shows a message; Cancel stops it, and changes made while an album loads are kept.
 * Fixed: Theme colors of any name, and gradients on the Load More button, sort menu and count badge, are shown.
 * Fixed: A link to a photo opens that photo with Load More, pages, search or sorting; "View all" shows all photos; Download saves photos of a shared album.
 * Fixed: Opening a post no longer changes its galleries, and a gallery shows when a speed plugin loads its script late.
 * Fixed: Photos that share an ID, and gallery settings imported from another gallery, no longer mix up two photos or two galleries.
-* Fixed: A failed Google token renewal waits five minutes before the next try.
+* Fixed: A failed Google token renewal waits five minutes before the next try, and "Connected" is no longer shown after Google ended the access. An access token saved by versions 1.0.1 to 1.0.7 is removed.
+* Fixed: Year buttons and voice search work in the expandable search bar, its suggestions are visible, and light search text stays readable while typing.
+* Fixed: Videos are centered in the lightbox, and without controls they can be started on a touch screen.
+* Fixed: Column Gap in % or em works in the carousel, zoom on hover works with Ken Burns, a border width of 0 removes the border, and the lightbox keeps the order of a looping carousel.
+* Fixed: Photos without an alt text use their title.
+* Fixed: The same gallery or template twice on a page no longer shares its colors.
 * Fixed: Photo titles with quotes, HTML entities or square brackets no longer leave a gallery blank.
 * Fixed: Numbered page buttons follow the button's typography, padding and border when you change them.
 * Fixed: Notice and console error on the Widgets screen, right-to-left styles, and deleting two copies of the plugin in one bulk action.
 * New: The shortcode also works as [bpgpb_google_photos]; [google_photos] keeps working.
 * Improved: The block is named "Gallery for Google Photos", like the plugin. Galleries you already made keep working.
 * Improved: The Template Library shows an error with a "Try again" button when something cannot be loaded or imported.
-* Improved: Carousel and lightbox styles no longer set names shared with other plugins; border widths below 1px are shown; new block and menu icon, dashboard picture and Pricing page.
+* Improved: Lightbox, video player and "Load More" texts can be translated.
+* Improved: Carousel, lightbox and video player styles no longer reach other plugins' elements; border widths below 1px are shown; new block and menu icon, dashboard picture and Pricing page.
 * Removed: Lock and crown icons, unused styles and unused code.
-* Updated: bpl-tools 3.2.1, Immer 11.2.26 (one copy) and React Router 7.18.8; the readme credits the bundled icons.
+* Updated: Swiper 14.6.0, bpl-tools 3.2.1, Immer 11.2.26 (one copy) and React Router 7.18.8; the readme credits the bundled icons.
 
 = 1.5.0 - 13 December, 2026 =
 * New: PeekBox lightbox, replacing Fancybox.
@@ -314,7 +322,7 @@ Which endpoints are contacted and what data is sent:
 * `photospicker.googleapis.com/v1` — the access token is sent (as a Bearer token) to create a picker session, check its status, and list the media items you selected.
 * `*.googleusercontent.com` — the access token is sent (as a Bearer token) to download each photo or video you selected, from the address the Picker API gives for it, into your own WordPress Media Library. The token is sent only to this Google host, over HTTPS.
 
-When it happens: only in wp-admin, and only for an administrator: when they connect an account, when they click "Select from Google Photos", and, while an account is connected, when they open a gallery block in the editor (the server then renews the access token from oauth2.googleapis.com if the last one, valid for about an hour, is running out; after a failed renewal it waits five minutes before the next try). Editors who are not administrators never trigger it. Google's picker page opens in the administrator's browser; every other request is made by your server, never by your visitors' browsers, and the OAuth credentials and tokens never reach the front end.
+When it happens: only in wp-admin, and only for an administrator: when they connect an account, when they click "Select from Google Photos", and, while an account is connected, when they open the block editor (the server then renews the access token from oauth2.googleapis.com if the last one, valid for about an hour, is running out; after a failed renewal it waits five minutes before the next try). Editors who are not administrators never trigger it. Google's picker page opens in the administrator's browser; every other request is made by your server, never by your visitors' browsers, and the OAuth credentials and tokens never reach the front end.
 
 Your credentials and tokens are stored only on your own server (in your WordPress database) and are sent only to Google. This plugin does not transmit them to bPlugins or any other third party.
 
@@ -375,7 +383,7 @@ Terms & privacy: https://schema.org/docs/terms.html
 
 == Third-Party Libraries ==
 
-= Swiper 14.5.0 =
+= Swiper 14.6.0 =
 * **Source:** https://swiperjs.com/
 * **GitHub:** https://github.com/nolimits4web/swiper
 * **License:** MIT – https://github.com/nolimits4web/swiper/blob/master/LICENSE

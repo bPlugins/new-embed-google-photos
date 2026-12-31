@@ -1,7 +1,7 @@
-import { getBoxValue } from '../../../../bpl-tools/utils/functions';
 import { getBorderCSS, getTypoCSS } from '../../../../bpl-tools/utils/getCSS';
 import { gradient as defaultGradient } from '../../../../bpl-tools/utils/data';
 import { withSafeColors } from '../../utils/safeColor';
+import { withTextSettings } from '../../utils/textSettings';
 
 /**
  * Per-instance CSS for the gallery, rendered in BOTH the editor and the
@@ -16,9 +16,24 @@ import { withSafeColors } from '../../utils/safeColor';
 // Block attributes are untrusted: no value may end a declaration or rule, open a comment, or pull in other CSS.
 // Colors are checked first (withSafeColors); no other setting may load a file either.
 const LOADS_FILE = /(?:url|src|image|image-set|cross-fade|element)\s*\(/i;
+// An open bracket or quote would swallow the rest of the gallery's styles.
+const isClosed = (val) => {
+	const open = [];
+	for (const char of val.replace(/"[^"]*"|'[^']*'/g, '')) {
+		if ('(["\''.includes(char)) {
+			open.push(char);
+		} else if ((')' === char && '(' !== open.pop()) || (']' === char && '[' !== open.pop())) {
+			return false;
+		}
+	}
+	return !open.length;
+};
 // Characters go first, so removing one can't put a blocked word back together.
 const cleanCSSValue = (val) => {
 	const clean = String(val).replace(/[;{}<>\\]/g, '');
+	if (!isClosed(clean)) {
+		return '';
+	}
 	return LOADS_FILE.test(clean) || /@import|expression\s*\(|\/\*/i.test(clean) ? '' : clean;
 };
 const cleanCSSValues = (val) => {
@@ -39,12 +54,16 @@ const BUTTON_DEFAULTS = {
 // The background the color control saves: a color, or a gradient when "Gradient" is chosen (the control shows this
 // default until one is picked).
 const backgroundOf = ({ bgType, bg, gradient }) => 'gradient' === bgType ? gradient || defaultGradient : bg;
+// The four sides in CSS order; a side without a value is 0, so the others stay in their place.
+const boxValue = (box) => ['top', 'right', 'bottom', 'left'].map((side) => box?.[side] || 0).join(' ');
+// The chosen border only: width 0, or a border on some sides, also removes the one in style.scss.
+const borderCSS = (border) => `${border && undefined !== border.width && '' !== border.width ? 'border: 0;' : ''}${getBorderCSS(border)}`;
 const isChanged = (attributes, key) => undefined !== attributes?.[key] && JSON.stringify(attributes[key]) !== JSON.stringify(BUTTON_DEFAULTS[key]);
 
 const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 	// The photo list is not used here, so it isn't copied on every render.
 	const { selectedPhotos, ...styleAttributes } = rawAttributes || {}; // eslint-disable-line no-unused-vars
-	const attributes = cleanCSSValues(withSafeColors(styleAttributes));
+	const attributes = cleanCSSValues(withSafeColors(withTextSettings(styleAttributes)));
 	const cId = String(rawCId ?? '').replace(/[^A-Za-z0-9_-]/g, '');
 	const {
 		imgBorder,
@@ -61,7 +80,7 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 		loadMoreBtnTypo,
 		loadMoreBtnColors = {},
 		loadMoreBtnBorder,
-		loadMoreBtnPadding,
+		loadMoreBtnPadding = BUTTON_DEFAULTS.loadMoreBtnPadding,
 		showSearch,
 		searchBgColor,
 		searchTextColor,
@@ -77,6 +96,7 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 	} = attributes;
 
 	const sl = `#bpgpb-${cId}`;
+	const iconSize = Number(searchIconSize) || 18;
 	const btnColor = loadMoreBtnColors.color || '#fff';
 	const btnBg = backgroundOf(loadMoreBtnColors) || '#2f5aae';
 	const isBtnGradient = 'gradient' === loadMoreBtnColors.bgType;
@@ -140,10 +160,10 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 					}
 
 					${sl} .bpgpb-item.bpgpb-hover--zoom .bpgpb-item__media img {
-						transition: transform ${dur}ms ease, filter ${dur}ms ease;
+						transition: opacity 0.45s ease, scale ${dur}ms ease, filter ${dur}ms ease;
 					}
 					${sl} .bpgpb-item.bpgpb-hover--zoom:hover .bpgpb-item__media img {
-						transform: scale(${zoomScale});
+						scale: ${zoomScale};
 					}
 					${sl} .bpgpb-memory-item.bpgpb-hover--zoom:hover .bpgpb-memory-circle {
 						transform: scale(${zoomScale});
@@ -160,11 +180,14 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 						${sl} .bpgpb-item__media img,
 						${sl} .bpgpb-memory-circle-inner img {
 							filter: ${filterValue};
-							transition: filter ${dur}ms ease;
+							transition: opacity 0.45s ease, filter ${dur}ms ease;
+						}
+						${sl} .bpgpb-item__media .bpgpb-item__lqip {
+							filter: ${filterValue} blur(14px);
 						}
 						${imageFilterHover ? `
-							${sl} .bpgpb-item:hover .bpgpb-item__media img,
-							${sl} .bpgpb-memory-item:hover .bpgpb-memory-circle-inner img {
+							${sl} .bpgpb-item:hover .bpgpb-item__media .bpgpb-item__img,
+							${sl} .bpgpb-memory-item:hover .bpgpb-memory-circle-inner .bpgpb-item__img {
 								filter: none;
 							}
 						` : ''}
@@ -173,11 +196,11 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 					${captionColor ? `${sl} .bpgpb-caption { color: ${captionColor}; }` : ''}
 
 					${sl} .bpgpb-item {
-						${getBorderCSS(imgBorder)}
+						${borderCSS(imgBorder)}
 					}
 
 					${sl} .bpgpb-memory-circle {
-						${getBorderCSS(imgBorder)}
+						${borderCSS(imgBorder)}
 						border-radius: 50% !important;
 						transition: transform ${dur}ms cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color ${dur}ms ease, box-shadow ${dur}ms ease;
 					}
@@ -185,8 +208,8 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 					${sl} .bpgpb-load-more {
 						color: ${btnColor};
 						background: ${btnBg};
-						${getBorderCSS(loadMoreBtnBorder)}
-						padding: ${getBoxValue(loadMoreBtnPadding)};
+						${borderCSS(loadMoreBtnBorder)}
+						padding: ${boxValue(loadMoreBtnPadding)};
 					}
 
 					${isPageTypo || isPagePadding || isPageBorder ? `
@@ -194,8 +217,8 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 							height: auto;
 							min-height: 34px;
 							line-height: 1.35;
-							${isPagePadding ? `padding: ${getBoxValue(loadMoreBtnPadding)};` : ''}
-							${isPageBorder ? getBorderCSS(loadMoreBtnBorder) : ''}
+							${isPagePadding ? `padding: ${boxValue(loadMoreBtnPadding)};` : ''}
+							${isPageBorder ? borderCSS(loadMoreBtnBorder) : ''}
 						}
 					` : ''}
 					${pageTypo.styles || ''}
@@ -226,6 +249,7 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 							border: ${searchBorderWidth || '1px'} solid ${searchBorderColor || '#e0e0e0'};
 							border-radius: ${searchBorderRadius || '8px'};
 							height: ${searchHeight || '40px'};
+							${iconSize > 18 ? `padding-inline-start: ${iconSize + 18}px !important;` : ''}
 						}
 						${sl} .bpgpb-search-input::placeholder {
 							color: ${searchTextColor || '#3c4043'};
@@ -233,11 +257,11 @@ const Style = ({ attributes: rawAttributes, cId: rawCId }) => {
 						}
 						${sl} .bpgpb-search-icon {
 							color: ${searchIconColor || searchTextColor || '#5f6368'};
-							font-size: ${searchIconSize || 18}px;
+							font-size: ${iconSize}px;
 						}
 						${sl} .bpgpb-search-icon svg {
-							width: ${searchIconSize || 18}px;
-							height: ${searchIconSize || 18}px;
+							width: ${iconSize}px;
+							height: ${iconSize}px;
 						}
 						${sl} .bpgpb-search-clear {
 							color: ${searchTextColor || '#5f6368'};

@@ -34,11 +34,11 @@ class bpgpb_Admin_Menu {
             'sanitize_callback' => 'rest_sanitize_boolean',
         ]);
 
-        add_settings_section('bpgpb_uninstall', __('Uninstall', 'embed-google-photos'), '__return_false', 'bpgpb-settings');
+        add_settings_section('bpgpb_uninstall', esc_html__('Uninstall', 'embed-google-photos'), '__return_false', 'bpgpb-settings');
 
         add_settings_field(
             self::DELETE_DATA_OPTION,
-            __('Delete data on uninstall', 'embed-google-photos'),
+            esc_html__('Delete data on uninstall', 'embed-google-photos'),
             [$this, 'deleteDataField'],
             'bpgpb-settings',
             'bpgpb_uninstall'
@@ -117,8 +117,8 @@ class bpgpb_Admin_Menu {
     public function adminMenu() {
         $this->page_hook = add_submenu_page(
             'edit.php?post_type=bpgpb_gallery',
-            __('Help & Demos', 'embed-google-photos'),
-            __('Help & Demos', 'embed-google-photos'),
+            esc_html__('Help & Demos', 'embed-google-photos'),
+            esc_html__('Help & Demos', 'embed-google-photos'),
             'manage_options',
             self::PAGE_SLUG,
             [$this, 'dashboardPage']
@@ -126,8 +126,8 @@ class bpgpb_Admin_Menu {
 
         add_submenu_page(
             'edit.php?post_type=bpgpb_gallery',
-            __('Settings', 'embed-google-photos'),
-            __('Settings', 'embed-google-photos'),
+            esc_html__('Settings', 'embed-google-photos'),
+            esc_html__('Settings', 'embed-google-photos'),
             'manage_options',
             'bpgpb-settings',
             [$this, 'settingsPage']

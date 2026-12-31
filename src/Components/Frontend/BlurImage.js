@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { httpUrl } from '../../utils/httpUrl';
+
 /**
  * Lazy-loaded image with a blurred low-res "blur-up" placeholder.
  *
@@ -67,7 +69,7 @@ const BlurImage = ({ src, alt, placeholder, srcSet, sizes, width, height, isBack
 			{inView && placeholder && !loaded && (
 				<img
 					className="bpgpb-item__lqip"
-					src={placeholder}
+					src={httpUrl(placeholder)}
 					alt=""
 					aria-hidden="true"
 					style={objectPosition ? { objectPosition } : undefined}
@@ -76,7 +78,7 @@ const BlurImage = ({ src, alt, placeholder, srcSet, sizes, width, height, isBack
 			<img
 				ref={imgRef}
 				className={`bpgpb-item__img${loaded ? ' is-loaded' : ''}`}
-				src={inView ? src : undefined}
+				src={inView ? httpUrl(src) : undefined}
 				srcSet={inView && srcSet ? srcSet : undefined}
 				sizes={inView && srcSet ? sizes : undefined}
 				alt={alt}

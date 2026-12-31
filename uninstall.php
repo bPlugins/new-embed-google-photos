@@ -41,6 +41,7 @@ $bpgpb_cleanup = static function () {
     // Not written any more; earlier versions may have left them.
     delete_option('bpgpb_activation_redirect');
     delete_option('wp-google-photos-redirect');
+    delete_option('bbb_access_token'); // Versions 1.0.1 to 1.0.8.
     delete_option('bpgpb_delete_data');
     delete_transient('bpgpb_expireTime');
     delete_transient('bpgpb_refresh_failed');

@@ -9,7 +9,7 @@ import { captionPositionOpt, captionSourceOpt, layoutOpt, mediaTypeOpt, paginati
 import IconPicker from './IconPicker';
 import { VideoRow } from '../../VideoLink';
 
-const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}, lightbox = {}, video = {}, paginationType, perPage, loadMoreText, columns, columnGap, rowGap, coverImage, showSearch, searchPlaceholder, searchAlign, searchWidth, searchIcon, searchStyle, showVoiceSearch, searchAutocomplete, searchHighlight, searchResultCount, searchChips, showSort, previewLimit, showCountBadge, deepLink, lightboxShare }) => {
+const General = ({ hasTexts = true, setAttributes, mediaType, layout, carousel = {}, caption = {}, lightbox = {}, video = {}, paginationType, perPage, loadMoreText, columns, columnGap, rowGap, coverImage, showSearch, searchPlaceholder, searchAlign, searchWidth, searchIcon, searchStyle, showVoiceSearch, searchAutocomplete, searchHighlight, searchResultCount, searchChips, showSort, previewLimit, showCountBadge, deepLink, lightboxShare }) => {
 
     const [device, setDevice] = useState('desktop');
     const setCarousel = (key, val) => setAttributes({ carousel: { ...carousel, [key]: val } });
@@ -32,6 +32,10 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
             <ToggleControl label={label} checked={checked} onChange={onChange} __nextHasNoMarginBottom />
         </div>
     );
+    const noTextsNote = !hasTexts && <Notice status='info' isDismissible={false} className='bpgpb-mt10'>
+        {__('The photos in this gallery have no title and no date (Google does not send them for a shared album), so captions, search and sorting by date find nothing. Alt texts can be searched.', 'embed-google-photos')}
+    </Notice>;
+
     return <>
         <PanelBody className='bPlPanelBody' title={__('Media Type', 'embed-google-photos')} initialOpen={true}>
             <SelectControl label={__('Media Type', 'embed-google-photos')} labelPosition='side' value={mediaType} options={mediaTypeOpt} onChange={val => setAttributes({ mediaType: val })} />
@@ -42,10 +46,11 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
         <PanelBody className='bPlPanelBody' title={__('Caption', 'embed-google-photos')} initialOpen={false}>
             <ToggleControl label={__('Show Caption', 'embed-google-photos')} checked={!!caption.show} onChange={val => setCaption('show', val)} />
 
-            {caption.show && <>
-                <SelectControl className='bpgpb-mt10' label={__('Source', 'embed-google-photos')} labelPosition='side' value={caption.source || 'title'} options={captionSourceOpt} onChange={val => setCaption('source', val)} />
+            {(caption.show || false !== lightbox.caption) && <SelectControl className='bpgpb-mt10' label={__('Source', 'embed-google-photos')} help={caption.show ? undefined : __('Used for the caption in the lightbox.', 'embed-google-photos')} labelPosition='side' value={caption.source || 'title'} options={captionSourceOpt} onChange={val => setCaption('source', val)} />}
 
+            {caption.show && <>
                 {layout !== 'memories' && <SelectControl className='bpgpb-mt10' label={__('Position', 'embed-google-photos')} labelPosition='side' value={caption.position || 'overlay'} options={captionPositionOpt} onChange={val => setCaption('position', val)} />}
+                {noTextsNote}
             </>}
         </PanelBody>
 
@@ -53,6 +58,8 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
             <ToggleControl label={__('Enable Search Bar', 'embed-google-photos')} checked={!!showSearch} onChange={val => setAttributes({ showSearch: val })} />
 
             {showSearch && <>
+                {noTextsNote}
+
                 <TextControl className='bpgpb-mt10' label={__('Placeholder Text', 'embed-google-photos')} value={searchPlaceholder} placeholder={__('Search photos...', 'embed-google-photos')} onChange={val => setAttributes({ searchPlaceholder: val })} />
 
                 <SelectControl className='bpgpb-mt10' label={__('Search Style', 'embed-google-photos')} labelPosition='side' value={searchStyle || 'classic'} options={[
@@ -89,6 +96,7 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
 
         <PanelBody className='bPlPanelBody' title={__('Gallery Extras', 'embed-google-photos')} initialOpen={false}>
             <ToggleControl label={__('Sort Dropdown', 'embed-google-photos')} help={__('Let visitors reorder the gallery — Newest, Oldest, or Random.', 'embed-google-photos')} checked={!!showSort} onChange={val => setAttributes({ showSort: val })} />
+            {showSort && noTextsNote}
 
             <ToggleControl className='bpgpb-mt10' label={__('Photo Count Badge', 'embed-google-photos')} help={__('Show a "125 photos" badge above the gallery.', 'embed-google-photos')} checked={!!showCountBadge} onChange={val => setAttributes({ showCountBadge: val })} />
 
@@ -109,7 +117,7 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
 
             {'memories' !== layout && <ToggleControl className='bpgpb-mt10' label={__('Social Share Buttons', 'embed-google-photos')} help={__('Add Facebook, X, Pinterest and Copy-link buttons to the lightbox toolbar.', 'embed-google-photos')} checked={!!lightboxShare} onChange={val => setAttributes({ lightboxShare: val })} />}
 
-            <ToggleControl className='bpgpb-mt10' label={__('Deep-link to Photo', 'embed-google-photos')} help={__('Update the page URL when a photo opens (?photo=N) so a direct link reopens it.', 'embed-google-photos')} checked={!!deepLink} onChange={val => setAttributes({ deepLink: val })} />
+            <ToggleControl className='bpgpb-mt10' label={__('Deep-link to Photo', 'embed-google-photos')} help={__('Update the page URL when a photo opens so a direct link reopens it.', 'embed-google-photos')} checked={!!deepLink} onChange={val => setAttributes({ deepLink: val })} />
 
             <ToggleControl className='bpgpb-mt10' label={__('Slideshow Autoplay', 'embed-google-photos')} checked={!!lightbox.slideshow} onChange={val => setLightbox('slideshow', val)} />
 
@@ -158,6 +166,10 @@ const General = ({ setAttributes, mediaType, layout, carousel = {}, caption = {}
 
         {!['memories', 'carousel'].includes(layout) && <PanelBody className='bPlPanelBody' title={__('Pagination', 'embed-google-photos')} initialOpen={false}>
             <SelectControl label={__('Type', 'embed-google-photos')} labelPosition='side' value={paginationType} options={paginationOpt} onChange={val => setAttributes({ paginationType: val })} />
+
+            {previewLimit > 0 && paginationType !== 'none' && <Notice status='info' isDismissible={false} className='bpgpb-mt10'>
+                {__('Not used while Preview Limit (Gallery Extras) is on: "View all" shows every photo at once.', 'embed-google-photos')}
+            </Notice>}
 
             {paginationType !== 'none' && <RangeControl className='bpgpb-mt10' label={__('Items Per Page', 'embed-google-photos')} value={perPage} onChange={val => setAttributes({ perPage: val })} min={1} max={60} step={1} />}
 

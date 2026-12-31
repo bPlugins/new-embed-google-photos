@@ -87,11 +87,12 @@ $primaryColor: #4527a4;
 
 		// Zoom: scale the image inside its clipped frame.
 		&.bpgpb-hover--zoom .bpgpb-item__media img {
-			transition: transform 0.45s ease;
+			transition: opacity 0.45s ease, scale 0.45s ease;
 		}
 
+		// "scale", not "transform": the Ken Burns motion uses transform, and both can be on.
 		&.bpgpb-hover--zoom:hover .bpgpb-item__media img {
-			transform: scale(1.08);
+			scale: 1.08;
 		}
 
 		// Overlay: a dark tint fades in over the image.
@@ -349,6 +350,7 @@ $primaryColor: #4527a4;
 // Video slide inside the PeekBox lightbox, powered by Plyr.
 // Default: width drives the player size (Plyr's normal behaviour).
 .bpgpb-plyr-wrap {
+	margin-inline: auto;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -545,6 +547,7 @@ $primaryColor: #4527a4;
 		border: var(--bpgpb-search-border, 1px solid #e0e0e0) !important;
 
 		&.is-expanded {
+			overflow: visible; // the suggestions list hangs below
 			width: 100% !important;
 			border-radius: var(--bpgpb-search-radius, 8px) !important;
 		}
@@ -630,7 +633,6 @@ $primaryColor: #4527a4;
 	line-height: 1.4;
 
 	&:focus {
-		background-color: #fff !important;
 		border-color: #2f5aae !important;
 		box-shadow: 0 0 0 3px rgba(47, 90, 174, 0.15) !important;
 	}

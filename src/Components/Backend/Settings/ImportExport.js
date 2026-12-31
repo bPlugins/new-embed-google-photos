@@ -87,6 +87,10 @@ const ImportExport = ({ attributes, setAttributes }) => {
 				clean[key] = parsed[key];
 			}
 		});
+		if (!Object.keys(clean).length) {
+			setNotice({ type: 'error', msg: __('No gallery settings were found, so nothing was imported.', 'embed-google-photos') });
+			return;
+		}
 		setAttributes(clean);
 		setImportText('');
 		setNotice({ type: 'success', msg: __('Settings imported.', 'embed-google-photos') });

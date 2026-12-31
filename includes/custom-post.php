@@ -124,17 +124,17 @@ class bpgpb_Custom_Post_Type {
 
         register_post_type($this->post_type, [
             'labels' => [
-                'name'          => __('Galleries', 'embed-google-photos'),
-                'singular_name' => __('Gallery', 'embed-google-photos'),
-                'menu_name'     => __('Gallery for Google Photos', 'embed-google-photos'),
-                'all_items'     => __('All Galleries', 'embed-google-photos'),
-                'add_new'       => __('Add New', 'embed-google-photos'),
-                'add_new_item'  => __('Add New Gallery', 'embed-google-photos'),
-                'edit_item'     => __('Edit Gallery', 'embed-google-photos'),
-                'new_item'      => __('New Gallery', 'embed-google-photos'),
-                'view_item'     => __('View Gallery', 'embed-google-photos'),
-                'search_items'  => __('Search Galleries', 'embed-google-photos'),
-                'not_found'     => __('No galleries found.', 'embed-google-photos'),
+                'name'          => esc_html__('Galleries', 'embed-google-photos'),
+                'singular_name' => esc_html__('Gallery', 'embed-google-photos'),
+                'menu_name'     => esc_html__('Gallery for Google Photos', 'embed-google-photos'),
+                'all_items'     => esc_html__('All Galleries', 'embed-google-photos'),
+                'add_new'       => esc_html__('Add New', 'embed-google-photos'),
+                'add_new_item'  => esc_html__('Add New Gallery', 'embed-google-photos'),
+                'edit_item'     => esc_html__('Edit Gallery', 'embed-google-photos'),
+                'new_item'      => esc_html__('New Gallery', 'embed-google-photos'),
+                'view_item'     => esc_html__('View Gallery', 'embed-google-photos'),
+                'search_items'  => esc_html__('Search Galleries', 'embed-google-photos'),
+                'not_found'     => esc_html__('No galleries found.', 'embed-google-photos'),
             ],
             'public'              => false,
             'show_ui'             => true,
@@ -201,8 +201,8 @@ class bpgpb_Custom_Post_Type {
 
     public function manageColumns($defaults) {
         unset($defaults['date']);
-        $defaults['shortcode'] = __('ShortCode', 'embed-google-photos');
-        $defaults['date']      = __('Date', 'embed-google-photos');
+        $defaults['shortcode'] = esc_html__('ShortCode', 'embed-google-photos');
+        $defaults['date']      = esc_html__('Date', 'embed-google-photos');
         return $defaults;
     }
 
