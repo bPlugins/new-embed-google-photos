@@ -1,6 +1,6 @@
 // Nested settings that are text. Hand-written markup or an imported file may hold a number or an object there, which
 // would stop the shared CSS helpers and controls.
-const TEXT_KEYS = ['side', 'fontFamily', 'fontCategory', 'fontVariant'];
+const TEXT_KEYS = ['side', 'radius', 'fontFamily', 'fontCategory', 'fontVariant'];
 
 /**
  * The attributes with these settings as text; one that cannot be text is left out, so its default is used.

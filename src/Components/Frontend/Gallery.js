@@ -14,6 +14,7 @@ import 'swiper/css/pagination';
 
 import BlurImage from './BlurImage';
 import { httpUrl } from '../../utils/httpUrl';
+import { toText, withPhotoTexts } from '../../utils/photoTexts';
 import { searchIcons, micIcon } from '../../utils/icons';
 import { lightboxTexts, playerTexts } from '../../utils/libraryTexts';
 
@@ -88,7 +89,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 		lightboxShare = false,
 	} = attributes;
 	// Hand-written markup may hold anything in the list; only photos are used.
-	const selectedPhotos = useMemo(() => (Array.isArray(savedPhotos) ? savedPhotos : []).filter((photo) => photo && 'object' === typeof photo), [savedPhotos]);
+	const selectedPhotos = useMemo(() => withPhotoTexts(savedPhotos).filter((photo) => photo && 'object' === typeof photo), [savedPhotos]);
 	const [sortOrder, setSortOrder] = useState('default');
 	const [showAll, setShowAll] = useState(false);
 	const [searchQuery, setSearchQuery] = useState('');
@@ -753,7 +754,7 @@ const Gallery = ({ attributes, cId, isBackend = false, setAttributes }) => {
 	}
 
 	// Convert a "16:9" style ratio into a CSS aspect-ratio value ("16 / 9").
-	const ratio = String(coverImage.ratio || '1:1').replace(':', ' / ');
+	const ratio = (toText(coverImage.ratio) || '1:1').replace(':', ' / ');
 
 	const wrapStyle = {
 		'--bpgpb-cols': columns.desktop ?? 3,

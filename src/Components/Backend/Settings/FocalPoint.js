@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { PanelBody, FocalPointPicker, Button, ToggleControl } from '@wordpress/components';
 import { produce } from 'immer';
 
+import { toText } from '../../../utils/photoTexts';
+
 // Self-contained placeholder (data URI) with clearly off-centre subjects — a
 // person on the left, a sun upper-right — so dragging the focal point visibly
 // changes what the crop preview keeps in frame. No external asset needed.
@@ -45,7 +47,7 @@ const FocalPoint = ({ selectedPhotos = [], focalPoint = { x: 0.5, y: 0.5 }, cove
 		return null;
 	}
 
-	const ratioCSS = (coverImage.ratio || '1:1').replace(':', ' / ');
+	const ratioCSS = (toText(coverImage.ratio) || '1:1').replace(':', ' / ');
 
 	// A small box showing an image cropped to the gallery ratio at a focal point,
 	// so the author sees exactly what the crop keeps in view.

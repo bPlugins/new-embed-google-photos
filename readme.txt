@@ -193,6 +193,7 @@ Please report security bugs found in the source code of the Gallery for Google P
 * Fixed: Photos without an alt text use their title.
 * Fixed: The same gallery or template twice on a page no longer shares its colors.
 * Fixed: Photo titles with quotes, HTML entities or square brackets no longer leave a gallery blank.
+* Fixed: A wrong value in hand-edited block code, such as a number as a photo title, no longer stops the block in the editor.
 * Fixed: Numbered page buttons follow the button's typography, padding and border when you change them.
 * Fixed: Notice and console error on the Widgets screen, right-to-left styles, and deleting two copies of the plugin in one bulk action.
 * New: The shortcode also works as [bpgpb_google_photos]; [google_photos] keeps working.

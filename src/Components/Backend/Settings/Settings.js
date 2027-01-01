@@ -7,6 +7,7 @@ import { tabController } from '../../../../../bpl-tools/utils/functions';
 import { generalStyleTabs } from '../../../utils/options';
 import { withSafeColors } from '../../../utils/safeColor';
 import { withTextSettings } from '../../../utils/textSettings';
+import { withPhotoTexts } from '../../../utils/photoTexts';
 import General from './General/General';
 import Style from './Style/Style';
 import AltText from './AltText';
@@ -16,10 +17,12 @@ import ImportExport from './ImportExport';
 
 
 const Settings = ({ attributes, setAttributes }) => {
-	const { selectedPhotos, mediaType, layout, carousel, caption, lightbox, video, paginationType, perPage, loadMoreText, columns, columnGap, rowGap, coverImage, focalPoint, imgBorder, hoverEffect, imageFilter, imageFilterHover, kenBurns, kenBurnsSpeed, metaOverlay, showSort, previewLimit, showCountBadge, deepLink, lightboxShare, sortColors, sortBorderColor, sortTypo, countColors, countTypo, hover, captionTypo, captionColor, loadMoreBtnTypo, loadMoreBtnColors, loadMoreBtnBorder, loadMoreBtnPadding, showSearch, searchIcon, searchPlaceholder, searchAlign, searchWidth, searchBgColor, searchTextColor, searchBorderColor, searchBorderRadius, searchBorderWidth, searchTypo, searchIconColor, searchIconSize, searchStyle, searchHeight, showVoiceSearch, searchAutocomplete, searchHighlight, searchResultCount, searchChips } = withSafeColors(withTextSettings(attributes));
+	const { selectedPhotos: savedPhotos, mediaType, layout, carousel, caption, lightbox, video, paginationType, perPage, loadMoreText, columns, columnGap, rowGap, coverImage, focalPoint, imgBorder, hoverEffect, imageFilter, imageFilterHover, kenBurns, kenBurnsSpeed, metaOverlay, showSort, previewLimit, showCountBadge, deepLink, lightboxShare, sortColors, sortBorderColor, sortTypo, countColors, countTypo, hover, captionTypo, captionColor, loadMoreBtnTypo, loadMoreBtnColors, loadMoreBtnBorder, loadMoreBtnPadding, showSearch, searchIcon, searchPlaceholder, searchAlign, searchWidth, searchBgColor, searchTextColor, searchBorderColor, searchBorderRadius, searchBorderWidth, searchTypo, searchIconColor, searchIconSize, searchStyle, searchHeight, showVoiceSearch, searchAutocomplete, searchHighlight, searchResultCount, searchChips } = withSafeColors(withTextSettings(attributes));
+
+	const selectedPhotos = withPhotoTexts(savedPhotos);
 
 	// Photos of a shared album come without a title and a date.
-	const hasTexts = Array.isArray(selectedPhotos) && selectedPhotos.some((photo) => photo?.title || photo?.date);
+	const hasTexts = selectedPhotos.some((photo) => photo?.title || photo?.date);
 
 	const generalProps = { hasTexts, setAttributes, mediaType, layout, carousel, caption, lightbox, video, paginationType, perPage, loadMoreText, columns, columnGap, rowGap, coverImage, showSearch, searchIcon, searchPlaceholder, searchAlign, searchWidth, searchStyle, showVoiceSearch, searchAutocomplete, searchHighlight, searchResultCount, searchChips, showSort, previewLimit, showCountBadge, deepLink, lightboxShare };
 

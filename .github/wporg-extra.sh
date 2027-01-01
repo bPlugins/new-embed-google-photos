@@ -92,6 +92,11 @@ extra_source() {
 	report error corner-radius "the Pro list names the corner radius, which free has (RDM-1)" 'Corner Radius' 'src/admin/*.js'
 	report error album-id-length "the spare album reader accepts an ID of any length again" 'pw/\[A-Za-z0-9_-\]\+' 'includes/album-link.php'
 	guard src/Components/Common/Style.js 'limited\(searchIconSize' "a typed search icon size can make the page extremely wide again"
+	# 1.6.0 (1 January): a number or an object where a text belongs stopped the block in the editor.
+	guard src/Components/Frontend/Gallery.js 'withPhotoTexts\(savedPhotos\)' "a photo title that is no text stops the gallery again"
+	guard src/Components/Backend/Settings/Settings.js 'withPhotoTexts\(savedPhotos\)' "a photo field that is no text stops the editor panels again"
+	guard src/Components/Backend/Settings/FocalPoint.js 'toText\(coverImage\.ratio\)' "a ratio that is no text stops the editor again"
+	guard src/utils/textSettings.js "TEXT_KEYS = \[[^]]*'radius'" "a border radius that is no text stops the editor again"
 	# Uninstall cleans every site of a network, not only the first 100.
 	guard uninstall.php "get_sites\(\['fields' => 'ids', 'number' => 0\]\)" "uninstall stops after 100 sites again"
 }
